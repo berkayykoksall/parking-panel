@@ -42,11 +42,7 @@ const SAN_ANDREAS_PENAL_CODES = [
   { code: 'IC 411', name: 'IC 411. Aşırı Hız İhlali - $8,000', fine: 8000, impound: 0, rawName: 'IC 411. Aşırı Hız İhlali' },
   { code: 'IC 115', name: 'IC 115. Kolluk Kuvvetlerinden Kaçmak - $5,000', fine: 5000, impound: 7, rawName: 'IC 115. Kolluk Kuvvetlerinden Kaçmak' },
   { code: 'IC 419', name: 'IC 419. Dikkatsiz Sürüş - $5,000', fine: 5000, impound: 3, rawName: 'IC 419. Dikkatsiz Sürüş' },
-  { code: 'IC 420', name: 'IC 420. Araç Tehlikesi - $10,000', fine: 10000, impound: 3, rawName: 'IC 420. Araç Tehlikesi' },
-  { code: 'IC 432-a', name: 'IC 432. Motorlu Taşıt Yarışı (Yetkisiz) - $5,500', fine: 5500, impound: 7, rawName: 'IC 432. Motorlu Taşıt Yarışı' },
-  { code: 'IC 432-b', name: 'IC 432. Motorlu Taşıt Yarışı (Kaçışlı) - $15,000', fine: 15000, impound: 10, rawName: 'IC 432. Motorlu Taşıt Yarışı' },
-  { code: 'IC 443-normal', name: 'IC 443. Sokağı İşgal Etme - $20,000', fine: 20000, impound: 7, rawName: 'IC 443. Sokağı İşgal Etme' },
-  { code: 'IC 443-kacis', name: 'IC 443. Sokağı İşgal Etme (Kaçışlı) - $20,000', fine: 20000, impound: 14, rawName: 'IC 443. Sokağı İşgal Etme' }
+  { code: 'IC 420', name: 'IC 420. Araç Tehlikesi - $10,000', fine: 10000, impound: 3, rawName: 'IC 420. Araç Tehlikesi' }
 ];
 
 let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || [];
@@ -85,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderRecordsTable();
 });
 
-// SEKMELER (TABS) SİSTEMİ
+// SEKMELER SİSTEMİ
 function setupTabs() {
   const tabBtns = document.querySelectorAll('.tab-btn');
   tabBtns.forEach(btn => {
@@ -654,7 +650,7 @@ function setupEventListeners() {
     });
   }
 
-  // TELSİZ BİLDİRİM ANONSLARI (GÜNCELLENEN BÖLÜM)
+  // TELSİZ BİLDİRİM ANONSLARI
   const btnRadioDispatch = document.getElementById('btnRadioDispatch');
   if (btnRadioDispatch) {
     btnRadioDispatch.addEventListener('click', () => {
@@ -729,7 +725,7 @@ function renderPenalCodeTags() {
   selectedPenalCodes.forEach(p => {
     const tag = document.createElement('div');
     tag.className = 'tag';
-    tag.style.borderColor = '#34d399';
+    tag.style.borderColor = 'rgba(16, 185, 129, 0.4)';
     tag.style.color = '#34d399';
     tag.innerHTML = `${p.name} ($${p.fine}) <span onclick="removePenalCodeTag('${p.code}')">&times;</span>`;
     tagsContainer.appendChild(tag);
@@ -767,7 +763,7 @@ function calculateFines() {
   }
 }
 
-// VİRGÜLLÜ FONETİK PLAKA MOTORU (Örn: Union, Charles, Robert, 7, 1, 1)
+// VİRGÜLLÜ FONETİK PLAKA MOTORU
 function getPhoneticPlateVirgul() {
   const noPlateCheck = document.getElementById('noPlateCheck');
   if (noPlateCheck && noPlateCheck.checked) return "PLAKASIZ";
@@ -883,7 +879,7 @@ function updateFormOutput() {
       break;
   }
 
-  // 6. Görev Türüne Göre Son Cümle (Çekici vs El Koyma)
+  // 6. Görev Türüne Göre Son Cümle
   const dutyType = document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici';
   let holdDays = document.getElementById('holdDays')?.value.trim() || '1';
   if (!holdDays || parseInt(holdDays) < 1) holdDays = '1';
@@ -917,7 +913,6 @@ function getEmoteText(type) {
   const plate = isNoPlate ? 'plakasız taşıta' : `${plateVal} plakalı taşıta`;
 
   switch(type) {
-    // HTW VE GENEL
     case 'htw_check':
       return `belindeki kılıftan HTW el terminalini çıkarır, ekranını aktif ederek ${plate} ait tescil ve ceza kayıtlarını veritabanından sorgular.`;
     case 'htw_ticket':
@@ -929,7 +924,6 @@ function getEmoteText(type) {
     case 'eldiven':
       return 'kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
 
-    // 🚗 ARABA YÜKLEME PROSEDÜRÜ
     case 'car_bed_lower':
       return 'çekicinin yan tarafındaki hidrolik kumanda paneline yaklaşır. Kolu geriye çekerek kayar kasayı geriye doğru kaydırır ve zemine paralel açıya getirerek indirir.';
     case 'car_winch_hook':
@@ -943,7 +937,6 @@ function getEmoteText(type) {
     case 'car_bed_raise':
       return 'hidrolik kumanda kollarını çalıştırarak kayar kasayı öne doğru çeker ve yatay pozisyona getirerek kilit pimlerinin yerine oturmasını sağlar.';
 
-    // 🚗 ARABA İNDİRME PROSEDÜRÜ
     case 'car_unload_straps':
       return 'aracın lastiklerindeki spanzetlerin mekanizmasını gevşeterek söker ve alt emniyet zincirlerini boşa çıkarır.';
     case 'car_unload_lower':
@@ -953,7 +946,6 @@ function getEmoteText(type) {
     case 'car_unload_finish':
       return 'vinç kancasını aracın şasisinden çıkarır ve halatı geri sarar. Kasayı tekrar sürüş konumuna getirip kilitledikten sonra sürücü kabinine geçer.';
 
-    // 🏍️ MOTOSİKLET YÜKLEME PROSEDÜRÜ
     case 'moto_prep':
       return 'kayar kasa üzerindeki motosiklet sabitleme aparatını kontrol eder, tekerlek yuvasını motosiklet tekerlek boyutuna göre ayarlayarak kilitler.';
     case 'moto_push':
@@ -961,7 +953,6 @@ function getEmoteText(type) {
     case 'moto_straps':
       return 'özel yumuşak bağlama kayışlarını motosikletin gidon ve arka şasi noktalarına takar, 4 farklı açıdan kasaya sabitleyerek dengede durmasını sağlar.';
 
-    // 🏍️ MOTOSİKLET İNDİRME PROSEDÜRÜ
     case 'moto_unload_straps':
       return 'motosikletin 4 farklı noktasındaki yumuşak bağlama kayışlarını cırcırlarından gevşeterek çıkarır ve yan tarafa koyar.';
     case 'moto_unload_chock':
@@ -1017,7 +1008,7 @@ function renderRecordsTable(filterQuery = '') {
       <td><small>${rec.report.substring(0, 45)}...</small></td>
       <td>
         <button onclick="copyToClipboard('${rec.report.replace(/'/g, "\\'")}')" class="btn-secondary" style="padding:3px 8px;">📋</button>
-        <button onclick="deleteRecord(${rec.id})" class="btn-secondary" style="padding:3px 8px; background:#ef4444;">🗑️</button>
+        <button onclick="deleteRecord(${rec.id})" class="btn-secondary" style="padding:3px 8px; background:#dc2626;">🗑️</button>
       </td>
     `;
     tbody.appendChild(tr);
