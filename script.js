@@ -9,6 +9,9 @@ document.onkeydown = function (e) {
   if (e.ctrlKey && e.keyCode == 'S'.charCodeAt(0)) return false;
 };
 
+// YÜKLEDİĞİN AMBLEM / MÜHÜR LİNKİ
+const LS_SEAL_IMG = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Seal_of_Los_Santos.png/600px-Seal_of_Los_Santos.png";
+
 // LAPD / NATO FONETİK SÖZLÜĞÜ
 const LAPD_PHONETIC = {
   'A': 'Adam', 'B': 'Boy', 'C': 'Charles', 'D': 'David', 'E': 'Edward',
@@ -331,7 +334,7 @@ function setupEventListeners() {
     renderRecordsTable(query);
   });
 
-  // TAMAMEN SAF SVG VE STİL İLE YENİDEN TASARLANMIŞ RESMİ EVRAK BASIM MODU
+  // KUSURSUZ RESMİ EVRAK BASIM MODU (LOS SANTOS MÜHRÜ VE DİJİTAL İMZA İLE)
   document.getElementById('printReportBtn').addEventListener('click', () => {
     const reportText = document.getElementById('reportOutput').value;
     const now = new Date();
@@ -362,17 +365,18 @@ function setupEventListeners() {
               position: relative;
               background: #fff;
             }
-            /* SAF SVG MÜHÜR FİLİGRANI (KAYBOLMAZ VEYA BOZULMAZ) */
-            .watermark-svg {
+            /* GÖNDERİLEN ORİJİNAL MÜHÜR (WATERMARK) */
+            .watermark-img {
               position: absolute;
               top: 50%;
               left: 50%;
               transform: translate(-50%, -50%);
-              width: 320px;
-              height: 320px;
-              opacity: 0.05;
+              width: 380px;
+              height: 380px;
+              opacity: 0.08;
               pointer-events: none;
               z-index: 0;
+              object-fit: contain;
             }
             .header {
               text-align: center;
@@ -382,10 +386,12 @@ function setupEventListeners() {
               position: relative;
               z-index: 1;
             }
-            .header-badge {
-              width: 65px;
-              height: 65px;
+            .header-badge-img {
+              width: 75px;
+              height: 75px;
               margin: 0 auto 10px auto;
+              object-fit: contain;
+              display: block;
             }
             .header h1 {
               margin: 0;
@@ -485,24 +491,11 @@ function setupEventListeners() {
         </head>
         <body>
           <div class="document-border">
-            <!-- SAF VECTOR MÜHÜR (BOZULMAZ VEYA KIRILMAZ) -->
-            <svg class="watermark-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="100" cy="100" r="90" fill="none" stroke="#0f172a" stroke-width="4"/>
-              <circle cx="100" cy="100" r="80" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4 2"/>
-              <polygon points="100,25 108,45 130,45 112,58 118,80 100,66 82,80 88,58 70,45 92,45" fill="#0f172a"/>
-              <text x="100" y="115" font-family="'Cinzel', serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#0f172a">LOS SANTOS</text>
-              <text x="100" y="130" font-family="'Cinzel', serif" font-size="9" text-anchor="middle" fill="#0f172a">CITY SEAL • 1781</text>
-            </svg>
+            <!-- YÜKLENEN GERÇEK MÜHÜR -->
+            <img src="${LS_SEAL_IMG}" class="watermark-img" alt="Seal Watermark">
 
             <div class="header">
-              <div class="header-badge">
-                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="50" cy="50" r="45" fill="#1e3a8a"/>
-                  <circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="2"/>
-                  <polygon points="50,20 54,35 68,35 56,44 60,58 50,49 40,58 44,44 32,35 46,35" fill="#fbbf24"/>
-                  <text x="50" y="72" font-family="Arial" font-size="9" font-weight="bold" text-anchor="middle" fill="#fff">PEB</text>
-                </svg>
-              </div>
+              <img src="${LS_SEAL_IMG}" class="header-badge-img" alt="Los Santos Seal">
               <h1>LOS SANTOS CITY GOVERNMENT</h1>
               <h2>DEPARTMENT OF PUBLIC WORKS — PARKING ENFORCEMENT BUREAU</h2>
               <p>OFFICIAL INCIDENT REPORT & INCIDENT RECORD</p>
