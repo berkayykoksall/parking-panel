@@ -304,6 +304,11 @@ button {
   display: flex;
   gap: 8px;
   align-items: center;
+  cursor: pointer;
+}
+
+.phonetic-bar:hover {
+  border-color: #3b82f6;
 }
 
 .phonetic-bar strong {
@@ -346,6 +351,27 @@ button {
   letter-spacing: 0.5px;
 }
 
+.quick-penal-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.quick-pill {
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.quick-pill:hover {
+  background: rgba(59, 130, 246, 0.2);
+}
+
 .fine-summary-box {
   background: var(--input-bg);
   border: 1px solid var(--card-border);
@@ -359,7 +385,7 @@ button {
 
 .action-buttons, .emote-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 6px;
 }
 

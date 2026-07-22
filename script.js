@@ -186,6 +186,15 @@ function setupEventListeners() {
     });
   }
 
+  // FONETİK PLAKA TIKLAYINCA KOPYALAMA (EKSTRA ÖNERİ)
+  const phoneticBox = document.getElementById('phoneticCopyBox');
+  if (phoneticBox) {
+    phoneticBox.addEventListener('click', () => {
+      const text = getPhoneticPlateVirgul();
+      if (text && text !== 'Plaka Girilmedi') copyToClipboard(text);
+    });
+  }
+
   const incidentReasonSelect = document.getElementById('incidentReasonSelect');
   if (incidentReasonSelect) {
     incidentReasonSelect.addEventListener('change', () => {
@@ -311,28 +320,7 @@ function setupEventListeners() {
     addPenalCodeBtn.addEventListener('click', () => {
       const input = document.getElementById('penalCodeSearchInput');
       const val = input ? input.value.trim() : '';
-      const found = SAN_ANDREAS_PENAL_CODES.find(p => p.name.toLowerCase() === val.toLowerCase() || p.code.toLowerCase() === val.toLowerCase());
-
-      if (found) {
-        if (!selectedPenalCodes.some(p => p.code === found.code)) {
-          selectedPenalCodes.push(found);
-          renderPenalCodeTags();
-          calculateFines();
-          
-          const violationName = found.rawName || found.name;
-          if (!selectedViolations.includes(violationName)) {
-            selectedViolations.push(violationName);
-            renderTags();
-            isManualEdited = false;
-            updateFormOutput();
-          }
-        }
-      } else if (val) {
-        const customCode = { code: 'Özel', name: val, fine: 1000, impound: 1, rawName: val };
-        selectedPenalCodes.push(customCode);
-        renderPenalCodeTags();
-        calculateFines();
-      }
+      addPenalByName(val);
       if (input) input.value = '';
       playClickSound();
     });
@@ -690,6 +678,37 @@ function setupEventListeners() {
   });
 }
 
+function addQuickPenal(nameVal) {
+  addPenalByName(nameVal);
+  playClickSound();
+}
+
+function addPenalByName(val) {
+  if (!val) return;
+  const found = SAN_ANDREAS_PENAL_CODES.find(p => p.name.toLowerCase() === val.toLowerCase() || p.code.toLowerCase() === val.toLowerCase());
+
+  if (found) {
+    if (!selectedPenalCodes.some(p => p.code === found.code)) {
+      selectedPenalCodes.push(found);
+      renderPenalCodeTags();
+      calculateFines();
+      
+      const violationName = found.rawName || found.name;
+      if (!selectedViolations.includes(violationName)) {
+        selectedViolations.push(violationName);
+        renderTags();
+        isManualEdited = false;
+        updateFormOutput();
+      }
+    }
+  } else {
+    const customCode = { code: 'Özel', name: val, fine: 1000, impound: 1, rawName: val };
+    selectedPenalCodes.push(customCode);
+    renderPenalCodeTags();
+    calculateFines();
+  }
+}
+
 function setupRadioGroup(groupId) {
   const container = document.getElementById(groupId);
   if (!container) return;
@@ -725,7 +744,7 @@ function renderPenalCodeTags() {
   selectedPenalCodes.forEach(p => {
     const tag = document.createElement('div');
     tag.className = 'tag';
-    tag.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+    tag.style.borderColor = 'rgba(5, 150, 105, 0.4)';
     tag.style.color = '#34d399';
     tag.innerHTML = `${p.name} ($${p.fine}) <span onclick="removePenalCodeTag('${p.code}')">&times;</span>`;
     tagsContainer.appendChild(tag);
@@ -780,7 +799,7 @@ function updatePhoneticDisplay() {
   if (display) display.textContent = getPhoneticPlateVirgul();
 }
 
-// İMLA VE DİNAMİK STANDARTLARA TAM UYGUN RAPOR MOTORU
+// RAPOR MOTORU
 function updateFormOutput() {
   if (isManualEdited) return;
 
@@ -821,7 +840,7 @@ function updateFormOutput() {
     partnerStr = ` Ekip partnerim ${badgeText}${titleText}${partnerName} ile birlikte bölgeye intikal edilmiştir.`;
   }
 
-  // 4. Taşıt Bilgileri (Ayrıştırılmış Marka / Model & Virgüllü Fonetik Plaka)
+  // 4. Taşıt Bilgileri
   const color = document.getElementById('vehicleColor')?.value.trim() || '';
   const modelRaw = document.getElementById('vehicleModelInput')?.value.trim() || '';
   const noPlateCheck = document.getElementById('noPlateCheck');
@@ -852,7 +871,7 @@ function updateFormOutput() {
     }
   }
 
-  // 5. Olay / Çekim Mazereti Seçimi
+  // 5. Olay / Mazeret Seçimi
   const reasonSelect = document.getElementById('incidentReasonSelect');
   const reasonType = reasonSelect ? reasonSelect.value : 'general';
   let reasonPhrase = '';

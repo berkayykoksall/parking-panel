@@ -10,7 +10,7 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- ÜST BAŞLIK / PORTAL BAR -->
+    <!-- ÜST BAŞLIK -->
     <header class="app-header">
       <div class="logo-title">
         <svg class="header-seal-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -208,31 +208,72 @@
         </div>
       </section>
 
-      <!-- SAĞ PANEL: ETKİLEŞİMLİ SEKMELİ YARDIMCI PANEL -->
+      <!-- SAĞ PANEL: SADE VE KOLAY ERİŞİMLİ SAHA YARDIMCISI -->
       <section class="card right-panel">
         <div class="card-header">
           <h2>⚡ Saha Yardımcısı</h2>
         </div>
 
         <!-- Fonetik Plaka Kutusu -->
-        <div class="phonetic-bar">
+        <div class="phonetic-bar" id="phoneticCopyBox" title="Kopyalamak için tıklayın">
           <span>🔤 Fonetik Okunuş:</span>
           <strong id="phoneticPlateDisplay">---</strong>
         </div>
 
-        <!-- KATEGORİ SEKMELERİ -->
+        <!-- KATEGORİ SEKMELERİ (HTW VE CEZA YER DEĞİŞTİ) -->
         <div class="tabs-header">
-          <button class="tab-btn active" data-tab="tab-radio">📻 Telsiz</button>
+          <button class="tab-btn active" data-tab="tab-htw">📱 HTW</button>
+          <button class="tab-btn" data-tab="tab-penal">🧾 Ceza</button>
+          <button class="tab-btn" data-tab="tab-radio">📻 Telsiz</button>
           <button class="tab-btn" data-tab="tab-load">📥 Yükleme</button>
           <button class="tab-btn" data-tab="tab-unload">📤 İndirme</button>
-          <button class="tab-btn" data-tab="tab-penal">🧾 Ceza</button>
-          <button class="tab-btn" data-tab="tab-htw">📱 HTW</button>
         </div>
 
         <div class="tabs-body">
-          <!-- SEKME 1: TELSİZ ANONSLARI -->
-          <div class="tab-content active" id="tab-radio">
-            <h3>OPERASYONEL TELSİZ ANONSLARI</h3>
+          <!-- SEKME 1: HTW CİHAZI (EN SIK KULLANILAN - VARSAYILAN) -->
+          <div class="tab-content active" id="tab-htw">
+            <h3>HTW EKİPMAN VE CEZA AKSİYONLARI</h3>
+            <div class="emote-grid">
+              <button class="btn-emote" data-action="htw_check">📱 HTW Tescil Sorgulama</button>
+              <button class="btn-emote" data-action="htw_ticket">📄 Ceza Makbuzu Yazdır</button>
+              <button class="btn-emote" data-action="envelope_place">✉️ Zarfı Sileceğe / Gidona Tak</button>
+              <button class="btn-emote" data-action="eldiven">🧤 Eldivenleri Tak</button>
+            </div>
+          </div>
+
+          <!-- SEKME 2: CEZA HESAPLAYICI (SADELEŞTİRİLMİŞ & BAZI HIZLI KISAYOLLAR) -->
+          <div class="tab-content" id="tab-penal">
+            <h3>CEZA / BİLET HESAPLAYICI</h3>
+            
+            <!-- Hızlı Ekleme Rozetleri (Erişimi Kolaylaştıran Öneri) -->
+            <div class="quick-penal-pills">
+              <span class="quick-pill" onclick="addQuickPenal('IC 418. Hatalı Park (1. İhlal - $1,000)')">+ 418 Hatalı Park</span>
+              <span class="quick-pill" onclick="addQuickPenal('IC 407. Sigortasız Taşıt (a) Sürüş - $5,000')">+ 407 Sigortasız</span>
+              <span class="quick-pill" onclick="addQuickPenal('IC 406. Kayıtsız Taşıt (a) Sürüş - $5,000')">+ 406 Kayıtsız</span>
+            </div>
+
+            <div class="input-with-btn" style="margin-top: 6px;">
+              <input type="text" id="penalCodeSearchInput" placeholder="Madde Kodu / Adı Ara (Örn: 418)..." list="penalCodeDataList">
+              <datalist id="penalCodeDataList"></datalist>
+              <button type="button" id="addPenalCodeBtn" class="btn-success">+</button>
+            </div>
+            
+            <div id="selectedPenalCodesTags" class="tags-container" style="margin-top:8px;"></div>
+
+            <div class="fine-summary-box">
+              <div>Ceza: <strong id="totalFineDisplay" style="color:#10b981;">$0</strong></div>
+              <div>Impound: <strong id="calcImpoundDisplay" style="color:#3b82f6;">0 Gün</strong></div>
+            </div>
+
+            <div class="btn-group" style="margin-top:8px;">
+              <button id="btnCopyVfine" class="btn-secondary" style="font-size:0.75rem; flex:1;">💬 /vfine Kopyala</button>
+              <button id="btnCopyTicketText" class="btn-secondary" style="font-size:0.75rem; flex:1;">📄 Not Kopyala</button>
+            </div>
+          </div>
+
+          <!-- SEKME 3: TELSİZ ANONSLARI -->
+          <div class="tab-content" id="tab-radio">
+            <h3>TELSİZ BİLDİRİMLERİ</h3>
             <div class="action-buttons">
               <button id="btnRadioDispatch" class="btn-action">1. Çıkış / Çağrılara Kapalı</button>
               <button id="btnRadioArrivalAndStart" class="btn-action">2. Varış & Araç Dışı Yükleme</button>
@@ -241,10 +282,10 @@
             </div>
           </div>
 
-          <!-- SEKME 2: YÜKLEME PROSEDÜRÜ -->
+          <!-- SEKME 4: YÜKLEME PROSEDÜRÜ -->
           <div class="tab-content" id="tab-load">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <h3>YÜKLEME PROSEDÜRÜ</h3>
+              <h3>YÜKLEME ADIMLARI</h3>
               <div class="command-prefix-toggle">
                 <button type="button" id="btnPrefixMe" class="prefix-btn active">/me</button>
                 <button type="button" id="btnPrefixAme" class="prefix-btn">/ame</button>
@@ -254,11 +295,11 @@
             <!-- ARABA YÜKLEME -->
             <div class="car-only">
               <div class="emote-grid">
-                <button class="btn-emote" data-action="car_bed_lower">1. Kayar Kasayı Yere İndir</button>
-                <button class="btn-emote" data-action="car_winch_hook">2. Vinç Halatını Şasiye Sabitle</button>
-                <button class="btn-emote" data-action="car_winch_pull">3. Vinci Çalıştır ve Aracı Çek</button>
-                <button class="btn-emote" data-action="car_straps">4. Lastiklere Spanzet Tak</button>
-                <button class="btn-emote" data-action="car_safety_chain">5. Emniyet Zincirlerini Bağla</button>
+                <button class="btn-emote" data-action="car_bed_lower">1. Kasayı İndir</button>
+                <button class="btn-emote" data-action="car_winch_hook">2. Vinç Halatını Bağla</button>
+                <button class="btn-emote" data-action="car_winch_pull">3. Aracı Kasaya Çek</button>
+                <button class="btn-emote" data-action="car_straps">4. Spanzetleri Tak</button>
+                <button class="btn-emote" data-action="car_safety_chain">5. Emniyet Zincirini Bağla</button>
                 <button class="btn-emote" data-action="car_bed_raise">6. Kasayı Kaldır ve Kilitle</button>
               </div>
             </div>
@@ -266,66 +307,34 @@
             <!-- MOTOSİKLET YÜKLEME -->
             <div class="moto-only" style="display:none;">
               <div class="emote-grid">
-                <button class="btn-emote" data-action="moto_prep">1. Sabitleme Aparatını Hazırla</button>
-                <button class="btn-emote" data-action="moto_push">2. Motosikleti Kasaya İt ve Aparata Oturt</button>
-                <button class="btn-emote" data-action="moto_straps">3. 4 Noktadan Yumuşak Kayışla Sabitle</button>
+                <button class="btn-emote" data-action="moto_prep">1. Aparatı Hazırla</button>
+                <button class="btn-emote" data-action="moto_push">2. Motoru İt ve Aparata Oturt</button>
+                <button class="btn-emote" data-action="moto_straps">3. Yumuşak Kayışla Sabitle</button>
               </div>
             </div>
           </div>
 
-          <!-- SEKME 3: İNDİRME PROSEDÜRÜ -->
+          <!-- SEKME 5: İNDİRME PROSEDÜRÜ -->
           <div class="tab-content" id="tab-unload">
-            <h3>İNDİRME / SÖKME PROSEDÜRÜ</h3>
+            <h3>İNDİRME / SÖKME ADIMLARI</h3>
 
             <!-- ARABA İNDİRME -->
             <div class="car-only">
               <div class="emote-grid">
-                <button class="btn-emote" data-action="car_unload_straps">1. Spanzetleri ve Zinciri Sök</button>
-                <button class="btn-emote" data-action="car_unload_lower">2. Kasayı Eğ ve Yere Sıfırla</button>
-                <button class="btn-emote" data-action="car_unload_winch">3. Vinci Boşa Çıkar ve Aracı İndir</button>
-                <button class="btn-emote" data-action="car_unload_finish">4. Vinç Kancasını Çıkar ve Kasayı Kapat</button>
+                <button class="btn-emote" data-action="car_unload_straps">1. Spanzet/Zincir Sök</button>
+                <button class="btn-emote" data-action="car_unload_lower">2. Kasayı Eğ/Sıfırla</button>
+                <button class="btn-emote" data-action="car_unload_winch">3. Vinci Sal ve İndir</button>
+                <button class="btn-emote" data-action="car_unload_finish">4. Kancayı Çıkar/Kapat</button>
               </div>
             </div>
 
             <!-- MOTOSİKLET İNDİRME -->
             <div class="moto-only" style="display:none;">
               <div class="emote-grid">
-                <button class="btn-emote" data-action="moto_unload_straps">1. Bağlama Kayışlarını Gevşet ve Sök</button>
-                <button class="btn-emote" data-action="moto_unload_chock">2. Ön Tekerlek Aparat Kilitlerini Aç</button>
-                <button class="btn-emote" data-action="moto_unload_push">3. Motosikleti Kasadan Yere İndir</button>
+                <button class="btn-emote" data-action="moto_unload_straps">1. Kayışları Sök</button>
+                <button class="btn-emote" data-action="moto_unload_chock">2. Aparat Kilidini Aç</button>
+                <button class="btn-emote" data-action="moto_unload_push">3. Motoru İndir ve Ayağı Aç</button>
               </div>
-            </div>
-          </div>
-
-          <!-- SEKME 4: CEZA HESAPLAYICI -->
-          <div class="tab-content" id="tab-penal">
-            <h3>CEZA KANUNU / BİLET HESAPLAYICI</h3>
-            <div class="input-with-btn">
-              <input type="text" id="penalCodeSearchInput" placeholder="Madde Kodu veya Adı Ara (Örn: 418)..." list="penalCodeDataList">
-              <datalist id="penalCodeDataList"></datalist>
-              <button type="button" id="addPenalCodeBtn" class="btn-success">+</button>
-            </div>
-            <div id="selectedPenalCodesTags" class="tags-container" style="margin-top:8px;"></div>
-
-            <div class="fine-summary-box">
-              <div>Toplam Ceza: <strong id="totalFineDisplay" style="color:#10b981;">$0</strong></div>
-              <div>Önerilen Impound: <strong id="calcImpoundDisplay" style="color:#3b82f6;">0 Gün</strong></div>
-            </div>
-
-            <div class="btn-group" style="margin-top:10px;">
-              <button id="btnCopyVfine" class="btn-secondary" style="font-size:0.75rem;">💬 /vfine Komutunu Kopyala</button>
-              <button id="btnCopyTicketText" class="btn-secondary" style="font-size:0.75rem;">📄 Bilet Notunu Kopyala</button>
-            </div>
-          </div>
-
-          <!-- SEKME 5: HTW CİHAZI VE DİĞER -->
-          <div class="tab-content" id="tab-htw">
-            <h3>HTW CİHAZI VE EKİPMAN AKSİYONLARI</h3>
-            <div class="emote-grid">
-              <button class="btn-emote" data-action="htw_check">📱 HTW Cihazı Tescil Sorgulama</button>
-              <button class="btn-emote" data-action="htw_ticket">📄 Ceza Makbuzu Yazdır ve Zarfına Koy</button>
-              <button class="btn-emote" data-action="envelope_place">✉️ Zarfı Ön Sileceğe / Gidona Sabitle</button>
-              <button class="btn-emote" data-action="eldiven">🧤 Çalışma Eldivenlerini Tak</button>
             </div>
           </div>
         </div>
