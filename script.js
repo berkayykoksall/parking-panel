@@ -1,0 +1,707 @@
+// GÜVENLİK VE F12 / KOD ÇALMA ENGELEME KALKANI
+document.addEventListener('contextmenu', event => event.preventDefault());
+
+document.onkeydown = function (e) {
+  if (e.keyCode == 123) return false;
+  if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false;
+  if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false;
+  if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
+  if (e.ctrlKey && e.keyCode == 'S'.charCodeAt(0)) return false;
+};
+
+// LAPD / NATO FONETİK SÖZLÜĞÜ
+const LAPD_PHONETIC = {
+  'A': 'Adam', 'B': 'Boy', 'C': 'Charles', 'D': 'David', 'E': 'Edward',
+  'F': 'Frank', 'G': 'George', 'H': 'Henry', 'I': 'Ida', 'J': 'John',
+  'K': 'King', 'L': 'Lincoln', 'M': 'Mary', 'N': 'Nora', 'O': 'Ocean',
+  'P': 'Paul', 'Q': 'Queen', 'R': 'Robert', 'S': 'Sam', 'T': 'Tom',
+  'U': 'Union', 'V': 'Victor', 'W': 'William', 'X': 'X-Ray', 'Y': 'Young',
+  'Z': 'Zebra',
+  '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+  '5': '5', '6': '6', '7': '7', '8': '8', '9': '9'
+};
+
+// SAN ANDREAS CEZA KANUNU LİSTESİ
+const SAN_ANDREAS_PENAL_CODES = [
+  { code: 'IC 418-1', name: 'IC 418. Hatalı Park (1. İhlal - $1,000)', fine: 1000, impound: 1, rawName: 'IC 418. Hatalı Park' },
+  { code: 'IC 418-2', name: 'IC 418. Hatalı Park (2. İhlal - $2,500)', fine: 2500, impound: 1, rawName: 'IC 418. Hatalı Park' },
+  { code: 'IC 418-3', name: 'IC 418. Hatalı Park (3.+ İhlal - $5,000)', fine: 5000, impound: 1, rawName: 'IC 418. Hatalı Park' },
+  { code: 'IC 407-a', name: 'IC 407. Sigortasız Taşıt (a) Sürüş - $5,000', fine: 5000, impound: 1, rawName: 'IC 407. Sigortasız Taşıt' },
+  { code: 'IC 407-b', name: 'IC 407. Sigortasız Taşıt (b) Park - $5,000', fine: 5000, impound: 1, rawName: 'IC 407. Sigortasız Taşıt' },
+  { code: 'IC 406-a', name: 'IC 406. Kayıtsız Taşıt (a) Sürüş - $5,000', fine: 5000, impound: 1, rawName: 'IC 406. Kayıtsız Taşıt' },
+  { code: 'IC 406-b', name: 'IC 406. Kayıtsız Taşıt (b) Park - $5,000', fine: 5000, impound: 1, rawName: 'IC 406. Kayıtsız Taşıt' },
+  { code: 'IC 101-1', name: 'IC 101. Vergi Kaçakçılığı (1. İhlal - $5,000)', fine: 5000, impound: 0, rawName: 'IC 101. Vergi Kaçakçılığı' },
+  { code: 'IC 101-2', name: 'IC 101. Vergi Kaçakçılığı (2. İhlal - $10,000)', fine: 10000, impound: 0, rawName: 'IC 101. Vergi Kaçakçılığı' },
+  { code: 'IC 101-3', name: 'IC 101. Vergi Kaçakçılığı (3.+ İhlal - $15,000)', fine: 15000, impound: 0, rawName: 'IC 101. Vergi Kaçakçılığı' },
+  { code: 'IC 401', name: 'IC 401. Ehliyetsiz Araç Kullanma - $2,500', fine: 2500, impound: 1, rawName: 'IC 401. Ehliyetsiz Araç Kullanma' },
+  { code: 'IC 402', name: 'IC 402. Askıya Alınmış Ehliyetle Sürüş - $5,000', fine: 5000, impound: 2, rawName: 'IC 402. Askıya Alınmış Ehliyetle Sürüş' },
+  { code: 'IC 403', name: 'IC 403. Sürücü Lisansı İbraz Etmemek - $1,000', fine: 1000, impound: 0, rawName: 'IC 403. Sürücü Lisansı İbraz Etmemek' },
+  { code: 'IC 404', name: 'IC 404. Taşıt Tescil Belgesi İbraz Etmemek - $1,000', fine: 1000, impound: 0, rawName: 'IC 404. Taşıt Tescil Belgesi İbraz Etmemek' },
+  { code: 'IC 405', name: 'IC 405. Taşıt Sigorta Belgesi İbraz Etmemek - $1,000', fine: 1000, impound: 0, rawName: 'IC 405. Taşıt Sigorta Belgesi İbraz Etmemek' },
+  { code: 'IC 410', name: 'IC 410. Hız İhlali - $2,500', fine: 2500, impound: 0, rawName: 'IC 410. Hız İhlali' },
+  { code: 'IC 411', name: 'IC 411. Aşırı Hız İhlali - $8,000', fine: 8000, impound: 0, rawName: 'IC 411. Aşırı Hız İhlali' },
+  { code: 'IC 115', name: 'IC 115. Kolluk Kuvvetlerinden Kaçmak - $5,000', fine: 5000, impound: 7, rawName: 'IC 115. Kolluk Kuvvetlerinden Kaçmak' },
+  { code: 'IC 419', name: 'IC 419. Dikkatsiz Sürüş - $5,000', fine: 5000, impound: 3, rawName: 'IC 419. Dikkatsiz Sürüş' },
+  { code: 'IC 420', name: 'IC 420. Araç Tehlikesi - $10,000', fine: 10000, impound: 3, rawName: 'IC 420. Araç Tehlikesi' },
+  { code: 'IC 432-a', name: 'IC 432. Motorlu Taşıt Yarışı (Yetkisiz) - $5,500', fine: 5500, impound: 7, rawName: 'IC 432. Motorlu Taşıt Yarışı' },
+  { code: 'IC 432-b', name: 'IC 432. Motorlu Taşıt Yarışı (Kaçışlı) - $15,000', fine: 15000, impound: 10, rawName: 'IC 432. Motorlu Taşıt Yarışı' },
+  { code: 'IC 443-normal', name: 'IC 443. Sokağı İşgal Etme - $20,000', fine: 20000, impound: 7, rawName: 'IC 443. Sokağı İşgal Etme' },
+  { code: 'IC 443-kacis', name: 'IC 443. Sokağı İşgal Etme (Kaçışlı) - $20,000', fine: 20000, impound: 14, rawName: 'IC 443. Sokağı İşgal Etme' },
+  { code: 'IC 412', name: 'IC 412. Trafik Kontrol Araçlarına Uymama - $2,500', fine: 2500, impound: 0, rawName: 'IC 412. Trafik Kontrol Araçlarına Uymama' },
+  { code: 'IC 413', name: 'IC 413. Kavşakta Yol Vermeme - $2,500', fine: 2500, impound: 0, rawName: 'IC 413. Kavşakta Yol Vermeme' },
+  { code: 'IC 414', name: 'IC 414. Trafiğe Girişte Yol Vermeme - $2,500', fine: 2500, impound: 0, rawName: 'IC 414. Trafiğe Girişte Yol Vermeme' },
+  { code: 'IC 415', name: 'IC 415. Yaya Geçidinde Yol Vermeme - $2,500', fine: 2500, impound: 0, rawName: 'IC 415. Yaya Geçidinde Yol Vermeme' },
+  { code: 'IC 416', name: 'IC 416. Acil Durum Araçlarına Yol Vermeme - $2,500', fine: 2500, impound: 0, rawName: 'IC 416. Acil Durum Araçlarına Yol Vermeme' },
+  { code: 'IC 417', name: 'IC 417. Dönüşte Hatalı Şeride Girme - $2,500', fine: 2500, impound: 0, rawName: 'IC 417. Dönüşte Hatalı Şeride Girme' },
+  { code: 'IC 421', name: 'IC 421. Farları Çalıştırmamak - $2,500', fine: 2500, impound: 0, rawName: 'IC 421. Farları Çalıştırmamak' },
+  { code: 'IC 422', name: 'IC 422. Emniyetsiz Geri Manevra - $2,500', fine: 2500, impound: 0, rawName: 'IC 422. Emniyetsiz Geri Manevra' },
+  { code: 'IC 423', name: 'IC 423. Trafiği Engelleme - $2,500', fine: 2500, impound: 0, rawName: 'IC 423. Trafiği Engelleme' },
+  { code: 'IC 424', name: 'IC 424. Ters Yönde Sürüş - $2,500', fine: 2500, impound: 0, rawName: 'IC 424. Ters Yönde Sürüş' },
+  { code: 'IC 425', name: 'IC 425. Emniyetsiz Sürüş - $2,500', fine: 2500, impound: 0, rawName: 'IC 425. Emniyetsiz Sürüş' },
+  { code: 'IC 426', name: 'IC 426. Sürüş Sırasında Elektronik Cihaz Kullanma - $2,500', fine: 2500, impound: 0, rawName: 'IC 426. Sürüş Sırasında Elektronik Cihaz Kullanma' },
+  { code: 'IC 427', name: 'IC 427. Taşıt Gürültüsü - $2,500', fine: 2500, impound: 0, rawName: 'IC 427. Taşıt Gürültüsü' },
+  { code: 'IC 428', name: 'IC 428. Hidroliklerin Yasa Dışı Kullanımı - $2,500', fine: 2500, impound: 0, rawName: 'IC 428. Hidroliklerin Yasa Dışı Kullanımı' },
+  { code: 'IC 429', name: 'IC 429. Cam Filmleri - $1,000', fine: 1000, impound: 0, rawName: 'IC 429. Cam Filmleri' },
+  { code: 'IC 433', name: 'IC 433. Yaya Geçidi İhlali - $1,500', fine: 1500, impound: 0, rawName: 'IC 433. Yaya Geçidi İhlali' },
+  { code: 'IC 434', name: 'IC 434. Açık Materyal Bulundurma - $1,000', fine: 1000, impound: 0, rawName: 'IC 434. Açık Materyal Bulundurma' },
+  { code: 'IC 435', name: 'IC 435. Emniyet Kemeri / Ekipman Kullanmama - $1,000', fine: 1000, impound: 0, rawName: 'IC 435. Emniyet Kemeri Kullanmama' },
+  { code: 'IC 436', name: 'IC 436. Emniyetsiz Taşıtı Kullanma - $2,000', fine: 2000, impound: 2, rawName: 'IC 436. Emniyetsiz Taşıtı Kullanma' },
+  { code: 'IC 441', name: 'IC 441. Bisikletin Dikkatsiz Kullanımı - $2,500', fine: 2500, impound: 0, rawName: 'IC 441. Bisikletin Dikkatsiz Kullanımı' },
+  { code: 'IC 442', name: 'IC 442. Vespucci Beach\'te İzinsiz Taşıt Kullanımı - $2,500', fine: 2500, impound: 0, rawName: 'IC 442. Vespucci Beach\'te İzinsiz Taşıt Kullanımı' },
+  { code: 'IC 444', name: 'IC 444. Araçlarda Işık Kontrolü - $500', fine: 500, impound: 0, rawName: 'IC 444. Araçlarda Işık Kontrolü' }
+];
+
+let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || [];
+let violationsList = JSON.parse(localStorage.getItem('pe_violations_custom')) || [];
+let selectedViolations = [];
+let selectedPenalCodes = [];
+let records = JSON.parse(localStorage.getItem('pe_records')) || [];
+let isManualEdited = false;
+let isMotorcycle = false;
+let commandPrefix = '/me';
+
+function playClickSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(1200, ctx.currentTime);
+    gain1.gain.setValueAtTime(0.03, ctx.currentTime);
+    gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(600, ctx.currentTime + 0.02);
+    gain2.gain.setValueAtTime(0.02, ctx.currentTime + 0.02);
+    gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+
+    osc1.start(ctx.currentTime);
+    osc1.stop(ctx.currentTime + 0.04);
+    osc2.start(ctx.currentTime + 0.02);
+    osc2.stop(ctx.currentTime + 0.06);
+  } catch (e) {}
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderDataLists();
+  renderPenalCodeDatalist();
+  setupEventListeners();
+  updateFormOutput();
+  renderRecordsTable();
+});
+
+function renderDataLists() {
+  const modelDatalist = document.getElementById('modelDataList');
+  modelDatalist.innerHTML = '';
+  vehicleModels.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m;
+    modelDatalist.appendChild(opt);
+  });
+
+  const violationDatalist = document.getElementById('violationDataList');
+  violationDatalist.innerHTML = '';
+  violationsList.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v;
+    violationDatalist.appendChild(opt);
+  });
+}
+
+function renderPenalCodeDatalist() {
+  const datalist = document.getElementById('penalCodeDataList');
+  datalist.innerHTML = '';
+  SAN_ANDREAS_PENAL_CODES.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.name;
+    datalist.appendChild(opt);
+  });
+}
+
+function setupEventListeners() {
+  const btnTypeCar = document.getElementById('btnTypeCar');
+  const btnTypeMoto = document.getElementById('btnTypeMoto');
+
+  btnTypeCar.addEventListener('click', () => {
+    isMotorcycle = false;
+    btnTypeCar.classList.add('active');
+    btnTypeMoto.classList.remove('active');
+    document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'none');
+    isManualEdited = false;
+    updateFormOutput();
+    playClickSound();
+  });
+
+  btnTypeMoto.addEventListener('click', () => {
+    isMotorcycle = true;
+    btnTypeMoto.classList.add('active');
+    btnTypeCar.classList.remove('active');
+    document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'inline-block');
+    isManualEdited = false;
+    updateFormOutput();
+    playClickSound();
+  });
+
+  // Partner Yok Onay Kutusu Dinleyicisi
+  document.getElementById('noPartnerCheck').addEventListener('change', (e) => {
+    const isNoPartner = e.target.checked;
+    const partnerTitle = document.getElementById('partnerTitle');
+    const partnerName = document.getElementById('partnerName');
+    const partnerBadge = document.getElementById('partnerBadge');
+
+    if (isNoPartner) {
+      partnerTitle.value = '';
+      partnerName.value = '';
+      partnerBadge.value = '';
+      partnerTitle.disabled = true;
+      partnerName.disabled = true;
+      partnerBadge.disabled = true;
+    } else {
+      partnerTitle.disabled = false;
+      partnerName.disabled = false;
+      partnerBadge.disabled = false;
+    }
+    isManualEdited = false;
+    updateFormOutput();
+    playClickSound();
+  });
+
+  // /me ve /ame Seçimi
+  const btnPrefixMe = document.getElementById('btnPrefixMe');
+  const btnPrefixAme = document.getElementById('btnPrefixAme');
+
+  btnPrefixMe.addEventListener('click', () => {
+    commandPrefix = '/me';
+    btnPrefixMe.classList.add('active');
+    btnPrefixAme.classList.remove('active');
+    playClickSound();
+  });
+
+  btnPrefixAme.addEventListener('click', () => {
+    commandPrefix = '/ame';
+    btnPrefixAme.classList.add('active');
+    btnPrefixMe.classList.remove('active');
+    playClickSound();
+  });
+
+  document.getElementById('themeToggleBtn').addEventListener('click', () => {
+    document.body.classList.toggle('light-mode');
+    playClickSound();
+  });
+
+  document.getElementById('noPlateCheck').addEventListener('change', (e) => {
+    const plateInput = document.getElementById('vehiclePlate');
+    if (e.target.checked) {
+      plateInput.value = '';
+      plateInput.disabled = true;
+      plateInput.placeholder = 'PLAKASI YOK';
+    } else {
+      plateInput.disabled = false;
+      plateInput.placeholder = 'Örn: MGO989';
+    }
+    isManualEdited = false;
+    updateFormOutput();
+    playClickSound();
+  });
+
+  setupRadioGroup('dutyTypeGroup');
+  setupRadioGroup('agencyGroup');
+
+  document.getElementById('saveModelBtn').addEventListener('click', () => {
+    const input = document.getElementById('vehicleModelInput');
+    const val = input.value.trim();
+    if (val && !vehicleModels.includes(val)) {
+      vehicleModels.push(val);
+      localStorage.setItem('pe_models_custom', JSON.stringify(vehicleModels));
+      renderDataLists();
+      playClickSound();
+    }
+  });
+
+  document.getElementById('addViolationBtn').addEventListener('click', () => {
+    const input = document.getElementById('violationInput');
+    const val = input.value.trim();
+    if (val) {
+      if (!violationsList.includes(val)) {
+        violationsList.push(val);
+        localStorage.setItem('pe_violations_custom', JSON.stringify(violationsList));
+        renderDataLists();
+      }
+      if (!selectedViolations.includes(val)) {
+        selectedViolations.push(val);
+        renderTags();
+        isManualEdited = false;
+        updateFormOutput();
+      }
+      input.value = '';
+      playClickSound();
+    }
+  });
+
+  // CEZA KANUNU HESAPLAYICI EKLEME
+  document.getElementById('addPenalCodeBtn').addEventListener('click', () => {
+    const input = document.getElementById('penalCodeSearchInput');
+    const val = input.value.trim();
+    const found = SAN_ANDREAS_PENAL_CODES.find(p => p.name.toLowerCase() === val.toLowerCase() || p.code.toLowerCase() === val.toLowerCase());
+
+    if (found) {
+      if (!selectedPenalCodes.some(p => p.code === found.code)) {
+        selectedPenalCodes.push(found);
+        renderPenalCodeTags();
+        calculateFines();
+        
+        const violationName = found.rawName || found.name;
+        if (!selectedViolations.includes(violationName)) {
+          selectedViolations.push(violationName);
+          renderTags();
+          isManualEdited = false;
+          updateFormOutput();
+        }
+      }
+    } else if (val) {
+      const customCode = { code: 'Özel', name: val, fine: 1000, impound: 1, rawName: val };
+      selectedPenalCodes.push(customCode);
+      renderPenalCodeTags();
+      calculateFines();
+    }
+    input.value = '';
+    playClickSound();
+  });
+
+  // /vfine Komutu Kopyala
+  document.getElementById('btnCopyVfine').addEventListener('click', () => {
+    const totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
+    const names = selectedPenalCodes.map(p => p.rawName || p.name).join(' | ');
+    if (selectedPenalCodes.length > 0) {
+      copyToClipboard(`/vfine ${totalFine} ${names}`);
+    } else {
+      copyToClipboard(`/vfine 1000 IC 418. Hatalı Park`);
+    }
+  });
+
+  // Bilet Notunu Kopyala
+  document.getElementById('btnCopyTicketText').addEventListener('click', () => {
+    const isNoPlate = document.getElementById('noPlateCheck').checked;
+    const plate = isNoPlate ? 'PLAKASIZ' : (document.getElementById('vehiclePlate').value.trim() || 'XX-XX');
+    const totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
+    const names = selectedPenalCodes.map(p => p.rawName || p.name).join(', ');
+    copyToClipboard(`[CEZA BİLETİ] Plaka: ${plate} | İşlenen İhlaller: ${names || 'IC 418. Hatalı Park'} | Toplam Tutar: $${totalFine}`);
+  });
+
+  document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', () => {
+      isManualEdited = false;
+      updateFormOutput();
+    });
+  });
+
+  document.getElementById('reportOutput').addEventListener('input', () => {
+    isManualEdited = true;
+  });
+
+  document.getElementById('copyReportBtn').addEventListener('click', () => {
+    copyToClipboard(document.getElementById('reportOutput').value);
+  });
+
+  document.getElementById('saveRecordBtn').addEventListener('click', saveRecord);
+
+  // Arama Filtreleme
+  document.getElementById('searchRecordInput').addEventListener('input', (e) => {
+    const query = e.target.value.toLowerCase();
+    renderRecordsTable(query);
+  });
+
+  // Evrak Yazdır
+  document.getElementById('printReportBtn').addEventListener('click', () => {
+    const reportText = document.getElementById('reportOutput').value;
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+      <html>
+        <head>
+          <title>LOS SANTOS CITY GOVERNMENT — OFFICIAL REPORT</title>
+          <style>
+            body { font-family: 'Times New Roman', serif; padding: 40px; color: #000; }
+            .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 30px; }
+            .header h1 { margin: 0; font-size: 18pt; }
+            .header h2 { margin: 5px 0; font-size: 14pt; }
+            .content { font-size: 12pt; line-height: 1.6; text-align: justify; }
+            .footer { margin-top: 50px; display: flex; justify-content: space-between; font-size: 11pt; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>LOS SANTOS CITY GOVERNMENT</h1>
+            <h2>DEPARTMENT OF PUBLIC WORKS — PARKING ENFORCEMENT BUREAU</h2>
+            <p>OFFICIAL INCIDENT REPORT & INCIDENT RECORD</p>
+          </div>
+          <div class="content"><p>${reportText}</p></div>
+          <div class="footer">
+            <div><strong>Tarih:</strong> ${new Date().toLocaleDateString('tr-TR')}</div>
+            <div><strong>İmza / Mühür:</strong> ______________________</div>
+          </div>
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+  });
+
+  document.getElementById('resetFormBtn').addEventListener('click', () => {
+    document.querySelectorAll('input[type="text"], input[type="number"]').forEach(i => i.value = '');
+    document.getElementById('partnerTitle').value = '';
+    document.getElementById('noPlateCheck').checked = false;
+    document.getElementById('noPartnerCheck').checked = false;
+    document.getElementById('vehiclePlate').disabled = false;
+    document.getElementById('partnerTitle').disabled = false;
+    document.getElementById('partnerName').disabled = false;
+    document.getElementById('partnerBadge').disabled = false;
+    selectedViolations = [];
+    selectedPenalCodes = [];
+    renderTags();
+    renderPenalCodeTags();
+    calculateFines();
+    isManualEdited = false;
+    updateFormOutput();
+    playClickSound();
+  });
+
+  // OPERASYONEL TELSİZ ANONSLARI
+  
+  // 1. Çıkış / Talebi Karşılama Telsizi (Sadeleştirildi)
+  document.getElementById('btnRadioDispatch').addEventListener('click', () => {
+    copyToClipboard(`çekici talebini karşılıyor PWHQ'dan çıkış gerçekleştiriyor.`);
+  });
+
+  // 2. Varış & Yükleme Başlangıcı (Birleştirildi)
+  document.getElementById('btnRadioArrivalAndStart').addEventListener('click', () => {
+    const color = document.getElementById('vehicleColor').value.trim().toLowerCase();
+    const colorText = color ? `${color} ` : '';
+    const model = document.getElementById('vehicleModelInput').value.trim();
+    const modelText = model ? `${model}, ` : '';
+    
+    const isNoPlate = document.getElementById('noPlateCheck').checked;
+    const plate = isNoPlate ? 'plakasız' : `${getPhoneticPlate()} plakalı`;
+    const vehicleTypeStr = isMotorcycle ? 'motosiklet' : 'araç';
+
+    copyToClipboard(`Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. ${colorText}${modelText}${plate} ${vehicleTypeStr} için yükleme işlemlerine başlıyor.`);
+  });
+
+  // 3. Yükleme Bitiş & PWHQ Yönelim Telsizi
+  document.getElementById('btnRadioFlatbedFinish').addEventListener('click', () => {
+    copyToClipboard(`Araç çekim işlemleri tamamlandı. PWHQ'e yönelim sağlıyor.`);
+  });
+
+  // 4. PWHQ Varış & İndirme Telsizi
+  document.getElementById('btnRadioPwhqArrived').addEventListener('click', () => {
+    copyToClipboard(`PWHQ otoparkına varış sağlandı. Araç indirme işlemleri için araç dışı.`);
+  });
+
+  // Emote Butonları (Dinamik /me veya /ame Ön Eki İle)
+  document.querySelectorAll('.btn-emote').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const type = e.target.getAttribute('data-action');
+      const rawEmote = getEmoteText(type);
+      if (rawEmote) {
+        copyToClipboard(`${commandPrefix} ${rawEmote}`);
+      }
+    });
+  });
+}
+
+function setupRadioGroup(groupId) {
+  const container = document.getElementById(groupId);
+  container.querySelectorAll('label').forEach(label => {
+    label.addEventListener('click', () => {
+      container.querySelectorAll('label').forEach(l => l.classList.remove('active'));
+      label.classList.add('active');
+      const radio = label.querySelector('input');
+      if (radio) radio.checked = true;
+      isManualEdited = false;
+      updateFormOutput();
+      playClickSound();
+    });
+  });
+}
+
+function renderTags() {
+  const tagsContainer = document.getElementById('selectedViolationsTags');
+  tagsContainer.innerHTML = '';
+  selectedViolations.forEach(v => {
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.innerHTML = `${v} <span onclick="removeTag('${v}')">&times;</span>`;
+    tagsContainer.appendChild(tag);
+  });
+}
+
+function renderPenalCodeTags() {
+  const tagsContainer = document.getElementById('selectedPenalCodesTags');
+  tagsContainer.innerHTML = '';
+  selectedPenalCodes.forEach(p => {
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.style.borderColor = '#34d399';
+    tag.style.color = '#34d399';
+    tag.innerHTML = `${p.name} ($${p.fine}) <span onclick="removePenalCodeTag('${p.code}')">&times;</span>`;
+    tagsContainer.appendChild(tag);
+  });
+}
+
+window.removeTag = function(tagText) {
+  selectedViolations = selectedViolations.filter(t => t !== tagText);
+  renderTags();
+  isManualEdited = false;
+  updateFormOutput();
+};
+
+window.removePenalCodeTag = function(code) {
+  selectedPenalCodes = selectedPenalCodes.filter(p => p.code !== code);
+  renderPenalCodeTags();
+  calculateFines();
+};
+
+function calculateFines() {
+  const totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
+  const maxImpound = selectedPenalCodes.reduce((max, curr) => curr.impound > max ? curr.impound : max, 0);
+
+  document.getElementById('totalFineDisplay').textContent = `$${totalFine.toLocaleString()}`;
+  document.getElementById('calcImpoundDisplay').textContent = `${maxImpound} Gün`;
+
+  if (maxImpound > 0 && !isManualEdited) {
+    document.getElementById('holdDays').value = maxImpound;
+    updateFormOutput();
+  }
+}
+
+// BİREBİR ROLEPLAY RAPOR ŞABLONU MOTORU
+function updateFormOutput() {
+  if (isManualEdited) return;
+
+  const street = document.getElementById('street').value.trim();
+  const region = document.getElementById('region').value.trim();
+  const agency = document.querySelector('input[name="agency"]:checked')?.value || 'LSSD';
+  const responderCode = document.getElementById('responderCode').value.trim();
+
+  // Konum Metni
+  let locationStr = '';
+  if (street && region) locationStr = `${street}, ${region} bölgesi için`;
+  else if (region) locationStr = `${region} bölgesi için`;
+  else if (street) locationStr = `${street} bölgesi için`;
+  else locationStr = `Bölge için`;
+
+  // İrtibat Memuru
+  const contactBadge = document.getElementById('contactOfficerBadge').value.trim();
+  const contactName = document.getElementById('contactOfficerName').value.trim();
+  const contactTitle = (agency === 'LSSD') ? 'Deputy' : 'Officer';
+  let contactStr = '';
+  if (contactBadge && contactName) {
+    contactStr = ` Bölgede bulunan ${contactBadge} seri numaralı ${contactTitle} ${contactName} ile temas kurularak talep doğrulanmıştır.`;
+  } else if (contactName) {
+    contactStr = ` Bölgede bulunan ${contactTitle} ${contactName} ile temas kurularak talep doğrulanmıştır.`;
+  }
+
+  // Partner Bilgileri (Partner Yok Seçeneği Kontrolü)
+  const isNoPartner = document.getElementById('noPartnerCheck').checked;
+  const partnerBadge = document.getElementById('partnerBadge').value.trim();
+  const partnerTitle = document.getElementById('partnerTitle').value;
+  const partnerName = document.getElementById('partnerName').value.trim();
+
+  let partnerStr = '';
+  if (!isNoPartner) {
+    if (partnerName) {
+      const badgeText = partnerBadge ? `${partnerBadge} seri numaralı ` : '';
+      const titleText = partnerTitle ? `${partnerTitle} ` : '';
+      partnerStr = ` Ekip partnerim ${badgeText}${titleText}${partnerName} ile birlikte bölgeye intikal edilmiştir.`;
+    }
+  }
+
+  // Taşıt Kelimesi
+  const vehicleWordEnd = isMotorcycle ? 'motosiklet' : 'araç';
+  const isNoPlate = document.getElementById('noPlateCheck').checked;
+  const plate = document.getElementById('vehiclePlate').value.trim();
+
+  let violationsStr = '';
+  if (isNoPlate) {
+    if (selectedViolations.length > 0) {
+      violationsStr = ` Araç üzerinde yapılan kontroller neticesinde plakasının bulunmadığı, ${selectedViolations.join(' ve ')} tespit edilmiş olup,`;
+    } else {
+      violationsStr = ` Araç üzerinde yapılan kontroller neticesinde plakasının bulunmadığı tespit edilmiş olup,`;
+    }
+  } else {
+    if (selectedViolations.length > 0) {
+      violationsStr = ` Araç üzerinde yapılan kontroller neticesinde ${selectedViolations.join(' ve ')} tespit edilmiş olup,`;
+    } else {
+      violationsStr = ` Araç üzerinde yapılan kontroller neticesinde tespit edilen ihlaller doğrultusunda,`;
+    }
+  }
+
+  // Görev Türü & Bağlama Süresi
+  const dutyType = document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici';
+  const holdDays = document.getElementById('holdDays').value.trim();
+  
+  let actionStr = '';
+  if (dutyType === 'El Koyma (Impound)') {
+    actionStr = holdDays ? ` yasal işlem kapsamında ${holdDays} gün süreyle el konulmuştur.` : ' yasal işlem kapsamında el konulmuştur.';
+  } else {
+    actionStr = holdDays ? ` yasal işlem kapsamında ${holdDays} gün süreyle muhafaza altına alınmıştır.` : ' yasal işlem kapsamında muhafaza altına alınmıştır.';
+  }
+
+  // Marka/Model, Renk ve Plaka
+  const color = document.getElementById('vehicleColor').value.trim().toLowerCase();
+  const model = document.getElementById('vehicleModelInput').value.trim();
+
+  let vehicleStr = '';
+  const colorText = color ? `${color.charAt(0).toUpperCase() + color.slice(1)} renk ` : '';
+  const modelText = model ? `${model} marka model ` : '';
+  const plateText = (!isNoPlate && plate) ? `ve ${plate} plakalı ` : '';
+
+  vehicleStr = ` ${colorText}${modelText}${plateText}${vehicleWordEnd} PWHQ otoparkına çekilmiştir.`;
+
+  const responderStr = responderCode ? ` ${responderCode} olarak` : '';
+  const text = `${locationStr} ${agency} tarafından iletilen Responder çağrısı${responderStr} yanıtlanmıştır.${contactStr}${partnerStr}${violationsStr}${actionStr}${vehicleStr}`;
+
+  document.getElementById('reportOutput').value = text;
+  updatePhoneticDisplay();
+}
+
+function getPhoneticPlate() {
+  const isNoPlate = document.getElementById('noPlateCheck').checked;
+  if (isNoPlate) return "PLAKASIZ";
+
+  const plate = document.getElementById('vehiclePlate').value.toUpperCase().replace(/\s+/g, '');
+  if (!plate) return "Plaka Girilmedi";
+  return plate.split('').map(char => LAPD_PHONETIC[char] || char).join(', ');
+}
+
+function updatePhoneticDisplay() {
+  document.getElementById('phoneticPlateDisplay').textContent = getPhoneticPlate();
+}
+
+function getEmoteText(type) {
+  const isNoPlate = document.getElementById('noPlateCheck').checked;
+  const plate = isNoPlate ? 'plakasız araca' : (document.getElementById('vehiclePlate').value.trim() || 'girilen plaka');
+
+  switch(type) {
+    case 'htw_check':
+      return `HTW cihazından ${plate}'a ait kayıtların kontrolünü gerçekleştirir.`;
+    case 'htw_ticket':
+      return `HTW cihazından ${plate}'a ait cezaları yazdır tuşuna basıp yazdırır çıkan fişleri cihazdan kopartır ve zarf içerisine yerleştirir.`;
+    case 'envelope_place':
+      return `elinde olan zarfı aracın ön tarafına adımlayıp sileceği kaldırır, zarfı altına tutturup sabitler.`;
+    case 'eldiven':
+      return 'cebinden koruyucu eldivenleri çıkartır ve eline takar.';
+    case 'takoz_al':
+      return 'çekici rampası üzerinden kaydırma takozlarını alır, araca adımlar.';
+    case 'takoz_on':
+      return 'kaydırma takozlarını ön lastiklere yerleştirir ve sabitler.';
+    case 'takoz_arka':
+      return 'kaydırma takozlarını arka lastiklere yerleştirir ve sabitler.';
+    case 'halka_tak':
+      return 'ön tampondaki kapağı baş parmağı ile bastırarak çıkartır, çekme halkasını yuvasına döndürüp sabitler.';
+    case 'kanca_bagla':
+      return 'çekme motorundan kancayı alır, takılmış olan çekme halkasına geçirerek kilitler. çekme motorunu çalıştırıp aracı kasaya yüklemeye başlar.';
+    case 'gergi_kayis':
+      return 'gergi kayışlarını alır, aracın tekerleklerine takarak sabitler.';
+    case 'moto_kaldir':
+      return 'motosikletin yanına geçip dizlerinden güç alarak motoru dik konuma getirir.';
+    case 'moto_catal':
+      return 'ön tekerlek ile gidon arasındaki boşluğa çatal sabitleyiciyi yerleştirir ve kontrol eder.';
+    case 'sokme_1':
+      return 'gergi kayışlarının kilit mekanizmasını gevşeterek tekerleklerden söker ve yan tarafa bırakır.';
+    case 'sokme_2':
+      return 'çekme motorunu çalıştırarak aracı platformdan yavaşça zemine indirir.';
+    case 'sokme_3':
+      return 'lastik altındaki kaydırma takozlarını ve çekme halkasını söker araçtan ayrılır.';
+    default:
+      return '';
+  }
+}
+
+function saveRecord() {
+  const isNoPlate = document.getElementById('noPlateCheck').checked;
+  const plateVal = isNoPlate ? 'PLAKASIZ' : (document.getElementById('vehiclePlate').value.trim() || 'Plakasız');
+
+  const record = {
+    id: Date.now(),
+    plate: plateVal,
+    model: document.getElementById('vehicleModelInput').value.trim() || 'Bilinmiyor',
+    duty: document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici',
+    agency: document.querySelector('input[name="agency"]:checked')?.value || 'LSSD',
+    region: document.getElementById('region').value.trim() || 'Belirtilmedi',
+    report: document.getElementById('reportOutput').value
+  };
+
+  records.unshift(record);
+  localStorage.setItem('pe_records', JSON.stringify(records));
+  renderRecordsTable();
+  playClickSound();
+}
+
+function renderRecordsTable(filterQuery = '') {
+  const tbody = document.querySelector('#recordsTable tbody');
+  tbody.innerHTML = '';
+
+  const filtered = records.filter(r => 
+    r.plate.toLowerCase().includes(filterQuery) || 
+    r.model.toLowerCase().includes(filterQuery)
+  );
+
+  filtered.forEach(rec => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><b>${rec.plate}</b></td>
+      <td>${rec.model}</td>
+      <td>${rec.duty}</td>
+      <td>${rec.agency}</td>
+      <td>${rec.region}</td>
+      <td><small>${rec.report.substring(0, 45)}...</small></td>
+      <td>
+        <button onclick="copyToClipboard('${rec.report.replace(/'/g, "\\'")}')" class="btn-secondary" style="padding:3px 8px;">📋</button>
+        <button onclick="deleteRecord(${rec.id})" class="btn-secondary" style="padding:3px 8px; background:#ef4444;">🗑️</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+window.deleteRecord = function(id) {
+  records = records.filter(r => r.id !== id);
+  localStorage.setItem('pe_records', JSON.stringify(records));
+  renderRecordsTable();
+  playClickSound();
+};
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    playClickSound();
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2000);
+  });
+}
