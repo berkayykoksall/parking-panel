@@ -17,7 +17,7 @@
         <div>
           <h1>LOS SANTOS CITY GOVERNMENT</h1>
           <h2>Department of Public Works</h2>
-          <p> Parking Enforcement Bureau</p>
+          <p>• Parking Enforcement Bureau</p>
         </div>
       </div>
       <div class="header-right">
@@ -73,30 +73,9 @@
           </div>
         </div>
 
-        <div class="divider"><span>MEMUR VE PARTNER BİLGİLERİ</span></div>
+        <div class="divider"><span>PARTNER BİLGİLERİ</span></div>
 
-        <!-- Personel Bilgileri -->
-        <div class="form-row">
-          <div class="form-group">
-            <label>Rütbeniz *</label>
-            <select id="officerTitle">
-              <option value="Junior Parking Enforcement Officer">Junior PE Officer</option>
-              <option value="Parking Enforcement Officer" selected>PE Officer</option>
-              <option value="Senior Parking Enforcement Officer">Senior PE Officer</option>
-              <option value="Parking Enforcement Sergeant">PE Sergeant</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Adınız Soyadınız *</label>
-            <input type="text" id="officerFullName" placeholder="Örn: Claire Hawthorne">
-          </div>
-          <div class="form-group">
-            <label>Rozet / Sicil No *</label>
-            <input type="text" id="badgeNumber" placeholder="Örn: 39131">
-          </div>
-        </div>
-
-        <!-- Partner Bilgileri (Partner Yok Seçeneği Eklendi) -->
+        <!-- Partner Bilgileri -->
         <div class="form-row">
           <div class="form-group">
             <label style="display:flex; justify-content:space-between; align-items:center;">
@@ -172,7 +151,7 @@
           </div>
           <div class="form-group">
             <label>Bağlama Süresi (Gün)</label>
-            <input type="number" id="holdDays" placeholder="Örn: 10" min="0">
+            <input type="number" id="holdDays" placeholder="Örn: 1" min="1" value="1">
           </div>
         </div>
 
@@ -181,7 +160,7 @@
           <label>Görev Türü *</label>
           <div class="radio-box-group" id="dutyTypeGroup">
             <label class="radio-card active"><input type="radio" name="dutyType" value="Çekici" checked> Çekici</label>
-            <label class="radio-card"><input type="radio" name="dutyType" value="El Koyma (Impound)"> El Koyma (Impound)</label>
+            <label class="radio-card"><input type="radio" name="dutyType" value="El Koyma (Impound)"> El Koyma</label>
             <label class="radio-card"><input type="radio" name="dutyType" value="Bakım"> Bakım</label>
             <label class="radio-card"><input type="radio" name="dutyType" value="Hizmet Durdurma"> Hizmet Durdurma</label>
             <label class="radio-card"><input type="radio" name="dutyType" value="Diğer"> Diğer</label>
@@ -199,7 +178,7 @@
           <div id="selectedViolationsTags" class="tags-container"></div>
         </div>
 
-        <!-- Güncellenen Rapor Metni Etiketi -->
+        <!-- Rapor Metni -->
         <div class="form-group">
           <label>Rapor metni (İçerisinde manuel düzenleme yapabilirsiniz)</label>
           <textarea id="reportOutput" rows="6" placeholder="Bilgileri girdikçe rapor metni otomatik oluşacaktır..."></textarea>
@@ -232,7 +211,7 @@
 
           <div class="fine-summary-box" style="background: rgba(0, 0, 0, 0.4); padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
             <span>Toplam Ceza: <strong id="totalFineDisplay" style="color: #34d399;">$0</strong></span>
-            <span>Toplam Impound: <strong id="calcImpoundDisplay" style="color: #38bdf8;">0 Gün</strong></span>
+            <span>Önerilen Impound: <strong id="calcImpoundDisplay" style="color: #38bdf8;">0 Gün</strong></span>
           </div>
 
           <div class="btn-group" style="margin-top: 8px;">

@@ -373,7 +373,8 @@ function setupEventListeners() {
   });
 
   document.getElementById('resetFormBtn').addEventListener('click', () => {
-    document.querySelectorAll('input[type="text"], input[type="number"]').forEach(i => i.value = '');
+    document.querySelectorAll('input[type="text"]').forEach(i => i.value = '');
+    document.getElementById('holdDays').value = '1';
     document.getElementById('partnerTitle').value = '';
     document.getElementById('noPlateCheck').checked = false;
     document.getElementById('noPartnerCheck').checked = false;
@@ -393,23 +394,29 @@ function setupEventListeners() {
 
   // OPERASYONEL TELSİZ ANONSLARI
   
-  // 1. Çıkış / Talebi Karşılama Telsizi (Sadeleştirildi)
+  // 1. Çıkış / Talebi Karşılama Telsizi
   document.getElementById('btnRadioDispatch').addEventListener('click', () => {
     copyToClipboard(`çekici talebini karşılıyor PWHQ'dan çıkış gerçekleştiriyor.`);
   });
 
-  // 2. Varış & Yükleme Başlangıcı (Birleştirildi)
+  // 2. Varış & Yükleme Başlangıcı
   document.getElementById('btnRadioArrivalAndStart').addEventListener('click', () => {
     const color = document.getElementById('vehicleColor').value.trim().toLowerCase();
     const colorText = color ? `${color} ` : '';
     const model = document.getElementById('vehicleModelInput').value.trim();
-    const modelText = model ? `${model}, ` : '';
+    
+    let modelFormatted = '';
+    if (model) {
+      const parts = model.split(/\s+/);
+      modelFormatted = parts.length >= 2 ? `${parts[0]} marka ${parts.slice(1).join(' ')} model, ` : `${parts[0]} marka, `;
+    }
     
     const isNoPlate = document.getElementById('noPlateCheck').checked;
-    const plate = isNoPlate ? 'plakasız' : `${getPhoneticPlate()} plakalı`;
+    const platePhonetic = getPhoneticPlate();
+    const plateText = isNoPlate ? 'plakasız' : `${platePhonetic} plakalı`;
     const vehicleTypeStr = isMotorcycle ? 'motosiklet' : 'araç';
 
-    copyToClipboard(`Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. ${colorText}${modelText}${plate} ${vehicleTypeStr} için yükleme işlemlerine başlıyor.`);
+    copyToClipboard(`Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. ${colorText}${modelFormatted}${plateText} ${vehicleTypeStr} için yükleme işlemlerine başlıyor.`);
   });
 
   // 3. Yükleme Bitiş & PWHQ Yönelim Telsizi
@@ -422,7 +429,7 @@ function setupEventListeners() {
     copyToClipboard(`PWHQ otoparkına varış sağlandı. Araç indirme işlemleri için araç dışı.`);
   });
 
-  // Emote Butonları (Dinamik /me veya /ame Ön Eki İle)
+  // Emote Butonları
   document.querySelectorAll('.btn-emote').forEach(btn => {
     btn.addEventListener('click', (e) => {
       const type = e.target.getAttribute('data-action');
@@ -491,7 +498,7 @@ function calculateFines() {
   const maxImpound = selectedPenalCodes.reduce((max, curr) => curr.impound > max ? curr.impound : max, 0);
 
   document.getElementById('totalFineDisplay').textContent = `$${totalFine.toLocaleString()}`;
-  document.getElementById('calcImpoundDisplay').textContent = `${maxImpound} Gün`;
+  document.getElementById('calcImpoundDisplay').textContent = `${maxImpound || 1} Gün`;
 
   if (maxImpound > 0 && !isManualEdited) {
     document.getElementById('holdDays').value = maxImpound;
@@ -499,7 +506,21 @@ function calculateFines() {
   }
 }
 
-// BİREBİR ROLEPLAY RAPOR ŞABLONU MOTORU
+// FONETİK PLAKA ÜRETİCİ
+function getPhoneticPlate() {
+  const isNoPlate = document.getElementById('noPlateCheck').checked;
+  if (isNoPlate) return "PLAKASIZ";
+
+  const plate = document.getElementById('vehiclePlate').value.toUpperCase().replace(/\s+/g, '');
+  if (!plate) return "Plaka Girilmedi";
+  return plate.split('').map(char => LAPD_PHONETIC[char] || char).join(' ');
+}
+
+function updatePhoneticDisplay() {
+  document.getElementById('phoneticPlateDisplay').textContent = getPhoneticPlate();
+}
+
+// RAPOR ŞABLONU MOTORU
 function updateFormOutput() {
   if (isManualEdited) return;
 
@@ -508,14 +529,14 @@ function updateFormOutput() {
   const agency = document.querySelector('input[name="agency"]:checked')?.value || 'LSSD';
   const responderCode = document.getElementById('responderCode').value.trim();
 
-  // Konum Metni
+  // 1. Konum Metni
   let locationStr = '';
   if (street && region) locationStr = `${street}, ${region} bölgesi için`;
   else if (region) locationStr = `${region} bölgesi için`;
   else if (street) locationStr = `${street} bölgesi için`;
   else locationStr = `Bölge için`;
 
-  // İrtibat Memuru
+  // 2. İrtibat Memuru
   const contactBadge = document.getElementById('contactOfficerBadge').value.trim();
   const contactName = document.getElementById('contactOfficerName').value.trim();
   const contactTitle = (agency === 'LSSD') ? 'Deputy' : 'Officer';
@@ -526,81 +547,67 @@ function updateFormOutput() {
     contactStr = ` Bölgede bulunan ${contactTitle} ${contactName} ile temas kurularak talep doğrulanmıştır.`;
   }
 
-  // Partner Bilgileri (Partner Yok Seçeneği Kontrolü)
+  // 3. Partner Bilgileri (Sadece Partner Varsa)
   const isNoPartner = document.getElementById('noPartnerCheck').checked;
   const partnerBadge = document.getElementById('partnerBadge').value.trim();
   const partnerTitle = document.getElementById('partnerTitle').value;
   const partnerName = document.getElementById('partnerName').value.trim();
 
   let partnerStr = '';
-  if (!isNoPartner) {
-    if (partnerName) {
-      const badgeText = partnerBadge ? `${partnerBadge} seri numaralı ` : '';
-      const titleText = partnerTitle ? `${partnerTitle} ` : '';
-      partnerStr = ` Ekip partnerim ${badgeText}${titleText}${partnerName} ile birlikte bölgeye intikal edilmiştir.`;
-    }
+  if (!isNoPartner && partnerName) {
+    const badgeText = partnerBadge ? `${partnerBadge} seri numaralı ` : '';
+    const titleText = partnerTitle ? `${partnerTitle} ` : '';
+    partnerStr = ` Ekip partnerim ${badgeText}${titleText}${partnerName} ile birlikte bölgeye intikal edilmiştir.`;
   }
 
-  // Taşıt Kelimesi
-  const vehicleWordEnd = isMotorcycle ? 'motosiklet' : 'araç';
-  const isNoPlate = document.getElementById('noPlateCheck').checked;
-  const plate = document.getElementById('vehiclePlate').value.trim();
-
-  let violationsStr = '';
-  if (isNoPlate) {
-    if (selectedViolations.length > 0) {
-      violationsStr = ` Araç üzerinde yapılan kontroller neticesinde plakasının bulunmadığı, ${selectedViolations.join(' ve ')} tespit edilmiş olup,`;
-    } else {
-      violationsStr = ` Araç üzerinde yapılan kontroller neticesinde plakasının bulunmadığı tespit edilmiş olup,`;
-    }
-  } else {
-    if (selectedViolations.length > 0) {
-      violationsStr = ` Araç üzerinde yapılan kontroller neticesinde ${selectedViolations.join(' ve ')} tespit edilmiş olup,`;
-    } else {
-      violationsStr = ` Araç üzerinde yapılan kontroller neticesinde tespit edilen ihlaller doğrultusunda,`;
-    }
-  }
-
-  // Görev Türü & Bağlama Süresi
-  const dutyType = document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici';
-  const holdDays = document.getElementById('holdDays').value.trim();
-  
-  let actionStr = '';
-  if (dutyType === 'El Koyma (Impound)') {
-    actionStr = holdDays ? ` yasal işlem kapsamında ${holdDays} gün süreyle el konulmuştur.` : ' yasal işlem kapsamında el konulmuştur.';
-  } else {
-    actionStr = holdDays ? ` yasal işlem kapsamında ${holdDays} gün süreyle muhafaza altına alınmıştır.` : ' yasal işlem kapsamında muhafaza altına alınmıştır.';
-  }
-
-  // Marka/Model, Renk ve Plaka
+  // 4. Taşıt Bilgileri (Ayrıştırılmış Marka / Model ve Fonetik Plaka)
   const color = document.getElementById('vehicleColor').value.trim().toLowerCase();
-  const model = document.getElementById('vehicleModelInput').value.trim();
+  const modelRaw = document.getElementById('vehicleModelInput').value.trim();
+  const isNoPlate = document.getElementById('noPlateCheck').checked;
+  const vehicleWordEnd = isMotorcycle ? 'motosiklet' : 'araç';
 
-  let vehicleStr = '';
   const colorText = color ? `${color.charAt(0).toUpperCase() + color.slice(1)} renk ` : '';
-  const modelText = model ? `${model} marka model ` : '';
-  const plateText = (!isNoPlate && plate) ? `ve ${plate} plakalı ` : '';
 
-  vehicleStr = ` ${colorText}${modelText}${plateText}${vehicleWordEnd} PWHQ otoparkına çekilmiştir.`;
+  // Marka ve Model Ayrıştırması (Örn: Western Spirit -> Western marka Spirit model)
+  let modelText = '';
+  if (modelRaw) {
+    const modelWords = modelRaw.split(/\s+/);
+    if (modelWords.length >= 2) {
+      modelText = `${modelWords[0]} marka ${modelWords.slice(1).join(' ')} model `;
+    } else {
+      modelText = `${modelWords[0]} marka `;
+    }
+  }
 
+  // Plakanın Fonetik Yazımı
+  let plateText = '';
+  if (isNoPlate) {
+    plateText = 've plakasız ';
+  } else {
+    const phoneticPlate = getPhoneticPlate();
+    if (phoneticPlate !== 'Plaka Girilmedi') {
+      plateText = `ve ${phoneticPlate} plakalı `;
+    }
+  }
+
+  // 5. Görev Türüne Göre Son Cümle
+  const dutyType = document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici';
+  let holdDays = document.getElementById('holdDays').value.trim();
+  if (!holdDays || parseInt(holdDays) < 1) holdDays = '1'; // Minimum 1 varsayılanı
+
+  let finalVehicleActionStr = '';
+  if (dutyType === 'El Koyma (Impound)') {
+    finalVehicleActionStr = ` ${colorText}${modelText}${plateText}${vehicleWordEnd} PWHQ otoparkına çekilip ${holdDays} gün bağlanmıştır.`;
+  } else {
+    finalVehicleActionStr = ` ${colorText}${modelText}${plateText}${vehicleWordEnd} PWHQ otoparkına çekilmiştir.`;
+  }
+
+  // Cümle Birleştirme
   const responderStr = responderCode ? ` ${responderCode} olarak` : '';
-  const text = `${locationStr} ${agency} tarafından iletilen Responder çağrısı${responderStr} yanıtlanmıştır.${contactStr}${partnerStr}${violationsStr}${actionStr}${vehicleStr}`;
+  const text = `${locationStr} ${agency} tarafından iletilen Responder çağrısı${responderStr} yanıtlanmıştır.${contactStr}${partnerStr}${finalVehicleActionStr}`;
 
   document.getElementById('reportOutput').value = text;
   updatePhoneticDisplay();
-}
-
-function getPhoneticPlate() {
-  const isNoPlate = document.getElementById('noPlateCheck').checked;
-  if (isNoPlate) return "PLAKASIZ";
-
-  const plate = document.getElementById('vehiclePlate').value.toUpperCase().replace(/\s+/g, '');
-  if (!plate) return "Plaka Girilmedi";
-  return plate.split('').map(char => LAPD_PHONETIC[char] || char).join(', ');
-}
-
-function updatePhoneticDisplay() {
-  document.getElementById('phoneticPlateDisplay').textContent = getPhoneticPlate();
 }
 
 function getEmoteText(type) {
