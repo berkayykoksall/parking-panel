@@ -9,9 +9,6 @@ document.onkeydown = function (e) {
   if (e.ctrlKey && e.keyCode == 'S'.charCodeAt(0)) return false;
 };
 
-// YÜKLEDİĞİN AMBLEM / MÜHÜR LİNKİ
-const LS_SEAL_IMG = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Seal_of_Los_Santos.png/600px-Seal_of_Los_Santos.png";
-
 // LAPD / NATO FONETİK SÖZLÜĞÜ
 const LAPD_PHONETIC = {
   'A': 'Adam', 'B': 'Boy', 'C': 'Charles', 'D': 'David', 'E': 'Edward',
@@ -334,7 +331,7 @@ function setupEventListeners() {
     renderRecordsTable(query);
   });
 
-  // KUSURSUZ RESMİ EVRAK BASIM MODU (LOS SANTOS MÜHRÜ VE DİJİTAL İMZA İLE)
+  // KUSURSUZ RESMİ EVRAK BASIM MODU
   document.getElementById('printReportBtn').addEventListener('click', () => {
     const reportText = document.getElementById('reportOutput').value;
     const now = new Date();
@@ -365,18 +362,16 @@ function setupEventListeners() {
               position: relative;
               background: #fff;
             }
-            /* GÖNDERİLEN ORİJİNAL MÜHÜR (WATERMARK) */
-            .watermark-img {
+            .watermark-svg {
               position: absolute;
               top: 50%;
               left: 50%;
               transform: translate(-50%, -50%);
-              width: 380px;
-              height: 380px;
-              opacity: 0.08;
+              width: 320px;
+              height: 320px;
+              opacity: 0.05;
               pointer-events: none;
               z-index: 0;
-              object-fit: contain;
             }
             .header {
               text-align: center;
@@ -386,12 +381,10 @@ function setupEventListeners() {
               position: relative;
               z-index: 1;
             }
-            .header-badge-img {
-              width: 75px;
-              height: 75px;
+            .header-badge {
+              width: 65px;
+              height: 65px;
               margin: 0 auto 10px auto;
-              object-fit: contain;
-              display: block;
             }
             .header h1 {
               margin: 0;
@@ -491,11 +484,23 @@ function setupEventListeners() {
         </head>
         <body>
           <div class="document-border">
-            <!-- YÜKLENEN GERÇEK MÜHÜR -->
-            <img src="${LS_SEAL_IMG}" class="watermark-img" alt="Seal Watermark">
+            <svg class="watermark-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="100" cy="100" r="90" fill="none" stroke="#0f172a" stroke-width="4"/>
+              <circle cx="100" cy="100" r="80" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4 2"/>
+              <polygon points="100,25 108,45 130,45 112,58 118,80 100,66 82,80 88,58 70,45 92,45" fill="#0f172a"/>
+              <text x="100" y="115" font-family="'Cinzel', serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#0f172a">LOS SANTOS</text>
+              <text x="100" y="130" font-family="'Cinzel', serif" font-size="9" text-anchor="middle" fill="#0f172a">CITY SEAL • 1781</text>
+            </svg>
 
             <div class="header">
-              <img src="${LS_SEAL_IMG}" class="header-badge-img" alt="Los Santos Seal">
+              <div class="header-badge">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="50" cy="50" r="45" fill="#1e3a8a"/>
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="2"/>
+                  <polygon points="50,20 54,35 68,35 56,44 60,58 50,49 40,58 44,44 32,35 46,35" fill="#fbbf24"/>
+                  <text x="50" y="72" font-family="Arial" font-size="9" font-weight="bold" text-anchor="middle" fill="#fff">PEB</text>
+                </svg>
+              </div>
               <h1>LOS SANTOS CITY GOVERNMENT</h1>
               <h2>DEPARTMENT OF PUBLIC WORKS — PARKING ENFORCEMENT BUREAU</h2>
               <p>OFFICIAL INCIDENT REPORT & INCIDENT RECORD</p>
@@ -575,7 +580,7 @@ function setupEventListeners() {
     }
     
     const isNoPlate = document.getElementById('noPlateCheck').checked;
-    const platePhonetic = getPhoneticPlate();
+    const platePhonetic = getPhoneticPlateVirgul();
     const plateText = isNoPlate ? 'plakasız' : `${platePhonetic} plakalı`;
     const vehicleTypeStr = isMotorcycle ? 'motosiklet' : 'araç';
 
@@ -669,21 +674,21 @@ function calculateFines() {
   }
 }
 
-// FONETİK PLAKA ÜRETİCİ
-function getPhoneticPlate() {
+// VİRGÜLLÜ FONETİK PLAKA YAZICI (Örn: Union, Charles, Robert, 7, 1, 1)
+function getPhoneticPlateVirgul() {
   const isNoPlate = document.getElementById('noPlateCheck').checked;
   if (isNoPlate) return "PLAKASIZ";
 
   const plate = document.getElementById('vehiclePlate').value.toUpperCase().replace(/\s+/g, '');
   if (!plate) return "Plaka Girilmedi";
-  return plate.split('').map(char => LAPD_PHONETIC[char] || char).join(' ');
+  return plate.split('').map(char => LAPD_PHONETIC[char] || char).join(', ');
 }
 
 function updatePhoneticDisplay() {
-  document.getElementById('phoneticPlateDisplay').textContent = getPhoneticPlate();
+  document.getElementById('phoneticPlateDisplay').textContent = getPhoneticPlateVirgul();
 }
 
-// RAPOR ŞABLONU MOTORU
+// BİREBİR RAPOR MOTORU
 function updateFormOutput() {
   if (isManualEdited) return;
 
@@ -723,8 +728,8 @@ function updateFormOutput() {
     partnerStr = ` Ekip partnerim ${badgeText}${titleText}${partnerName} ile birlikte bölgeye intikal edilmiştir.`;
   }
 
-  // 4. Taşıt Bilgileri (Marka/Model & Fonetik Plaka)
-  const color = document.getElementById('vehicleColor').value.trim().toLowerCase();
+  // 4. Taşıt Bilgileri (Ayrıştırılmış Marka / Model & Virgüllü Fonetik Plaka)
+  const color = document.getElementById('vehicleColor').value.trim();
   const modelRaw = document.getElementById('vehicleModelInput').value.trim();
   const isNoPlate = document.getElementById('noPlateCheck').checked;
   const vehicleWordEnd = isMotorcycle ? 'motosiklet' : 'araç';
@@ -745,22 +750,48 @@ function updateFormOutput() {
   if (isNoPlate) {
     plateText = 've plakasız ';
   } else {
-    const phoneticPlate = getPhoneticPlate();
+    const phoneticPlate = getPhoneticPlateVirgul();
     if (phoneticPlate !== 'Plaka Girilmedi') {
       plateText = `ve ${phoneticPlate} plakalı `;
     }
   }
 
-  // 5. Görev Türüne Göre Cümle
+  // 5. Olay / Çekim Mazereti Seçimine Göre Metin Tamamlama
+  const reasonType = document.getElementById('incidentReasonSelect').value;
+  let reasonPhrase = '';
+
+  switch(reasonType) {
+    case 'accident':
+      reasonPhrase = 'trafik kazası sonrası kullanılmaz hale gelmiştir ve';
+      break;
+    case 'ic418':
+      reasonPhrase = 'hatalı park ihlali tespiti neticesinde';
+      break;
+    case 'ic407':
+      reasonPhrase = 'sigortasız tescil tespiti neticesinde';
+      break;
+    case 'ic406':
+      reasonPhrase = 'kayıtsız tescil tespiti neticesinde';
+      break;
+    default:
+      if (selectedViolations.length > 0) {
+        reasonPhrase = `${selectedViolations.join(' ve ')} tespit edilmiş olup,`;
+      } else {
+        reasonPhrase = 'tespit edilen ihlaller doğrultusunda';
+      }
+      break;
+  }
+
+  // 6. Görev Türü (Çekici vs El Koyma)
   const dutyType = document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici';
   let holdDays = document.getElementById('holdDays').value.trim();
   if (!holdDays || parseInt(holdDays) < 1) holdDays = '1';
 
   let finalVehicleActionStr = '';
   if (dutyType === 'El Koyma (Impound)') {
-    finalVehicleActionStr = ` ${colorText}${modelText}${plateText}${vehicleWordEnd} PWHQ otoparkına çekilip ${holdDays} gün bağlanmıştır.`;
+    finalVehicleActionStr = ` ${colorText}${modelText}${plateText}${vehicleWordEnd} ${reasonPhrase} PWHQ otoparkına çekilip ${holdDays} gün bağlanmıştır.`;
   } else {
-    finalVehicleActionStr = ` ${colorText}${modelText}${plateText}${vehicleWordEnd} PWHQ otoparkına çekilmiştir.`;
+    finalVehicleActionStr = ` ${colorText}${modelText}${plateText}${vehicleWordEnd} ${reasonPhrase} PWHQ otoparkına çekilmiştir.`;
   }
 
   // Cümle Birleştirme

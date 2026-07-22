@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PEB ─ Hızlı Panel</title>
-  <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Seal_of_Los_Santos.png/600px-Seal_of_Los_Santos.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏛️</text></svg>">
   <link rel="stylesheet" href="styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 </head>
@@ -13,7 +13,13 @@
     <!-- ÜST BAŞLIK -->
     <header class="app-header">
       <div class="logo-title">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Seal_of_Los_Santos.png/600px-Seal_of_Los_Santos.png" class="header-seal-img" alt="Los Santos Seal">
+        <svg class="header-seal-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="46" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <polygon points="50,18 54,32 68,32 57,41 61,55 50,47 39,55 43,41 32,32 46,32" fill="#fbbf24"/>
+          <text x="50" y="72" font-family="sans-serif" font-size="9" font-weight="800" text-anchor="middle" fill="#fff" letter-spacing="1">LOS SANTOS</text>
+          <text x="50" y="81" font-family="sans-serif" font-size="7" font-weight="600" text-anchor="middle" fill="#38bdf8">CITY SEAL</text>
+        </svg>
         <div>
           <h1>LOS SANTOS CITY GOVERNMENT</h1>
           <h2>Department of Public Works</h2>
@@ -46,6 +52,7 @@
               <option value="Hawick Avenue">
               <option value="Elgin Avenue">
               <option value="Vespucci Boulevard">
+              <option value="Spanish Avenue">
             </datalist>
           </div>
           <div class="form-group">
@@ -106,15 +113,15 @@
         <div class="form-row">
           <div class="form-group">
             <label>Çağrıyı Yapan Ad Soyad</label>
-            <input type="text" id="contactOfficerName" placeholder="Örn: Diego Perez">
+            <input type="text" id="contactOfficerName" placeholder="Örn: Nicholas Hong">
           </div>
           <div class="form-group">
             <label>Rozet No</label>
-            <input type="text" id="contactOfficerBadge" placeholder="Örn: 44853">
+            <input type="text" id="contactOfficerBadge" placeholder="Örn: 57165">
           </div>
         </div>
 
-        <div class="divider"><span>TAŞIT BİLGİLERİ</span></div>
+        <div class="divider"><span>TAŞIT VE İHLAL / DURUM BİLGİLERİ</span></div>
 
         <!-- Araç / Motosiklet Seçimi & Marka-Model -->
         <div class="form-row">
@@ -128,7 +135,7 @@
           <div class="form-group">
             <label>Marka & Model</label>
             <div class="input-with-btn">
-              <input type="text" id="vehicleModelInput" placeholder="Marka & Model girin..." list="modelDataList">
+              <input type="text" id="vehicleModelInput" placeholder="Örn: Pfister Comet S2 Cabiro..." list="modelDataList">
               <datalist id="modelDataList"></datalist>
               <button type="button" id="saveModelBtn" class="btn-secondary">+</button>
             </div>
@@ -143,16 +150,28 @@
                 <input type="checkbox" id="noPlateCheck"> Plakası Yok
               </span>
             </label>
-            <input type="text" id="vehiclePlate" placeholder="Örn: MGO989">
+            <input type="text" id="vehiclePlate" placeholder="Örn: UCR711">
           </div>
           <div class="form-group">
             <label>Renk</label>
-            <input type="text" id="vehicleColor" placeholder="Örn: Siyah">
+            <input type="text" id="vehicleColor" placeholder="Örn: Kırmızı">
           </div>
           <div class="form-group">
             <label>Bağlama Süresi (Gün)</label>
             <input type="number" id="holdDays" placeholder="Örn: 1" min="1" value="1">
           </div>
+        </div>
+
+        <!-- Olay / Çekim Durumu Seçimi -->
+        <div class="form-group">
+          <label>Olay / Çekim Durumu (Mazeret)</label>
+          <select id="incidentReasonSelect">
+            <option value="accident">💥 Trafik Kazası (Kullanılmaz hale gelmiştir)</option>
+            <option value="ic418">🅿️ IC 418. Hatalı Park İhlali</option>
+            <option value="ic407">🛡️ IC 407. Sigortasız Taşıt</option>
+            <option value="ic406">📄 IC 406. Kayıtsız Taşıt</option>
+            <option value="general" selected>📋 Genel İhlal / Tescil Kontrolü</option>
+          </select>
         </div>
 
         <!-- Görev Türü (KORUNAN ETİKET) -->
@@ -169,7 +188,7 @@
 
         <!-- İhlal Sebepleri -->
         <div class="form-group">
-          <label>İhlal Sebepleri</label>
+          <label>İhlal Sebepleri (Opsiyonel Ek Etiketler)</label>
           <div class="input-with-btn">
             <input type="text" id="violationInput" placeholder="İhlal sebebi girin..." list="violationDataList">
             <datalist id="violationDataList"></datalist>

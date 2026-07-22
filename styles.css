@@ -39,7 +39,7 @@ body.light-mode {
   -ms-user-select: none;
 }
 
-input, textarea {
+input, textarea, select {
   user-select: text !important;
   -webkit-user-select: text !important;
 }
@@ -81,11 +81,10 @@ body {
   gap: 16px;
 }
 
-.header-seal-img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.4));
+.header-seal-svg {
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.5));
 }
 
 .header-right {
