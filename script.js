@@ -186,7 +186,6 @@ function setupEventListeners() {
     });
   }
 
-  // FONETİK PLAKA TIKLAYINCA KOPYALAMA (EKSTRA ÖNERİ)
   const phoneticBox = document.getElementById('phoneticCopyBox');
   if (phoneticBox) {
     phoneticBox.addEventListener('click', () => {
@@ -871,27 +870,27 @@ function updateFormOutput() {
     }
   }
 
-  // 5. Olay / Mazeret Seçimi
+  // 5. Olay / Mazeret Seçimi (İstenilen İhlal Kalıbı)
   const reasonSelect = document.getElementById('incidentReasonSelect');
   const reasonType = reasonSelect ? reasonSelect.value : 'general';
   let reasonPhrase = '';
 
   switch(reasonType) {
     case 'accident':
-      reasonPhrase = 'trafik kazası sonrası kullanılmaz hale gelmiştir ve';
+      reasonPhrase = 'trafik kazası sonrası kullanılmaz hale geldiği için';
       break;
     case 'ic418':
-      reasonPhrase = 'hatalı park ihlali tespiti neticesinde';
+      reasonPhrase = 'IC 418. Hatalı Park yasa ihlali nedeniyle';
       break;
     case 'ic407':
-      reasonPhrase = 'sigortasız tescil tespiti neticesinde';
+      reasonPhrase = 'IC 407. Sigortasız Tescil yasa ihlali nedeniyle';
       break;
     case 'ic406':
-      reasonPhrase = 'kayıtsız tescil tespiti neticesinde';
+      reasonPhrase = 'IC 406. Kayıtsız Tescil yasa ihlali nedeniyle';
       break;
     default:
       if (selectedViolations.length > 0) {
-        reasonPhrase = `${selectedViolations.join(' ve ')} tespit edilmiş olup,`;
+        reasonPhrase = `${selectedViolations.join(' ve ')} yasa ihlali nedeniyle`;
       } else {
         reasonPhrase = 'tespit edilen ihlaller doğrultusunda';
       }
