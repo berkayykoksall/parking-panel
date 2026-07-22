@@ -79,6 +79,7 @@ let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isManualEdited = false;
 let isMotorcycle = false;
 let commandPrefix = '/me';
+let autoReasonTag = '';
 
 function playClickSound() {
   try {
@@ -112,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderDataLists();
   renderPenalCodeDatalist();
   setupEventListeners();
+  syncIncidentReasonWithTags();
   updateFormOutput();
   renderRecordsTable();
 });
@@ -150,6 +152,33 @@ function renderPenalCodeDatalist() {
   }
 }
 
+// OLAY DURUMU SEÇİLDİĞİNDE OTOMATİK İHLAL ETİKETİ EKLEME
+function syncIncidentReasonWithTags() {
+  const reasonSelect = document.getElementById('incidentReasonSelect');
+  if (!reasonSelect) return;
+
+  const val = reasonSelect.value;
+  let newTag = '';
+
+  if (val === 'ic418') newTag = 'IC 418. Hatalı Park';
+  else if (val === 'ic407') newTag = 'IC 407. Sigortasız Taşıt';
+  else if (val === 'ic406') newTag = 'IC 406. Kayıtsız Taşıt';
+  else if (val === 'accident') newTag = 'Trafik Kazası Hasarı';
+
+  if (autoReasonTag && selectedViolations.includes(autoReasonTag)) {
+    selectedViolations = selectedViolations.filter(t => t !== autoReasonTag);
+  }
+
+  if (newTag && !selectedViolations.includes(newTag)) {
+    selectedViolations.unshift(newTag);
+    autoReasonTag = newTag;
+  } else {
+    autoReasonTag = '';
+  }
+
+  renderTags();
+}
+
 function setupEventListeners() {
   const btnTypeCar = document.getElementById('btnTypeCar');
   const btnTypeMoto = document.getElementById('btnTypeMoto');
@@ -170,6 +199,16 @@ function setupEventListeners() {
       btnTypeMoto.classList.add('active');
       btnTypeCar.classList.remove('active');
       document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'inline-block');
+      isManualEdited = false;
+      updateFormOutput();
+      playClickSound();
+    });
+  }
+
+  const incidentReasonSelect = document.getElementById('incidentReasonSelect');
+  if (incidentReasonSelect) {
+    incidentReasonSelect.addEventListener('change', () => {
+      syncIncidentReasonWithTags();
       isManualEdited = false;
       updateFormOutput();
       playClickSound();
@@ -620,6 +659,7 @@ function setupEventListeners() {
 
       selectedViolations = [];
       selectedPenalCodes = [];
+      autoReasonTag = '';
       renderTags();
       renderPenalCodeTags();
       calculateFines();
@@ -728,6 +768,7 @@ function renderPenalCodeTags() {
 }
 
 window.removeTag = function(tagText) {
+  if (tagText === autoReasonTag) autoReasonTag = '';
   selectedViolations = selectedViolations.filter(t => t !== tagText);
   renderTags();
   isManualEdited = false;
@@ -774,7 +815,7 @@ function updatePhoneticDisplay() {
   if (display) display.textContent = getPhoneticPlateVirgul();
 }
 
-// BİREBİR STANDART RAPOR MOTORU
+// İMLA VE DİNAMİK STANDARTLARA TAM UYGUN RAPOR MOTORU
 function updateFormOutput() {
   if (isManualEdited) return;
 
@@ -820,7 +861,10 @@ function updateFormOutput() {
   const modelRaw = document.getElementById('vehicleModelInput')?.value.trim() || '';
   const noPlateCheck = document.getElementById('noPlateCheck');
   const isNoPlate = noPlateCheck ? noPlateCheck.checked : false;
-  const vehicleWordEnd = isMotorcycle ? 'motosiklet' : 'araç';
+  
+  // İmla kuralı: Cümle başındaki taşıt kelimesi büyük harfle başlar
+  const vehicleWordSentenceStart = isMotorcycle ? 'Motosiklet' : 'Araç';
+  const vehicleWordSentenceMid = isMotorcycle ? 'motosiklet' : 'araç';
 
   const colorText = color ? `${color.charAt(0).toUpperCase() + color.slice(1)} renk ` : '';
 
@@ -871,19 +915,24 @@ function updateFormOutput() {
       break;
   }
 
-  // 6. Görev Türüne Göre Son Cümle (Çekici vs El Koyma)
+  // 6. Görev Türüne Göre Cümle
   const dutyType = document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici';
   let holdDays = document.getElementById('holdDays')?.value.trim() || '1';
   if (!holdDays || parseInt(holdDays) < 1) holdDays = '1';
 
   let finalVehicleActionStr = '';
+  
+  // Marka, renk veya plaka girilmişse araç cümlesi kur, girilmediyse jenerik "Araç" kullan
+  const hasVehicleInfo = color || modelRaw || plateText;
+  const vehicleSubject = hasVehicleInfo ? `${colorText}${modelText}${plateText}${vehicleWordSentenceMid}` : vehicleWordSentenceStart;
+
   if (dutyType === 'El Koyma (Impound)') {
-    finalVehicleActionStr = ` ${colorText}${modelText}${plateText}${vehicleWordEnd} ${reasonPhrase} PWHQ otoparkına çekilip ${holdDays} gün bağlanmıştır.`;
+    finalVehicleActionStr = ` ${vehicleSubject} ${reasonPhrase} PWHQ otoparkına çekilip ${holdDays} gün bağlanmıştır.`;
   } else {
-    finalVehicleActionStr = ` ${colorText}${modelText}${plateText}${vehicleWordEnd} ${reasonPhrase} PWHQ otoparkına çekilmiştir.`;
+    finalVehicleActionStr = ` ${vehicleSubject} ${reasonPhrase} PWHQ otoparkına çekilmiştir.`;
   }
 
-  // Birebir Bütünleşmiş Cümle Çıktısı
+  // Cümle Birleştirme
   const responderStr = responderCode ? ` ${responderCode} olarak` : '';
   const text = `${locationStr} ${agency} tarafından iletilen Responder çağrısı${responderStr} yanıtlanmıştır.${contactStr}${partnerStr}${finalVehicleActionStr}`;
 
