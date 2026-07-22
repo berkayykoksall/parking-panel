@@ -9,6 +9,9 @@ document.onkeydown = function (e) {
   if (e.ctrlKey && e.keyCode == 'S'.charCodeAt(0)) return false;
 };
 
+// LOS SANTOS MÜHRÜ AMBLEMİ (BASE64)
+const LS_SEAL_IMG = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Seal_of_Los_Santos.png/600px-Seal_of_Los_Santos.png";
+
 // LAPD / NATO FONETİK SÖZLÜĞÜ
 const LAPD_PHONETIC = {
   'A': 'Adam', 'B': 'Boy', 'C': 'Charles', 'D': 'David', 'E': 'Edward',
@@ -168,7 +171,6 @@ function setupEventListeners() {
     playClickSound();
   });
 
-  // Partner Yok Onay Kutusu Dinleyicisi
   document.getElementById('noPartnerCheck').addEventListener('change', (e) => {
     const isNoPartner = e.target.checked;
     const partnerTitle = document.getElementById('partnerTitle');
@@ -192,7 +194,6 @@ function setupEventListeners() {
     playClickSound();
   });
 
-  // /me ve /ame Seçimi
   const btnPrefixMe = document.getElementById('btnPrefixMe');
   const btnPrefixAme = document.getElementById('btnPrefixAme');
 
@@ -264,7 +265,6 @@ function setupEventListeners() {
     }
   });
 
-  // CEZA KANUNU HESAPLAYICI EKLEME
   document.getElementById('addPenalCodeBtn').addEventListener('click', () => {
     const input = document.getElementById('penalCodeSearchInput');
     const val = input.value.trim();
@@ -294,7 +294,6 @@ function setupEventListeners() {
     playClickSound();
   });
 
-  // /vfine Komutu Kopyala
   document.getElementById('btnCopyVfine').addEventListener('click', () => {
     const totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
     const names = selectedPenalCodes.map(p => p.rawName || p.name).join(' | ');
@@ -305,7 +304,6 @@ function setupEventListeners() {
     }
   });
 
-  // Bilet Notunu Kopyala
   document.getElementById('btnCopyTicketText').addEventListener('click', () => {
     const isNoPlate = document.getElementById('noPlateCheck').checked;
     const plate = isNoPlate ? 'PLAKASIZ' : (document.getElementById('vehiclePlate').value.trim() || 'XX-XX');
@@ -331,45 +329,203 @@ function setupEventListeners() {
 
   document.getElementById('saveRecordBtn').addEventListener('click', saveRecord);
 
-  // Arama Filtreleme
   document.getElementById('searchRecordInput').addEventListener('input', (e) => {
     const query = e.target.value.toLowerCase();
     renderRecordsTable(query);
   });
 
-  // Evrak Yazdır
+  // YENİLENMİŞ RESMİ EVRAK BASIM MODU (MÜHÜRLÜ & DİJİTAL İMZALI)
   document.getElementById('printReportBtn').addEventListener('click', () => {
     const reportText = document.getElementById('reportOutput').value;
+    const now = new Date();
+    const formattedDate = now.toLocaleDateString('tr-TR');
+    const formattedTime = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const randomRefCode = 'LS-PEB-' + Math.floor(100000 + Math.random() * 900000);
+
     const printWindow = window.open('', '_blank');
     printWindow.document.write(`
       <html>
         <head>
-          <title>LOS SANTOS CITY GOVERNMENT — OFFICIAL REPORT</title>
+          <title>OFFICIAL INCIDENT REPORT - LOS SANTOS CITY GOVERNMENT</title>
+          <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Times+New+Roman&display=swap" rel="stylesheet">
           <style>
-            body { font-family: 'Times New Roman', serif; padding: 40px; color: #000; }
-            .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 30px; }
-            .header h1 { margin: 0; font-size: 18pt; }
-            .header h2 { margin: 5px 0; font-size: 14pt; }
-            .content { font-size: 12pt; line-height: 1.6; text-align: justify; }
-            .footer { margin-top: 50px; display: flex; justify-content: space-between; font-size: 11pt; }
+            @page { size: A4 portrait; margin: 15mm; }
+            body {
+              font-family: 'Times New Roman', serif;
+              padding: 30px;
+              color: #0f172a;
+              background-color: #fff;
+              position: relative;
+              box-sizing: border-box;
+            }
+            .document-border {
+              border: 3px double #1e293b;
+              padding: 30px;
+              min-height: 90vh;
+              position: relative;
+              box-sizing: border-box;
+            }
+            /* Filigran (Watermark) Mühür */
+            .watermark {
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              transform: translate(-50%, -50%);
+              width: 380px;
+              opacity: 0.08;
+              z-index: 0;
+              pointer-events: none;
+            }
+            .header {
+              text-align: center;
+              border-bottom: 2px solid #0f172a;
+              padding-bottom: 12px;
+              margin-bottom: 24px;
+              position: relative;
+              z-index: 1;
+            }
+            .header-logo {
+              width: 75px;
+              height: 75px;
+              margin-bottom: 8px;
+            }
+            .header h1 {
+              margin: 0;
+              font-size: 16pt;
+              font-family: 'Cinzel', serif;
+              letter-spacing: 2px;
+              color: #0f172a;
+            }
+            .header h2 {
+              margin: 4px 0;
+              font-size: 11pt;
+              font-weight: bold;
+              letter-spacing: 1px;
+              color: #334155;
+            }
+            .header p {
+              margin: 2px 0 0 0;
+              font-size: 9pt;
+              font-weight: 600;
+              color: #64748b;
+              letter-spacing: 1.5px;
+            }
+            .meta-bar {
+              display: flex;
+              justify-content: space-between;
+              font-size: 9pt;
+              color: #475569;
+              border-bottom: 1px solid #cbd5e1;
+              padding-bottom: 6px;
+              margin-bottom: 24px;
+              position: relative;
+              z-index: 1;
+            }
+            .content {
+              font-size: 11.5pt;
+              line-height: 1.8;
+              text-align: justify;
+              min-height: 220px;
+              position: relative;
+              z-index: 1;
+              color: #1e293b;
+            }
+            /* Otomatik Dijital Onay & Mühür Kutusu */
+            .signature-section {
+              margin-top: 40px;
+              display: flex;
+              justify-content: space-between;
+              align-items: flex-end;
+              position: relative;
+              z-index: 1;
+            }
+            .seal-box {
+              border: 2px dashed #0284c7;
+              padding: 8px 14px;
+              border-radius: 6px;
+              text-align: center;
+              color: #0284c7;
+              font-size: 8pt;
+              font-weight: bold;
+              letter-spacing: 0.5px;
+              background: rgba(2, 132, 199, 0.03);
+            }
+            .digital-sig-box {
+              text-align: right;
+            }
+            .digital-sig-box .sig-title {
+              font-size: 8.5pt;
+              font-weight: bold;
+              color: #64748b;
+              text-transform: uppercase;
+            }
+            .digital-sig-box .sig-font {
+              font-family: 'Great Vibes', cursive;
+              font-size: 22pt;
+              color: #0f172a;
+              margin: 4px 0;
+            }
+            .digital-sig-box .sig-status {
+              font-size: 8pt;
+              color: #16a34a;
+              font-weight: bold;
+            }
+            .footer-note {
+              position: absolute;
+              bottom: 15px;
+              left: 30px;
+              right: 30px;
+              text-align: center;
+              font-size: 7.5pt;
+              color: #94a3b8;
+              border-top: 1px solid #e2e8f0;
+              padding-top: 6px;
+            }
           </style>
         </head>
         <body>
-          <div class="header">
-            <h1>LOS SANTOS CITY GOVERNMENT</h1>
-            <h2>DEPARTMENT OF PUBLIC WORKS — PARKING ENFORCEMENT BUREAU</h2>
-            <p>OFFICIAL INCIDENT REPORT & INCIDENT RECORD</p>
-          </div>
-          <div class="content"><p>${reportText}</p></div>
-          <div class="footer">
-            <div><strong>Tarih:</strong> ${new Date().toLocaleDateString('tr-TR')}</div>
-            <div><strong>İmza / Mühür:</strong> ______________________</div>
+          <div class="document-border">
+            <img src="${LS_SEAL_IMG}" class="watermark" alt="Los Santos Watermark">
+            
+            <div class="header">
+              <img src="${LS_SEAL_IMG}" class="header-logo" alt="Los Santos Logo">
+              <h1>LOS SANTOS CITY GOVERNMENT</h1>
+              <h2>DEPARTMENT OF PUBLIC WORKS — PARKING ENFORCEMENT BUREAU</h2>
+              <p>OFFICIAL INCIDENT REPORT & INCIDENT RECORD</p>
+            </div>
+
+            <div class="meta-bar">
+              <div><strong>Evrak Kodu:</strong> ${randomRefCode}</div>
+              <div><strong>Tarih / Saat:</strong> ${formattedDate} - ${formattedTime}</div>
+            </div>
+
+            <div class="content">
+              <p>${reportText}</p>
+            </div>
+
+            <div class="signature-section">
+              <div class="seal-box">
+                <div>OFFICIAL CITY RECORD</div>
+                <div>ELECTRONICALLY VERIFIED</div>
+                <div style="font-size: 7pt; font-weight: normal; margin-top:2px;">CITY OF LOS SANTOS</div>
+              </div>
+
+              <div class="digital-sig-box">
+                <div class="sig-title">Elektronik İmzalanmış ve Onaylanmıştır</div>
+                <div class="sig-font">City of Los Santos</div>
+                <div class="sig-status">✓ DIGITAL SIGNATURE VERIFIED</div>
+              </div>
+            </div>
+
+            <div class="footer-note">
+              This document is an officially generated digital record of the Los Santos City Government - Department of Public Works. Confidential & Official Public Record.
+            </div>
           </div>
         </body>
       </html>
     `);
     printWindow.document.close();
-    printWindow.print();
+    setTimeout(() => { printWindow.print(); }, 500);
   });
 
   document.getElementById('resetFormBtn').addEventListener('click', () => {
@@ -547,7 +703,7 @@ function updateFormOutput() {
     contactStr = ` Bölgede bulunan ${contactTitle} ${contactName} ile temas kurularak talep doğrulanmıştır.`;
   }
 
-  // 3. Partner Bilgileri (Sadece Partner Varsa)
+  // 3. Partner Bilgileri
   const isNoPartner = document.getElementById('noPartnerCheck').checked;
   const partnerBadge = document.getElementById('partnerBadge').value.trim();
   const partnerTitle = document.getElementById('partnerTitle').value;
@@ -560,7 +716,7 @@ function updateFormOutput() {
     partnerStr = ` Ekip partnerim ${badgeText}${titleText}${partnerName} ile birlikte bölgeye intikal edilmiştir.`;
   }
 
-  // 4. Taşıt Bilgileri (Ayrıştırılmış Marka / Model ve Fonetik Plaka)
+  // 4. Taşıt Bilgileri (Marka/Model & Fonetik Plaka)
   const color = document.getElementById('vehicleColor').value.trim().toLowerCase();
   const modelRaw = document.getElementById('vehicleModelInput').value.trim();
   const isNoPlate = document.getElementById('noPlateCheck').checked;
@@ -568,7 +724,6 @@ function updateFormOutput() {
 
   const colorText = color ? `${color.charAt(0).toUpperCase() + color.slice(1)} renk ` : '';
 
-  // Marka ve Model Ayrıştırması (Örn: Western Spirit -> Western marka Spirit model)
   let modelText = '';
   if (modelRaw) {
     const modelWords = modelRaw.split(/\s+/);
@@ -579,7 +734,6 @@ function updateFormOutput() {
     }
   }
 
-  // Plakanın Fonetik Yazımı
   let plateText = '';
   if (isNoPlate) {
     plateText = 've plakasız ';
@@ -590,10 +744,10 @@ function updateFormOutput() {
     }
   }
 
-  // 5. Görev Türüne Göre Son Cümle
+  // 5. Görev Türüne Göre Cümle
   const dutyType = document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici';
   let holdDays = document.getElementById('holdDays').value.trim();
-  if (!holdDays || parseInt(holdDays) < 1) holdDays = '1'; // Minimum 1 varsayılanı
+  if (!holdDays || parseInt(holdDays) < 1) holdDays = '1';
 
   let finalVehicleActionStr = '';
   if (dutyType === 'El Koyma (Impound)') {
