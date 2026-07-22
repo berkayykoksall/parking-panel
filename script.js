@@ -9,9 +9,6 @@ document.onkeydown = function (e) {
   if (e.ctrlKey && e.keyCode == 'S'.charCodeAt(0)) return false;
 };
 
-// LOS SANTOS MÜHRÜ AMBLEMİ (BASE64)
-const LS_SEAL_IMG = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Seal_of_Los_Santos.png/600px-Seal_of_Los_Santos.png";
-
 // LAPD / NATO FONETİK SÖZLÜĞÜ
 const LAPD_PHONETIC = {
   'A': 'Adam', 'B': 'Boy', 'C': 'Charles', 'D': 'David', 'E': 'Edward',
@@ -334,7 +331,7 @@ function setupEventListeners() {
     renderRecordsTable(query);
   });
 
-  // YENİLENMİŞ RESMİ EVRAK BASIM MODU (MÜHÜRLÜ & DİJİTAL İMZALI)
+  // TAMAMEN SAF SVG VE STİL İLE YENİDEN TASARLANMIŞ RESMİ EVRAK BASIM MODU
   document.getElementById('printReportBtn').addEventListener('click', () => {
     const reportText = document.getElementById('reportOutput').value;
     const now = new Date();
@@ -347,47 +344,48 @@ function setupEventListeners() {
       <html>
         <head>
           <title>OFFICIAL INCIDENT REPORT - LOS SANTOS CITY GOVERNMENT</title>
-          <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Times+New+Roman&display=swap" rel="stylesheet">
+          <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
           <style>
-            @page { size: A4 portrait; margin: 15mm; }
+            @page { size: A4 portrait; margin: 12mm; }
+            * { box-sizing: border-box; }
             body {
-              font-family: 'Times New Roman', serif;
-              padding: 30px;
+              font-family: 'Merriweather', 'Times New Roman', serif;
+              padding: 0;
+              margin: 0;
               color: #0f172a;
               background-color: #fff;
-              position: relative;
-              box-sizing: border-box;
             }
             .document-border {
-              border: 3px double #1e293b;
+              border: 3px double #0f172a;
               padding: 30px;
-              min-height: 90vh;
+              min-height: 95vh;
               position: relative;
-              box-sizing: border-box;
+              background: #fff;
             }
-            /* Filigran (Watermark) Mühür */
-            .watermark {
+            /* SAF SVG MÜHÜR FİLİGRANI (KAYBOLMAZ VEYA BOZULMAZ) */
+            .watermark-svg {
               position: absolute;
               top: 50%;
               left: 50%;
               transform: translate(-50%, -50%);
-              width: 380px;
-              opacity: 0.08;
-              z-index: 0;
+              width: 320px;
+              height: 320px;
+              opacity: 0.05;
               pointer-events: none;
+              z-index: 0;
             }
             .header {
               text-align: center;
               border-bottom: 2px solid #0f172a;
-              padding-bottom: 12px;
-              margin-bottom: 24px;
+              padding-bottom: 16px;
+              margin-bottom: 20px;
               position: relative;
               z-index: 1;
             }
-            .header-logo {
-              width: 75px;
-              height: 75px;
-              margin-bottom: 8px;
+            .header-badge {
+              width: 65px;
+              height: 65px;
+              margin: 0 auto 10px auto;
             }
             .header h1 {
               margin: 0;
@@ -395,18 +393,19 @@ function setupEventListeners() {
               font-family: 'Cinzel', serif;
               letter-spacing: 2px;
               color: #0f172a;
+              text-transform: uppercase;
             }
             .header h2 {
-              margin: 4px 0;
-              font-size: 11pt;
-              font-weight: bold;
-              letter-spacing: 1px;
+              margin: 4px 0 0 0;
+              font-size: 10.5pt;
+              font-family: 'Merriweather', serif;
+              font-weight: 700;
               color: #334155;
             }
             .header p {
-              margin: 2px 0 0 0;
-              font-size: 9pt;
-              font-weight: 600;
+              margin: 3px 0 0 0;
+              font-size: 8.5pt;
+              font-weight: 700;
               color: #64748b;
               letter-spacing: 1.5px;
             }
@@ -415,55 +414,56 @@ function setupEventListeners() {
               justify-content: space-between;
               font-size: 9pt;
               color: #475569;
-              border-bottom: 1px solid #cbd5e1;
-              padding-bottom: 6px;
+              border-bottom: 1px solid #e2e8f0;
+              padding-bottom: 8px;
               margin-bottom: 24px;
               position: relative;
               z-index: 1;
             }
             .content {
-              font-size: 11.5pt;
+              font-size: 11pt;
               line-height: 1.8;
               text-align: justify;
-              min-height: 220px;
+              min-height: 250px;
               position: relative;
               z-index: 1;
               color: #1e293b;
             }
-            /* Otomatik Dijital Onay & Mühür Kutusu */
             .signature-section {
-              margin-top: 40px;
+              margin-top: 50px;
               display: flex;
               justify-content: space-between;
               align-items: flex-end;
               position: relative;
               z-index: 1;
             }
-            .seal-box {
-              border: 2px dashed #0284c7;
-              padding: 8px 14px;
-              border-radius: 6px;
+            .seal-stamp {
+              border: 2px solid #1e3a8a;
+              padding: 10px 16px;
+              border-radius: 8px;
               text-align: center;
-              color: #0284c7;
+              color: #1e3a8a;
               font-size: 8pt;
               font-weight: bold;
-              letter-spacing: 0.5px;
-              background: rgba(2, 132, 199, 0.03);
+              letter-spacing: 1px;
+              background: rgba(30, 58, 138, 0.03);
+              box-shadow: inset 0 0 0 1px #1e3a8a;
             }
             .digital-sig-box {
               text-align: right;
             }
             .digital-sig-box .sig-title {
-              font-size: 8.5pt;
+              font-size: 8pt;
               font-weight: bold;
               color: #64748b;
               text-transform: uppercase;
+              letter-spacing: 0.5px;
             }
             .digital-sig-box .sig-font {
               font-family: 'Great Vibes', cursive;
-              font-size: 22pt;
+              font-size: 24pt;
               color: #0f172a;
-              margin: 4px 0;
+              margin: 2px 0;
             }
             .digital-sig-box .sig-status {
               font-size: 8pt;
@@ -479,23 +479,37 @@ function setupEventListeners() {
               font-size: 7.5pt;
               color: #94a3b8;
               border-top: 1px solid #e2e8f0;
-              padding-top: 6px;
+              padding-top: 8px;
             }
           </style>
         </head>
         <body>
           <div class="document-border">
-            <img src="${LS_SEAL_IMG}" class="watermark" alt="Los Santos Watermark">
-            
+            <!-- SAF VECTOR MÜHÜR (BOZULMAZ VEYA KIRILMAZ) -->
+            <svg class="watermark-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="100" cy="100" r="90" fill="none" stroke="#0f172a" stroke-width="4"/>
+              <circle cx="100" cy="100" r="80" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4 2"/>
+              <polygon points="100,25 108,45 130,45 112,58 118,80 100,66 82,80 88,58 70,45 92,45" fill="#0f172a"/>
+              <text x="100" y="115" font-family="'Cinzel', serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#0f172a">LOS SANTOS</text>
+              <text x="100" y="130" font-family="'Cinzel', serif" font-size="9" text-anchor="middle" fill="#0f172a">CITY SEAL • 1781</text>
+            </svg>
+
             <div class="header">
-              <img src="${LS_SEAL_IMG}" class="header-logo" alt="Los Santos Logo">
+              <div class="header-badge">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="50" cy="50" r="45" fill="#1e3a8a"/>
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="2"/>
+                  <polygon points="50,20 54,35 68,35 56,44 60,58 50,49 40,58 44,44 32,35 46,35" fill="#fbbf24"/>
+                  <text x="50" y="72" font-family="Arial" font-size="9" font-weight="bold" text-anchor="middle" fill="#fff">PEB</text>
+                </svg>
+              </div>
               <h1>LOS SANTOS CITY GOVERNMENT</h1>
               <h2>DEPARTMENT OF PUBLIC WORKS — PARKING ENFORCEMENT BUREAU</h2>
               <p>OFFICIAL INCIDENT REPORT & INCIDENT RECORD</p>
             </div>
 
             <div class="meta-bar">
-              <div><strong>Evrak Kodu:</strong> ${randomRefCode}</div>
+              <div><strong>Evrak Referans Kodu:</strong> ${randomRefCode}</div>
               <div><strong>Tarih / Saat:</strong> ${formattedDate} - ${formattedTime}</div>
             </div>
 
@@ -504,14 +518,14 @@ function setupEventListeners() {
             </div>
 
             <div class="signature-section">
-              <div class="seal-box">
-                <div>OFFICIAL CITY RECORD</div>
-                <div>ELECTRONICALLY VERIFIED</div>
-                <div style="font-size: 7pt; font-weight: normal; margin-top:2px;">CITY OF LOS SANTOS</div>
+              <div class="seal-stamp">
+                <div>OFFICIAL GOVERNMENT RECORD</div>
+                <div style="font-size: 7.5pt; margin-top:2px;">ELECTRONICALLY VERIFIED</div>
+                <div style="font-size: 6.5pt; opacity:0.8; margin-top:1px;">CITY OF LOS SANTOS</div>
               </div>
 
               <div class="digital-sig-box">
-                <div class="sig-title">Elektronik İmzalanmış ve Onaylanmıştır</div>
+                <div class="sig-title">Elektronik Olarak İmzalanmış ve Onaylanmıştır</div>
                 <div class="sig-font">City of Los Santos</div>
                 <div class="sig-status">✓ DIGITAL SIGNATURE VERIFIED</div>
               </div>
@@ -525,7 +539,7 @@ function setupEventListeners() {
       </html>
     `);
     printWindow.document.close();
-    setTimeout(() => { printWindow.print(); }, 500);
+    setTimeout(() => { printWindow.print(); }, 400);
   });
 
   document.getElementById('resetFormBtn').addEventListener('click', () => {
