@@ -1,4 +1,4 @@
-// GÜVENLİK VE F12 / KOD ÇALMA ENGELEME KALKANI
+// GÜVENLİK VE F12 ENGELEME
 document.addEventListener('contextmenu', event => event.preventDefault());
 
 document.onkeydown = function (e) {
@@ -46,29 +46,7 @@ const SAN_ANDREAS_PENAL_CODES = [
   { code: 'IC 432-a', name: 'IC 432. Motorlu Taşıt Yarışı (Yetkisiz) - $5,500', fine: 5500, impound: 7, rawName: 'IC 432. Motorlu Taşıt Yarışı' },
   { code: 'IC 432-b', name: 'IC 432. Motorlu Taşıt Yarışı (Kaçışlı) - $15,000', fine: 15000, impound: 10, rawName: 'IC 432. Motorlu Taşıt Yarışı' },
   { code: 'IC 443-normal', name: 'IC 443. Sokağı İşgal Etme - $20,000', fine: 20000, impound: 7, rawName: 'IC 443. Sokağı İşgal Etme' },
-  { code: 'IC 443-kacis', name: 'IC 443. Sokağı İşgal Etme (Kaçışlı) - $20,000', fine: 20000, impound: 14, rawName: 'IC 443. Sokağı İşgal Etme' },
-  { code: 'IC 412', name: 'IC 412. Trafik Kontrol Araçlarına Uymama - $2,500', fine: 2500, impound: 0, rawName: 'IC 412. Trafik Kontrol Araçlarına Uymama' },
-  { code: 'IC 413', name: 'IC 413. Kavşakta Yol Vermeme - $2,500', fine: 2500, impound: 0, rawName: 'IC 413. Kavşakta Yol Vermeme' },
-  { code: 'IC 414', name: 'IC 414. Trafiğe Girişte Yol Vermeme - $2,500', fine: 2500, impound: 0, rawName: 'IC 414. Trafiğe Girişte Yol Vermeme' },
-  { code: 'IC 415', name: 'IC 415. Yaya Geçidinde Yol Vermeme - $2,500', fine: 2500, impound: 0, rawName: 'IC 415. Yaya Geçidinde Yol Vermeme' },
-  { code: 'IC 416', name: 'IC 416. Acil Durum Araçlarına Yol Vermeme - $2,500', fine: 2500, impound: 0, rawName: 'IC 416. Acil Durum Araçlarına Yol Vermeme' },
-  { code: 'IC 417', name: 'IC 417. Dönüşte Hatalı Şeride Girme - $2,500', fine: 2500, impound: 0, rawName: 'IC 417. Dönüşte Hatalı Şeride Girme' },
-  { code: 'IC 421', name: 'IC 421. Farları Çalıştırmamak - $2,500', fine: 2500, impound: 0, rawName: 'IC 421. Farları Çalıştırmamak' },
-  { code: 'IC 422', name: 'IC 422. Emniyetsiz Geri Manevra - $2,500', fine: 2500, impound: 0, rawName: 'IC 422. Emniyetsiz Geri Manevra' },
-  { code: 'IC 423', name: 'IC 423. Trafiği Engelleme - $2,500', fine: 2500, impound: 0, rawName: 'IC 423. Trafiği Engelleme' },
-  { code: 'IC 424', name: 'IC 424. Ters Yönde Sürüş - $2,500', fine: 2500, impound: 0, rawName: 'IC 424. Ters Yönde Sürüş' },
-  { code: 'IC 425', name: 'IC 425. Emniyetsiz Sürüş - $2,500', fine: 2500, impound: 0, rawName: 'IC 425. Emniyetsiz Sürüş' },
-  { code: 'IC 426', name: 'IC 426. Sürüş Sırasında Elektronik Cihaz Kullanma - $2,500', fine: 2500, impound: 0, rawName: 'IC 426. Sürüş Sırasında Elektronik Cihaz Kullanma' },
-  { code: 'IC 427', name: 'IC 427. Taşıt Gürültüsü - $2,500', fine: 2500, impound: 0, rawName: 'IC 427. Taşıt Gürültüsü' },
-  { code: 'IC 428', name: 'IC 428. Hidroliklerin Yasa Dışı Kullanımı - $2,500', fine: 2500, impound: 0, rawName: 'IC 428. Hidroliklerin Yasa Dışı Kullanımı' },
-  { code: 'IC 429', name: 'IC 429. Cam Filmleri - $1,000', fine: 1000, impound: 0, rawName: 'IC 429. Cam Filmleri' },
-  { code: 'IC 433', name: 'IC 433. Yaya Geçidi İhlali - $1,500', fine: 1500, impound: 0, rawName: 'IC 433. Yaya Geçidi İhlali' },
-  { code: 'IC 434', name: 'IC 434. Açık Materyal Bulundurma - $1,000', fine: 1000, impound: 0, rawName: 'IC 434. Açık Materyal Bulundurma' },
-  { code: 'IC 435', name: 'IC 435. Emniyet Kemeri / Ekipman Kullanmama - $1,000', fine: 1000, impound: 0, rawName: 'IC 435. Emniyet Kemeri Kullanmama' },
-  { code: 'IC 436', name: 'IC 436. Emniyetsiz Taşıtı Kullanma - $2,000', fine: 2000, impound: 2, rawName: 'IC 436. Emniyetsiz Taşıtı Kullanma' },
-  { code: 'IC 441', name: 'IC 441. Bisikletin Dikkatsiz Kullanımı - $2,500', fine: 2500, impound: 0, rawName: 'IC 441. Bisikletin Dikkatsiz Kullanımı' },
-  { code: 'IC 442', name: 'IC 442. Vespucci Beach\'te İzinsiz Taşıt Kullanımı - $2,500', fine: 2500, impound: 0, rawName: 'IC 442. Vespucci Beach\'te İzinsiz Taşıt Kullanımı' },
-  { code: 'IC 444', name: 'IC 444. Araçlarda Işık Kontrolü - $500', fine: 500, impound: 0, rawName: 'IC 444. Araçlarda Işık Kontrolü' }
+  { code: 'IC 443-kacis', name: 'IC 443. Sokağı İşgal Etme (Kaçışlı) - $20,000', fine: 20000, impound: 14, rawName: 'IC 443. Sokağı İşgal Etme' }
 ];
 
 let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || [];
@@ -84,28 +62,16 @@ let autoReasonTag = '';
 function playClickSound() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc1 = ctx.createOscillator();
-    const gain1 = ctx.createGain();
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(1200, ctx.currentTime);
-    gain1.gain.setValueAtTime(0.03, ctx.currentTime);
-    gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
-    osc1.connect(gain1);
-    gain1.connect(ctx.destination);
-    
-    const osc2 = ctx.createOscillator();
-    const gain2 = ctx.createGain();
-    osc2.type = 'triangle';
-    osc2.frequency.setValueAtTime(600, ctx.currentTime + 0.02);
-    gain2.gain.setValueAtTime(0.02, ctx.currentTime + 0.02);
-    gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
-    osc2.connect(gain2);
-    gain2.connect(ctx.destination);
-
-    osc1.start(ctx.currentTime);
-    osc1.stop(ctx.currentTime + 0.04);
-    osc2.start(ctx.currentTime + 0.02);
-    osc2.stop(ctx.currentTime + 0.06);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1000, ctx.currentTime);
+    gain.gain.setValueAtTime(0.02, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.04);
   } catch (e) {}
 }
 
@@ -113,10 +79,28 @@ document.addEventListener('DOMContentLoaded', () => {
   renderDataLists();
   renderPenalCodeDatalist();
   setupEventListeners();
+  setupTabs();
   syncIncidentReasonWithTags();
   updateFormOutput();
   renderRecordsTable();
 });
+
+// SEKMELER (TABS) SİSTEMİ
+function setupTabs() {
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+      btn.classList.add('active');
+      const tabId = btn.getAttribute('data-tab');
+      const targetContent = document.getElementById(tabId);
+      if (targetContent) targetContent.classList.add('active');
+      playClickSound();
+    });
+  });
+}
 
 function renderDataLists() {
   const modelDatalist = document.getElementById('modelDataList');
@@ -152,7 +136,6 @@ function renderPenalCodeDatalist() {
   }
 }
 
-// OLAY DURUMU SEÇİLDİĞİNDE OTOMATİK İHLAL ETİKETİ SENKRONİZASYONU
 function syncIncidentReasonWithTags() {
   const reasonSelect = document.getElementById('incidentReasonSelect');
   if (!reasonSelect) return;
@@ -188,7 +171,7 @@ function setupEventListeners() {
       isMotorcycle = false;
       btnTypeCar.classList.add('active');
       btnTypeMoto.classList.remove('active');
-      document.querySelectorAll('.car-only').forEach(el => el.style.display = 'inline-block');
+      document.querySelectorAll('.car-only').forEach(el => el.style.display = 'block');
       document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'none');
       isManualEdited = false;
       updateFormOutput();
@@ -200,7 +183,7 @@ function setupEventListeners() {
       btnTypeMoto.classList.add('active');
       btnTypeCar.classList.remove('active');
       document.querySelectorAll('.car-only').forEach(el => el.style.display = 'none');
-      document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'inline-block');
+      document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'block');
       isManualEdited = false;
       updateFormOutput();
       playClickSound();
@@ -671,34 +654,18 @@ function setupEventListeners() {
     });
   }
 
-  // OPERASYONEL TELSİZ ANONSLARI
+  // TELSİZ BİLDİRİM ANONSLARI (GÜNCELLENEN BÖLÜM)
   const btnRadioDispatch = document.getElementById('btnRadioDispatch');
   if (btnRadioDispatch) {
     btnRadioDispatch.addEventListener('click', () => {
-      copyToClipboard(`çekici talebini karşılıyor PWHQ'dan çıkış gerçekleştiriyor.`);
+      copyToClipboard(`Çekici talebini karşılıyor, PWHQ'den çıkış gerçekleştiriyor. Üniteyi çağrılara kapalı gösterin.`);
     });
   }
 
   const btnRadioArrivalAndStart = document.getElementById('btnRadioArrivalAndStart');
   if (btnRadioArrivalAndStart) {
     btnRadioArrivalAndStart.addEventListener('click', () => {
-      const color = document.getElementById('vehicleColor')?.value.trim().toLowerCase() || '';
-      const colorText = color ? `${color} ` : '';
-      const model = document.getElementById('vehicleModelInput')?.value.trim() || '';
-      
-      let modelFormatted = '';
-      if (model) {
-        const parts = model.split(/\s+/);
-        modelFormatted = parts.length >= 2 ? `${parts[0]} marka ${parts.slice(1).join(' ')} model, ` : `${parts[0]} marka, `;
-      }
-      
-      const noPlate = document.getElementById('noPlateCheck');
-      const isNoPlate = noPlate ? noPlate.checked : false;
-      const platePhonetic = getPhoneticPlateVirgul();
-      const plateText = isNoPlate ? 'plakasız' : `${platePhonetic} plakalı`;
-      const vehicleTypeStr = isMotorcycle ? 'motosiklet' : 'araç';
-
-      copyToClipboard(`Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. ${colorText}${modelFormatted}${plateText} ${vehicleTypeStr} için yükleme işlemlerine başlıyor.`);
+      copyToClipboard(`Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. İlgili aracın yükleme işlemlerine başlıyor.`);
     });
   }
 
@@ -942,16 +909,15 @@ function updateFormOutput() {
   updatePhoneticDisplay();
 }
 
-// YENİLENMİŞ AMERİKAN TARZI ÇEKİCİ VE MOTOSİKLET EMOTE YAZICISI
+// EMOTE METİN MOTORU
 function getEmoteText(type) {
   const noPlateCheck = document.getElementById('noPlateCheck');
   const isNoPlate = noPlateCheck ? noPlateCheck.checked : false;
   const plateVal = document.getElementById('vehiclePlate')?.value.trim() || 'girilen plaka';
   const plate = isNoPlate ? 'plakasız taşıta' : `${plateVal} plakalı taşıta`;
-  const vehicleWord = isMotorcycle ? 'motosikletin' : 'aracın';
 
   switch(type) {
-    // HTW Cihazı Emoteleri
+    // HTW VE GENEL
     case 'htw_check':
       return `belindeki kılıftan HTW el terminalini çıkarır, ekranını aktif ederek ${plate} ait tescil ve ceza kayıtlarını veritabanından sorgular.`;
     case 'htw_ticket':
@@ -960,40 +926,48 @@ function getEmoteText(type) {
       return isMotorcycle 
         ? `elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` 
         : `aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfını sileceğin altına sıkıştırıp sabitler.`;
-
-    // Genel Hazırlık
     case 'eldiven':
       return 'kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
 
-    // ARABA İÇİN AMERİKAN KAYAR KASA (FLATBED) EMOTELERİ
-    case 'bed_lower':
+    // 🚗 ARABA YÜKLEME PROSEDÜRÜ
+    case 'car_bed_lower':
       return 'çekicinin yan tarafındaki hidrolik kumanda paneline yaklaşır. Kolu geriye çekerek kayar kasayı geriye doğru kaydırır ve zemine paralel açıya getirerek indirir.';
-    case 'winch_hook':
+    case 'car_winch_hook':
       return 'çekici kasasındaki vinç çelik halatını tamburdan serbest bırakarak çeker. Aracın ön alt kısmına eğilerek T-kancayı aracın şasi yuvasına güvenli bir şekilde takar.';
-    case 'winch_pull':
+    case 'car_winch_pull':
       return 'uzaktan kumandalı vinç anahtarının düğmesine basarak elektrikli vinç motorunu çalıştırır. Çelik halat gerilerek aracı yavaşça kayar kasa üzerine çeker.';
-    case 'ratchet_straps':
-      return 'alet kutusundan cırcırlı gergi kayışlarını (ratchet straps) alır. Kayışları aracın dört lastiğine dolayarak kasa tabanındaki bağlantı halkalarına kilitler ve cırcır mekanizmasıyla sıkıca gerer.';
-    case 'safety_chain':
+    case 'car_straps':
+      return 'alet kutusundan gergi kayışlarını alır. Kayışları aracın dört lastiğine dolayarak kasa tabanındaki bağlantı halkalarına kilitler ve spanzet ile sıkıca gerer.';
+    case 'car_safety_chain':
       return 'çekici kasasının altındaki çelik emniyet zincirlerini alır, aracın aks kısmına bağlayarak taşıma sırasındaki olası kaymaları önlemek adına kilitler.';
-    case 'bed_raise':
+    case 'car_bed_raise':
       return 'hidrolik kumanda kollarını çalıştırarak kayar kasayı öne doğru çeker ve yatay pozisyona getirerek kilit pimlerinin yerine oturmasını sağlar.';
 
-    // MOTOSİKLET İÇİN ÖZEL EMOTELER
-    case 'moto_bed_prep':
-      return 'kayar kasa üzerindeki motosiklet sabitleme aparatını (Wheel Chock) kontrol eder, tekerlek yuvasını motosiklet tekerlek boyutuna göre ayarlayarak kilitler.';
+    // 🚗 ARABA İNDİRME PROSEDÜRÜ
+    case 'car_unload_straps':
+      return 'aracın lastiklerindeki spanzetlerin mekanizmasını gevşeterek söker ve alt emniyet zincirlerini boşa çıkarır.';
+    case 'car_unload_lower':
+      return 'hidrolik kumanda kollarını kullanarak kayar kasayı geriye doğru açılandırıp zemine sıfır konuma getirir.';
+    case 'car_unload_winch':
+      return 'vinç motorunu ters yönde çalıştırıp çelik halatı salarak aracın kayar kasa üzerinden zemine yavaşça inmesini sağlar.';
+    case 'car_unload_finish':
+      return 'vinç kancasını aracın şasisinden çıkarır ve halatı geri sarar. Kasayı tekrar sürüş konumuna getirip kilitledikten sonra sürücü kabinine geçer.';
+
+    // 🏍️ MOTOSİKLET YÜKLEME PROSEDÜRÜ
+    case 'moto_prep':
+      return 'kayar kasa üzerindeki motosiklet sabitleme aparatını kontrol eder, tekerlek yuvasını motosiklet tekerlek boyutuna göre ayarlayarak kilitler.';
     case 'moto_push':
       return 'motosikleti gidonundan tutarak dik konuma getirir, yavaşça kayar kasa rampasından yukarı iterek ön tekerleği sabitleme aparatı yuvasına oturtur.';
     case 'moto_straps':
-      return 'özel yumuşak bağlama kayışlarını (Soft Tie Straps) motosikletin gidon ve arka şasi noktalarına takar, 4 farklı açıdan kasaya sabitleyerek dengede durmasını sağlar.';
+      return 'özel yumuşak bağlama kayışlarını motosikletin gidon ve arka şasi noktalarına takar, 4 farklı açıdan kasaya sabitleyerek dengede durmasını sağlar.';
 
-    // SÖKME VE İNDİRME EMOTELERİ
-    case 'sokme_straps':
-      return 'taşıtın lastiklerindeki cırcırlı gergi kayışlarının mekanizmasını gevşeterek söker ve alt emniyet zincirlerini boşa çıkarır.';
-    case 'sokme_lower':
-      return 'hidrolik kumanda kollarını kullanarak kayar kasayı geriye doğru açılandırıp zemine sıfır konuma getirir.';
-    case 'sokme_finish':
-      return 'vinç kancasını taşıtın şasisinden çıkarır ve halatı geri sarar. Kasayı tekrar sürüş konumuna getirip kilitledikten sonra sürücü kabinine geçer.';
+    // 🏍️ MOTOSİKLET İNDİRME PROSEDÜRÜ
+    case 'moto_unload_straps':
+      return 'motosikletin 4 farklı noktasındaki yumuşak bağlama kayışlarını cırcırlarından gevşeterek çıkarır ve yan tarafa koyar.';
+    case 'moto_unload_chock':
+      return 'ön tekerleği sıkıştıran sabitleme aparatının kilit mekanizmasını boşa çıkarır.';
+    case 'moto_unload_push':
+      return 'motosikleti gidonundan sıkıca tutarak dengeler, dikkatli bir şekilde geri iterek kayar kasa platformundan zemine indirir ve yan ayağını açar.';
 
     default:
       return '';
