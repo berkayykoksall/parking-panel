@@ -118,486 +118,562 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function renderDataLists() {
   const modelDatalist = document.getElementById('modelDataList');
-  modelDatalist.innerHTML = '';
-  vehicleModels.forEach(m => {
-    const opt = document.createElement('option');
-    opt.value = m;
-    modelDatalist.appendChild(opt);
-  });
+  if (modelDatalist) {
+    modelDatalist.innerHTML = '';
+    vehicleModels.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m;
+      modelDatalist.appendChild(opt);
+    });
+  }
 
   const violationDatalist = document.getElementById('violationDataList');
-  violationDatalist.innerHTML = '';
-  violationsList.forEach(v => {
-    const opt = document.createElement('option');
-    opt.value = v;
-    violationDatalist.appendChild(opt);
-  });
+  if (violationDatalist) {
+    violationDatalist.innerHTML = '';
+    violationsList.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v;
+      violationDatalist.appendChild(opt);
+    });
+  }
 }
 
 function renderPenalCodeDatalist() {
   const datalist = document.getElementById('penalCodeDataList');
-  datalist.innerHTML = '';
-  SAN_ANDREAS_PENAL_CODES.forEach(item => {
-    const opt = document.createElement('option');
-    opt.value = item.name;
-    datalist.appendChild(opt);
-  });
+  if (datalist) {
+    datalist.innerHTML = '';
+    SAN_ANDREAS_PENAL_CODES.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item.name;
+      datalist.appendChild(opt);
+    });
+  }
 }
 
 function setupEventListeners() {
   const btnTypeCar = document.getElementById('btnTypeCar');
   const btnTypeMoto = document.getElementById('btnTypeMoto');
 
-  btnTypeCar.addEventListener('click', () => {
-    isMotorcycle = false;
-    btnTypeCar.classList.add('active');
-    btnTypeMoto.classList.remove('active');
-    document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'none');
-    isManualEdited = false;
-    updateFormOutput();
-    playClickSound();
-  });
+  if (btnTypeCar && btnTypeMoto) {
+    btnTypeCar.addEventListener('click', () => {
+      isMotorcycle = false;
+      btnTypeCar.classList.add('active');
+      btnTypeMoto.classList.remove('active');
+      document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'none');
+      isManualEdited = false;
+      updateFormOutput();
+      playClickSound();
+    });
 
-  btnTypeMoto.addEventListener('click', () => {
-    isMotorcycle = true;
-    btnTypeMoto.classList.add('active');
-    btnTypeCar.classList.remove('active');
-    document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'inline-block');
-    isManualEdited = false;
-    updateFormOutput();
-    playClickSound();
-  });
+    btnTypeMoto.addEventListener('click', () => {
+      isMotorcycle = true;
+      btnTypeMoto.classList.add('active');
+      btnTypeCar.classList.remove('active');
+      document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'inline-block');
+      isManualEdited = false;
+      updateFormOutput();
+      playClickSound();
+    });
+  }
 
-  document.getElementById('noPartnerCheck').addEventListener('change', (e) => {
-    const isNoPartner = e.target.checked;
-    const partnerTitle = document.getElementById('partnerTitle');
-    const partnerName = document.getElementById('partnerName');
-    const partnerBadge = document.getElementById('partnerBadge');
+  const noPartnerCheck = document.getElementById('noPartnerCheck');
+  if (noPartnerCheck) {
+    noPartnerCheck.addEventListener('change', (e) => {
+      const isNoPartner = e.target.checked;
+      const partnerTitle = document.getElementById('partnerTitle');
+      const partnerName = document.getElementById('partnerName');
+      const partnerBadge = document.getElementById('partnerBadge');
 
-    if (isNoPartner) {
-      partnerTitle.value = '';
-      partnerName.value = '';
-      partnerBadge.value = '';
-      partnerTitle.disabled = true;
-      partnerName.disabled = true;
-      partnerBadge.disabled = true;
-    } else {
-      partnerTitle.disabled = false;
-      partnerName.disabled = false;
-      partnerBadge.disabled = false;
-    }
-    isManualEdited = false;
-    updateFormOutput();
-    playClickSound();
-  });
+      if (isNoPartner) {
+        if (partnerTitle) { partnerTitle.value = ''; partnerTitle.disabled = true; }
+        if (partnerName) { partnerName.value = ''; partnerName.disabled = true; }
+        if (partnerBadge) { partnerBadge.value = ''; partnerBadge.disabled = true; }
+      } else {
+        if (partnerTitle) partnerTitle.disabled = false;
+        if (partnerName) partnerName.disabled = false;
+        if (partnerBadge) partnerBadge.disabled = false;
+      }
+      isManualEdited = false;
+      updateFormOutput();
+      playClickSound();
+    });
+  }
 
   const btnPrefixMe = document.getElementById('btnPrefixMe');
   const btnPrefixAme = document.getElementById('btnPrefixAme');
 
-  btnPrefixMe.addEventListener('click', () => {
-    commandPrefix = '/me';
-    btnPrefixMe.classList.add('active');
-    btnPrefixAme.classList.remove('active');
-    playClickSound();
-  });
+  if (btnPrefixMe && btnPrefixAme) {
+    btnPrefixMe.addEventListener('click', () => {
+      commandPrefix = '/me';
+      btnPrefixMe.classList.add('active');
+      btnPrefixAme.classList.remove('active');
+      playClickSound();
+    });
 
-  btnPrefixAme.addEventListener('click', () => {
-    commandPrefix = '/ame';
-    btnPrefixAme.classList.add('active');
-    btnPrefixMe.classList.remove('active');
-    playClickSound();
-  });
+    btnPrefixAme.addEventListener('click', () => {
+      commandPrefix = '/ame';
+      btnPrefixAme.classList.add('active');
+      btnPrefixMe.classList.remove('active');
+      playClickSound();
+    });
+  }
 
-  document.getElementById('themeToggleBtn').addEventListener('click', () => {
-    document.body.classList.toggle('light-mode');
-    playClickSound();
-  });
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light-mode');
+      playClickSound();
+    });
+  }
 
-  document.getElementById('noPlateCheck').addEventListener('change', (e) => {
-    const plateInput = document.getElementById('vehiclePlate');
-    if (e.target.checked) {
-      plateInput.value = '';
-      plateInput.disabled = true;
-      plateInput.placeholder = 'PLAKASI YOK';
-    } else {
-      plateInput.disabled = false;
-      plateInput.placeholder = 'Örn: MGO989';
-    }
-    isManualEdited = false;
-    updateFormOutput();
-    playClickSound();
-  });
+  const noPlateCheck = document.getElementById('noPlateCheck');
+  if (noPlateCheck) {
+    noPlateCheck.addEventListener('change', (e) => {
+      const plateInput = document.getElementById('vehiclePlate');
+      if (plateInput) {
+        if (e.target.checked) {
+          plateInput.value = '';
+          plateInput.disabled = true;
+          plateInput.placeholder = 'PLAKASI YOK';
+        } else {
+          plateInput.disabled = false;
+          plateInput.placeholder = 'Örn: MGO989';
+        }
+      }
+      isManualEdited = false;
+      updateFormOutput();
+      playClickSound();
+    });
+  }
 
   setupRadioGroup('dutyTypeGroup');
   setupRadioGroup('agencyGroup');
 
-  document.getElementById('saveModelBtn').addEventListener('click', () => {
-    const input = document.getElementById('vehicleModelInput');
-    const val = input.value.trim();
-    if (val && !vehicleModels.includes(val)) {
-      vehicleModels.push(val);
-      localStorage.setItem('pe_models_custom', JSON.stringify(vehicleModels));
-      renderDataLists();
-      playClickSound();
-    }
-  });
-
-  document.getElementById('addViolationBtn').addEventListener('click', () => {
-    const input = document.getElementById('violationInput');
-    const val = input.value.trim();
-    if (val) {
-      if (!violationsList.includes(val)) {
-        violationsList.push(val);
-        localStorage.setItem('pe_violations_custom', JSON.stringify(violationsList));
+  const saveModelBtn = document.getElementById('saveModelBtn');
+  if (saveModelBtn) {
+    saveModelBtn.addEventListener('click', () => {
+      const input = document.getElementById('vehicleModelInput');
+      const val = input ? input.value.trim() : '';
+      if (val && !vehicleModels.includes(val)) {
+        vehicleModels.push(val);
+        localStorage.setItem('pe_models_custom', JSON.stringify(vehicleModels));
         renderDataLists();
+        playClickSound();
       }
-      if (!selectedViolations.includes(val)) {
-        selectedViolations.push(val);
-        renderTags();
-        isManualEdited = false;
-        updateFormOutput();
-      }
-      input.value = '';
-      playClickSound();
-    }
-  });
+    });
+  }
 
-  document.getElementById('addPenalCodeBtn').addEventListener('click', () => {
-    const input = document.getElementById('penalCodeSearchInput');
-    const val = input.value.trim();
-    const found = SAN_ANDREAS_PENAL_CODES.find(p => p.name.toLowerCase() === val.toLowerCase() || p.code.toLowerCase() === val.toLowerCase());
-
-    if (found) {
-      if (!selectedPenalCodes.some(p => p.code === found.code)) {
-        selectedPenalCodes.push(found);
-        renderPenalCodeTags();
-        calculateFines();
-        
-        const violationName = found.rawName || found.name;
-        if (!selectedViolations.includes(violationName)) {
-          selectedViolations.push(violationName);
+  const addViolationBtn = document.getElementById('addViolationBtn');
+  if (addViolationBtn) {
+    addViolationBtn.addEventListener('click', () => {
+      const input = document.getElementById('violationInput');
+      const val = input ? input.value.trim() : '';
+      if (val) {
+        if (!violationsList.includes(val)) {
+          violationsList.push(val);
+          localStorage.setItem('pe_violations_custom', JSON.stringify(violationsList));
+          renderDataLists();
+        }
+        if (!selectedViolations.includes(val)) {
+          selectedViolations.push(val);
           renderTags();
           isManualEdited = false;
           updateFormOutput();
         }
+        if (input) input.value = '';
+        playClickSound();
       }
-    } else if (val) {
-      const customCode = { code: 'Özel', name: val, fine: 1000, impound: 1, rawName: val };
-      selectedPenalCodes.push(customCode);
-      renderPenalCodeTags();
-      calculateFines();
-    }
-    input.value = '';
-    playClickSound();
-  });
+    });
+  }
 
-  document.getElementById('btnCopyVfine').addEventListener('click', () => {
-    const totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
-    const names = selectedPenalCodes.map(p => p.rawName || p.name).join(' | ');
-    if (selectedPenalCodes.length > 0) {
-      copyToClipboard(`/vfine ${totalFine} ${names}`);
-    } else {
-      copyToClipboard(`/vfine 1000 IC 418. Hatalı Park`);
-    }
-  });
+  const addPenalCodeBtn = document.getElementById('addPenalCodeBtn');
+  if (addPenalCodeBtn) {
+    addPenalCodeBtn.addEventListener('click', () => {
+      const input = document.getElementById('penalCodeSearchInput');
+      const val = input ? input.value.trim() : '';
+      const found = SAN_ANDREAS_PENAL_CODES.find(p => p.name.toLowerCase() === val.toLowerCase() || p.code.toLowerCase() === val.toLowerCase());
 
-  document.getElementById('btnCopyTicketText').addEventListener('click', () => {
-    const isNoPlate = document.getElementById('noPlateCheck').checked;
-    const plate = isNoPlate ? 'PLAKASIZ' : (document.getElementById('vehiclePlate').value.trim() || 'XX-XX');
-    const totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
-    const names = selectedPenalCodes.map(p => p.rawName || p.name).join(', ');
-    copyToClipboard(`[CEZA BİLETİ] Plaka: ${plate} | İşlenen İhlaller: ${names || 'IC 418. Hatalı Park'} | Toplam Tutar: $${totalFine}`);
-  });
+      if (found) {
+        if (!selectedPenalCodes.some(p => p.code === found.code)) {
+          selectedPenalCodes.push(found);
+          renderPenalCodeTags();
+          calculateFines();
+          
+          const violationName = found.rawName || found.name;
+          if (!selectedViolations.includes(violationName)) {
+            selectedViolations.push(violationName);
+            renderTags();
+            isManualEdited = false;
+            updateFormOutput();
+          }
+        }
+      } else if (val) {
+        const customCode = { code: 'Özel', name: val, fine: 1000, impound: 1, rawName: val };
+        selectedPenalCodes.push(customCode);
+        renderPenalCodeTags();
+        calculateFines();
+      }
+      if (input) input.value = '';
+      playClickSound();
+    });
+  }
+
+  const btnCopyVfine = document.getElementById('btnCopyVfine');
+  if (btnCopyVfine) {
+    btnCopyVfine.addEventListener('click', () => {
+      const totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
+      const names = selectedPenalCodes.map(p => p.rawName || p.name).join(' | ');
+      if (selectedPenalCodes.length > 0) {
+        copyToClipboard(`/vfine ${totalFine} ${names}`);
+      } else {
+        copyToClipboard(`/vfine 1000 IC 418. Hatalı Park`);
+      }
+    });
+  }
+
+  const btnCopyTicketText = document.getElementById('btnCopyTicketText');
+  if (btnCopyTicketText) {
+    btnCopyTicketText.addEventListener('click', () => {
+      const noPlate = document.getElementById('noPlateCheck');
+      const isNoPlate = noPlate ? noPlate.checked : false;
+      const plateVal = document.getElementById('vehiclePlate')?.value.trim() || 'XX-XX';
+      const plate = isNoPlate ? 'PLAKASIZ' : plateVal;
+      const totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
+      const names = selectedPenalCodes.map(p => p.rawName || p.name).join(', ');
+      copyToClipboard(`[CEZA BİLETİ] Plaka: ${plate} | İşlenen İhlaller: ${names || 'IC 418. Hatalı Park'} | Toplam Tutar: $${totalFine}`);
+    });
+  }
 
   document.querySelectorAll('input, select').forEach(el => {
     el.addEventListener('input', () => {
       isManualEdited = false;
       updateFormOutput();
     });
+    el.addEventListener('change', () => {
+      isManualEdited = false;
+      updateFormOutput();
+    });
   });
 
-  document.getElementById('reportOutput').addEventListener('input', () => {
-    isManualEdited = true;
-  });
+  const reportOutput = document.getElementById('reportOutput');
+  if (reportOutput) {
+    reportOutput.addEventListener('input', () => {
+      isManualEdited = true;
+    });
+  }
 
-  document.getElementById('copyReportBtn').addEventListener('click', () => {
-    copyToClipboard(document.getElementById('reportOutput').value);
-  });
+  const copyReportBtn = document.getElementById('copyReportBtn');
+  if (copyReportBtn) {
+    copyReportBtn.addEventListener('click', () => {
+      if (reportOutput) copyToClipboard(reportOutput.value);
+    });
+  }
 
-  document.getElementById('saveRecordBtn').addEventListener('click', saveRecord);
+  const saveRecordBtn = document.getElementById('saveRecordBtn');
+  if (saveRecordBtn) {
+    saveRecordBtn.addEventListener('click', saveRecord);
+  }
 
-  document.getElementById('searchRecordInput').addEventListener('input', (e) => {
-    const query = e.target.value.toLowerCase();
-    renderRecordsTable(query);
-  });
+  const searchRecordInput = document.getElementById('searchRecordInput');
+  if (searchRecordInput) {
+    searchRecordInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      renderRecordsTable(query);
+    });
+  }
 
-  // KUSURSUZ RESMİ EVRAK BASIM MODU
-  document.getElementById('printReportBtn').addEventListener('click', () => {
-    const reportText = document.getElementById('reportOutput').value;
-    const now = new Date();
-    const formattedDate = now.toLocaleDateString('tr-TR');
-    const formattedTime = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-    const randomRefCode = 'LS-PEB-' + Math.floor(100000 + Math.random() * 900000);
+  // RESMİ EVRAK BASTIR
+  const printReportBtn = document.getElementById('printReportBtn');
+  if (printReportBtn) {
+    printReportBtn.addEventListener('click', () => {
+      const reportText = document.getElementById('reportOutput')?.value || '';
+      const now = new Date();
+      const formattedDate = now.toLocaleDateString('tr-TR');
+      const formattedTime = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      const randomRefCode = 'LS-PEB-' + Math.floor(100000 + Math.random() * 900000);
 
-    const printWindow = window.open('', '_blank');
-    printWindow.document.write(`
-      <html>
-        <head>
-          <title>OFFICIAL INCIDENT REPORT - LOS SANTOS CITY GOVERNMENT</title>
-          <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
-          <style>
-            @page { size: A4 portrait; margin: 12mm; }
-            * { box-sizing: border-box; }
-            body {
-              font-family: 'Merriweather', 'Times New Roman', serif;
-              padding: 0;
-              margin: 0;
-              color: #0f172a;
-              background-color: #fff;
-            }
-            .document-border {
-              border: 3px double #0f172a;
-              padding: 30px;
-              min-height: 95vh;
-              position: relative;
-              background: #fff;
-            }
-            .watermark-svg {
-              position: absolute;
-              top: 50%;
-              left: 50%;
-              transform: translate(-50%, -50%);
-              width: 320px;
-              height: 320px;
-              opacity: 0.05;
-              pointer-events: none;
-              z-index: 0;
-            }
-            .header {
-              text-align: center;
-              border-bottom: 2px solid #0f172a;
-              padding-bottom: 16px;
-              margin-bottom: 20px;
-              position: relative;
-              z-index: 1;
-            }
-            .header-badge {
-              width: 65px;
-              height: 65px;
-              margin: 0 auto 10px auto;
-            }
-            .header h1 {
-              margin: 0;
-              font-size: 16pt;
-              font-family: 'Cinzel', serif;
-              letter-spacing: 2px;
-              color: #0f172a;
-              text-transform: uppercase;
-            }
-            .header h2 {
-              margin: 4px 0 0 0;
-              font-size: 10.5pt;
-              font-family: 'Merriweather', serif;
-              font-weight: 700;
-              color: #334155;
-            }
-            .header p {
-              margin: 3px 0 0 0;
-              font-size: 8.5pt;
-              font-weight: 700;
-              color: #64748b;
-              letter-spacing: 1.5px;
-            }
-            .meta-bar {
-              display: flex;
-              justify-content: space-between;
-              font-size: 9pt;
-              color: #475569;
-              border-bottom: 1px solid #e2e8f0;
-              padding-bottom: 8px;
-              margin-bottom: 24px;
-              position: relative;
-              z-index: 1;
-            }
-            .content {
-              font-size: 11pt;
-              line-height: 1.8;
-              text-align: justify;
-              min-height: 250px;
-              position: relative;
-              z-index: 1;
-              color: #1e293b;
-            }
-            .signature-section {
-              margin-top: 50px;
-              display: flex;
-              justify-content: space-between;
-              align-items: flex-end;
-              position: relative;
-              z-index: 1;
-            }
-            .seal-stamp {
-              border: 2px solid #1e3a8a;
-              padding: 10px 16px;
-              border-radius: 8px;
-              text-align: center;
-              color: #1e3a8a;
-              font-size: 8pt;
-              font-weight: bold;
-              letter-spacing: 1px;
-              background: rgba(30, 58, 138, 0.03);
-              box-shadow: inset 0 0 0 1px #1e3a8a;
-            }
-            .digital-sig-box {
-              text-align: right;
-            }
-            .digital-sig-box .sig-title {
-              font-size: 8pt;
-              font-weight: bold;
-              color: #64748b;
-              text-transform: uppercase;
-              letter-spacing: 0.5px;
-            }
-            .digital-sig-box .sig-font {
-              font-family: 'Great Vibes', cursive;
-              font-size: 24pt;
-              color: #0f172a;
-              margin: 2px 0;
-            }
-            .digital-sig-box .sig-status {
-              font-size: 8pt;
-              color: #16a34a;
-              font-weight: bold;
-            }
-            .footer-note {
-              position: absolute;
-              bottom: 15px;
-              left: 30px;
-              right: 30px;
-              text-align: center;
-              font-size: 7.5pt;
-              color: #94a3b8;
-              border-top: 1px solid #e2e8f0;
-              padding-top: 8px;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="document-border">
-            <svg class="watermark-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="100" cy="100" r="90" fill="none" stroke="#0f172a" stroke-width="4"/>
-              <circle cx="100" cy="100" r="80" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4 2"/>
-              <polygon points="100,25 108,45 130,45 112,58 118,80 100,66 82,80 88,58 70,45 92,45" fill="#0f172a"/>
-              <text x="100" y="115" font-family="'Cinzel', serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#0f172a">LOS SANTOS</text>
-              <text x="100" y="130" font-family="'Cinzel', serif" font-size="9" text-anchor="middle" fill="#0f172a">CITY SEAL • 1781</text>
-            </svg>
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>OFFICIAL INCIDENT REPORT - LOS SANTOS CITY GOVERNMENT</title>
+            <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+            <style>
+              @page { size: A4 portrait; margin: 12mm; }
+              * { box-sizing: border-box; }
+              body {
+                font-family: 'Merriweather', 'Times New Roman', serif;
+                padding: 0;
+                margin: 0;
+                color: #0f172a;
+                background-color: #fff;
+              }
+              .document-border {
+                border: 3px double #0f172a;
+                padding: 30px;
+                min-height: 95vh;
+                position: relative;
+                background: #fff;
+              }
+              .watermark-svg {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 320px;
+                height: 320px;
+                opacity: 0.05;
+                pointer-events: none;
+                z-index: 0;
+              }
+              .header {
+                text-align: center;
+                border-bottom: 2px solid #0f172a;
+                padding-bottom: 16px;
+                margin-bottom: 20px;
+                position: relative;
+                z-index: 1;
+              }
+              .header-badge {
+                width: 65px;
+                height: 65px;
+                margin: 0 auto 10px auto;
+              }
+              .header h1 {
+                margin: 0;
+                font-size: 16pt;
+                font-family: 'Cinzel', serif;
+                letter-spacing: 2px;
+                color: #0f172a;
+                text-transform: uppercase;
+              }
+              .header h2 {
+                margin: 4px 0 0 0;
+                font-size: 10.5pt;
+                font-family: 'Merriweather', serif;
+                font-weight: 700;
+                color: #334155;
+              }
+              .header p {
+                margin: 3px 0 0 0;
+                font-size: 8.5pt;
+                font-weight: 700;
+                color: #64748b;
+                letter-spacing: 1.5px;
+              }
+              .meta-bar {
+                display: flex;
+                justify-content: space-between;
+                font-size: 9pt;
+                color: #475569;
+                border-bottom: 1px solid #e2e8f0;
+                padding-bottom: 8px;
+                margin-bottom: 24px;
+                position: relative;
+                z-index: 1;
+              }
+              .content {
+                font-size: 11pt;
+                line-height: 1.8;
+                text-align: justify;
+                min-height: 250px;
+                position: relative;
+                z-index: 1;
+                color: #1e293b;
+              }
+              .signature-section {
+                margin-top: 50px;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                position: relative;
+                z-index: 1;
+              }
+              .seal-stamp {
+                border: 2px solid #1e3a8a;
+                padding: 10px 16px;
+                border-radius: 8px;
+                text-align: center;
+                color: #1e3a8a;
+                font-size: 8pt;
+                font-weight: bold;
+                letter-spacing: 1px;
+                background: rgba(30, 58, 138, 0.03);
+                box-shadow: inset 0 0 0 1px #1e3a8a;
+              }
+              .digital-sig-box {
+                text-align: right;
+              }
+              .digital-sig-box .sig-title {
+                font-size: 8pt;
+                font-weight: bold;
+                color: #64748b;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              }
+              .digital-sig-box .sig-font {
+                font-family: 'Great Vibes', cursive;
+                font-size: 24pt;
+                color: #0f172a;
+                margin: 2px 0;
+              }
+              .digital-sig-box .sig-status {
+                font-size: 8pt;
+                color: #16a34a;
+                font-weight: bold;
+              }
+              .footer-note {
+                position: absolute;
+                bottom: 15px;
+                left: 30px;
+                right: 30px;
+                text-align: center;
+                font-size: 7.5pt;
+                color: #94a3b8;
+                border-top: 1px solid #e2e8f0;
+                padding-top: 8px;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="document-border">
+              <svg class="watermark-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="100" r="90" fill="none" stroke="#0f172a" stroke-width="4"/>
+                <circle cx="100" cy="100" r="80" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4 2"/>
+                <polygon points="100,25 108,45 130,45 112,58 118,80 100,66 82,80 88,58 70,45 92,45" fill="#0f172a"/>
+                <text x="100" y="115" font-family="'Cinzel', serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#0f172a">LOS SANTOS</text>
+                <text x="100" y="130" font-family="'Cinzel', serif" font-size="9" text-anchor="middle" fill="#0f172a">CITY SEAL • 1781</text>
+              </svg>
 
-            <div class="header">
-              <div class="header-badge">
-                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="50" cy="50" r="45" fill="#1e3a8a"/>
-                  <circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="2"/>
-                  <polygon points="50,20 54,35 68,35 56,44 60,58 50,49 40,58 44,44 32,35 46,35" fill="#fbbf24"/>
-                  <text x="50" y="72" font-family="Arial" font-size="9" font-weight="bold" text-anchor="middle" fill="#fff">PEB</text>
-                </svg>
+              <div class="header">
+                <div class="header-badge">
+                  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#1e3a8a"/>
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="2"/>
+                    <polygon points="50,20 54,35 68,35 56,44 60,58 50,49 40,58 44,44 32,35 46,35" fill="#fbbf24"/>
+                    <text x="50" y="72" font-family="Arial" font-size="9" font-weight="bold" text-anchor="middle" fill="#fff">PEB</text>
+                  </svg>
+                </div>
+                <h1>LOS SANTOS CITY GOVERNMENT</h1>
+                <h2>DEPARTMENT OF PUBLIC WORKS — PARKING ENFORCEMENT BUREAU</h2>
+                <p>OFFICIAL INCIDENT REPORT & INCIDENT RECORD</p>
               </div>
-              <h1>LOS SANTOS CITY GOVERNMENT</h1>
-              <h2>DEPARTMENT OF PUBLIC WORKS — PARKING ENFORCEMENT BUREAU</h2>
-              <p>OFFICIAL INCIDENT REPORT & INCIDENT RECORD</p>
-            </div>
 
-            <div class="meta-bar">
-              <div><strong>Evrak Referans Kodu:</strong> ${randomRefCode}</div>
-              <div><strong>Tarih / Saat:</strong> ${formattedDate} - ${formattedTime}</div>
-            </div>
-
-            <div class="content">
-              <p>${reportText}</p>
-            </div>
-
-            <div class="signature-section">
-              <div class="seal-stamp">
-                <div>OFFICIAL GOVERNMENT RECORD</div>
-                <div style="font-size: 7.5pt; margin-top:2px;">ELECTRONICALLY VERIFIED</div>
-                <div style="font-size: 6.5pt; opacity:0.8; margin-top:1px;">CITY OF LOS SANTOS</div>
+              <div class="meta-bar">
+                <div><strong>Evrak Referans Kodu:</strong> ${randomRefCode}</div>
+                <div><strong>Tarih / Saat:</strong> ${formattedDate} - ${formattedTime}</div>
               </div>
 
-              <div class="digital-sig-box">
-                <div class="sig-title">Elektronik Olarak İmzalanmış ve Onaylanmıştır</div>
-                <div class="sig-font">City of Los Santos</div>
-                <div class="sig-status">✓ DIGITAL SIGNATURE VERIFIED</div>
+              <div class="content">
+                <p>${reportText}</p>
+              </div>
+
+              <div class="signature-section">
+                <div class="seal-stamp">
+                  <div>OFFICIAL GOVERNMENT RECORD</div>
+                  <div style="font-size: 7.5pt; margin-top:2px;">ELECTRONICALLY VERIFIED</div>
+                  <div style="font-size: 6.5pt; opacity:0.8; margin-top:1px;">CITY OF LOS SANTOS</div>
+                </div>
+
+                <div class="digital-sig-box">
+                  <div class="sig-title">Elektronik Olarak İmzalanmış ve Onaylanmıştır</div>
+                  <div class="sig-font">City of Los Santos</div>
+                  <div class="sig-status">✓ DIGITAL SIGNATURE VERIFIED</div>
+                </div>
+              </div>
+
+              <div class="footer-note">
+                This document is an officially generated digital record of the Los Santos City Government - Department of Public Works. Confidential & Official Public Record.
               </div>
             </div>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+      setTimeout(() => { printWindow.print(); }, 400);
+    });
+  }
 
-            <div class="footer-note">
-              This document is an officially generated digital record of the Los Santos City Government - Department of Public Works. Confidential & Official Public Record.
-            </div>
-          </div>
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
-    setTimeout(() => { printWindow.print(); }, 400);
-  });
+  const resetFormBtn = document.getElementById('resetFormBtn');
+  if (resetFormBtn) {
+    resetFormBtn.addEventListener('click', () => {
+      document.querySelectorAll('input[type="text"]').forEach(i => i.value = '');
+      const holdDays = document.getElementById('holdDays');
+      if (holdDays) holdDays.value = '1';
+      const partnerTitle = document.getElementById('partnerTitle');
+      if (partnerTitle) partnerTitle.value = '';
+      
+      const noPlateCheck = document.getElementById('noPlateCheck');
+      if (noPlateCheck) noPlateCheck.checked = false;
+      
+      const noPartnerCheck = document.getElementById('noPartnerCheck');
+      if (noPartnerCheck) noPartnerCheck.checked = false;
 
-  document.getElementById('resetFormBtn').addEventListener('click', () => {
-    document.querySelectorAll('input[type="text"]').forEach(i => i.value = '');
-    document.getElementById('holdDays').value = '1';
-    document.getElementById('partnerTitle').value = '';
-    document.getElementById('noPlateCheck').checked = false;
-    document.getElementById('noPartnerCheck').checked = false;
-    document.getElementById('vehiclePlate').disabled = false;
-    document.getElementById('partnerTitle').disabled = false;
-    document.getElementById('partnerName').disabled = false;
-    document.getElementById('partnerBadge').disabled = false;
-    selectedViolations = [];
-    selectedPenalCodes = [];
-    renderTags();
-    renderPenalCodeTags();
-    calculateFines();
-    isManualEdited = false;
-    updateFormOutput();
-    playClickSound();
-  });
+      const vehiclePlate = document.getElementById('vehiclePlate');
+      if (vehiclePlate) vehiclePlate.disabled = false;
+
+      if (partnerTitle) partnerTitle.disabled = false;
+      const partnerName = document.getElementById('partnerName');
+      if (partnerName) partnerName.disabled = false;
+      const partnerBadge = document.getElementById('partnerBadge');
+      if (partnerBadge) partnerBadge.disabled = false;
+
+      selectedViolations = [];
+      selectedPenalCodes = [];
+      renderTags();
+      renderPenalCodeTags();
+      calculateFines();
+      isManualEdited = false;
+      updateFormOutput();
+      playClickSound();
+    });
+  }
 
   // OPERASYONEL TELSİZ ANONSLARI
-  
-  // 1. Çıkış / Talebi Karşılama Telsizi
-  document.getElementById('btnRadioDispatch').addEventListener('click', () => {
-    copyToClipboard(`çekici talebini karşılıyor PWHQ'dan çıkış gerçekleştiriyor.`);
-  });
+  const btnRadioDispatch = document.getElementById('btnRadioDispatch');
+  if (btnRadioDispatch) {
+    btnRadioDispatch.addEventListener('click', () => {
+      copyToClipboard(`çekici talebini karşılıyor PWHQ'dan çıkış gerçekleştiriyor.`);
+    });
+  }
 
-  // 2. Varış & Yükleme Başlangıcı
-  document.getElementById('btnRadioArrivalAndStart').addEventListener('click', () => {
-    const color = document.getElementById('vehicleColor').value.trim().toLowerCase();
-    const colorText = color ? `${color} ` : '';
-    const model = document.getElementById('vehicleModelInput').value.trim();
-    
-    let modelFormatted = '';
-    if (model) {
-      const parts = model.split(/\s+/);
-      modelFormatted = parts.length >= 2 ? `${parts[0]} marka ${parts.slice(1).join(' ')} model, ` : `${parts[0]} marka, `;
-    }
-    
-    const isNoPlate = document.getElementById('noPlateCheck').checked;
-    const platePhonetic = getPhoneticPlateVirgul();
-    const plateText = isNoPlate ? 'plakasız' : `${platePhonetic} plakalı`;
-    const vehicleTypeStr = isMotorcycle ? 'motosiklet' : 'araç';
+  const btnRadioArrivalAndStart = document.getElementById('btnRadioArrivalAndStart');
+  if (btnRadioArrivalAndStart) {
+    btnRadioArrivalAndStart.addEventListener('click', () => {
+      const color = document.getElementById('vehicleColor')?.value.trim().toLowerCase() || '';
+      const colorText = color ? `${color} ` : '';
+      const model = document.getElementById('vehicleModelInput')?.value.trim() || '';
+      
+      let modelFormatted = '';
+      if (model) {
+        const parts = model.split(/\s+/);
+        modelFormatted = parts.length >= 2 ? `${parts[0]} marka ${parts.slice(1).join(' ')} model, ` : `${parts[0]} marka, `;
+      }
+      
+      const noPlate = document.getElementById('noPlateCheck');
+      const isNoPlate = noPlate ? noPlate.checked : false;
+      const platePhonetic = getPhoneticPlateVirgul();
+      const plateText = isNoPlate ? 'plakasız' : `${platePhonetic} plakalı`;
+      const vehicleTypeStr = isMotorcycle ? 'motosiklet' : 'araç';
 
-    copyToClipboard(`Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. ${colorText}${modelFormatted}${plateText} ${vehicleTypeStr} için yükleme işlemlerine başlıyor.`);
-  });
+      copyToClipboard(`Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. ${colorText}${modelFormatted}${plateText} ${vehicleTypeStr} için yükleme işlemlerine başlıyor.`);
+    });
+  }
 
-  // 3. Yükleme Bitiş & PWHQ Yönelim Telsizi
-  document.getElementById('btnRadioFlatbedFinish').addEventListener('click', () => {
-    copyToClipboard(`Araç çekim işlemleri tamamlandı. PWHQ'e yönelim sağlıyor.`);
-  });
+  const btnRadioFlatbedFinish = document.getElementById('btnRadioFlatbedFinish');
+  if (btnRadioFlatbedFinish) {
+    btnRadioFlatbedFinish.addEventListener('click', () => {
+      copyToClipboard(`Araç çekim işlemleri tamamlandı. PWHQ'e yönelim sağlıyor.`);
+    });
+  }
 
-  // 4. PWHQ Varış & İndirme Telsizi
-  document.getElementById('btnRadioPwhqArrived').addEventListener('click', () => {
-    copyToClipboard(`PWHQ otoparkına varış sağlandı. Araç indirme işlemleri için araç dışı.`);
-  });
+  const btnRadioPwhqArrived = document.getElementById('btnRadioPwhqArrived');
+  if (btnRadioPwhqArrived) {
+    btnRadioPwhqArrived.addEventListener('click', () => {
+      copyToClipboard(`PWHQ otoparkına varış sağlandı. Araç indirme işlemleri için araç dışı.`);
+    });
+  }
 
-  // Emote Butonları
   document.querySelectorAll('.btn-emote').forEach(btn => {
     btn.addEventListener('click', (e) => {
       const type = e.target.getAttribute('data-action');
@@ -611,6 +687,7 @@ function setupEventListeners() {
 
 function setupRadioGroup(groupId) {
   const container = document.getElementById(groupId);
+  if (!container) return;
   container.querySelectorAll('label').forEach(label => {
     label.addEventListener('click', () => {
       container.querySelectorAll('label').forEach(l => l.classList.remove('active'));
@@ -626,6 +703,7 @@ function setupRadioGroup(groupId) {
 
 function renderTags() {
   const tagsContainer = document.getElementById('selectedViolationsTags');
+  if (!tagsContainer) return;
   tagsContainer.innerHTML = '';
   selectedViolations.forEach(v => {
     const tag = document.createElement('div');
@@ -637,6 +715,7 @@ function renderTags() {
 
 function renderPenalCodeTags() {
   const tagsContainer = document.getElementById('selectedPenalCodesTags');
+  if (!tagsContainer) return;
   tagsContainer.innerHTML = '';
   selectedPenalCodes.forEach(p => {
     const tag = document.createElement('div');
@@ -665,39 +744,46 @@ function calculateFines() {
   const totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
   const maxImpound = selectedPenalCodes.reduce((max, curr) => curr.impound > max ? curr.impound : max, 0);
 
-  document.getElementById('totalFineDisplay').textContent = `$${totalFine.toLocaleString()}`;
-  document.getElementById('calcImpoundDisplay').textContent = `${maxImpound || 1} Gün`;
+  const totalFineDisplay = document.getElementById('totalFineDisplay');
+  if (totalFineDisplay) totalFineDisplay.textContent = `$${totalFine.toLocaleString()}`;
+
+  const calcImpoundDisplay = document.getElementById('calcImpoundDisplay');
+  if (calcImpoundDisplay) calcImpoundDisplay.textContent = `${maxImpound || 1} Gün`;
 
   if (maxImpound > 0 && !isManualEdited) {
-    document.getElementById('holdDays').value = maxImpound;
+    const holdDays = document.getElementById('holdDays');
+    if (holdDays) holdDays.value = maxImpound;
     updateFormOutput();
   }
 }
 
-// VİRGÜLLÜ FONETİK PLAKA YAZICI (Örn: Union, Charles, Robert, 7, 1, 1)
+// VİRGÜLLÜ FONETİK PLAKA MOTORU (Örn: Union, Charles, Robert, 7, 1, 1)
 function getPhoneticPlateVirgul() {
-  const isNoPlate = document.getElementById('noPlateCheck').checked;
-  if (isNoPlate) return "PLAKASIZ";
+  const noPlateCheck = document.getElementById('noPlateCheck');
+  if (noPlateCheck && noPlateCheck.checked) return "PLAKASIZ";
 
-  const plate = document.getElementById('vehiclePlate').value.toUpperCase().replace(/\s+/g, '');
+  const vehiclePlateInput = document.getElementById('vehiclePlate');
+  const plate = vehiclePlateInput ? vehiclePlateInput.value.toUpperCase().replace(/\s+/g, '') : '';
   if (!plate) return "Plaka Girilmedi";
+
   return plate.split('').map(char => LAPD_PHONETIC[char] || char).join(', ');
 }
 
 function updatePhoneticDisplay() {
-  document.getElementById('phoneticPlateDisplay').textContent = getPhoneticPlateVirgul();
+  const display = document.getElementById('phoneticPlateDisplay');
+  if (display) display.textContent = getPhoneticPlateVirgul();
 }
 
-// BİREBİR RAPOR MOTORU
+// BİREBİR STANDART RAPOR MOTORU
 function updateFormOutput() {
   if (isManualEdited) return;
 
-  const street = document.getElementById('street').value.trim();
-  const region = document.getElementById('region').value.trim();
+  const street = document.getElementById('street')?.value.trim() || '';
+  const region = document.getElementById('region')?.value.trim() || '';
   const agency = document.querySelector('input[name="agency"]:checked')?.value || 'LSSD';
-  const responderCode = document.getElementById('responderCode').value.trim();
+  const responderCode = document.getElementById('responderCode')?.value.trim() || '';
 
-  // 1. Konum Metni
+  // 1. Konum Cümlesi
   let locationStr = '';
   if (street && region) locationStr = `${street}, ${region} bölgesi için`;
   else if (region) locationStr = `${region} bölgesi için`;
@@ -705,8 +791,8 @@ function updateFormOutput() {
   else locationStr = `Bölge için`;
 
   // 2. İrtibat Memuru
-  const contactBadge = document.getElementById('contactOfficerBadge').value.trim();
-  const contactName = document.getElementById('contactOfficerName').value.trim();
+  const contactBadge = document.getElementById('contactOfficerBadge')?.value.trim() || '';
+  const contactName = document.getElementById('contactOfficerName')?.value.trim() || '';
   const contactTitle = (agency === 'LSSD') ? 'Deputy' : 'Officer';
   let contactStr = '';
   if (contactBadge && contactName) {
@@ -716,10 +802,11 @@ function updateFormOutput() {
   }
 
   // 3. Partner Bilgileri
-  const isNoPartner = document.getElementById('noPartnerCheck').checked;
-  const partnerBadge = document.getElementById('partnerBadge').value.trim();
-  const partnerTitle = document.getElementById('partnerTitle').value;
-  const partnerName = document.getElementById('partnerName').value.trim();
+  const noPartnerCheck = document.getElementById('noPartnerCheck');
+  const isNoPartner = noPartnerCheck ? noPartnerCheck.checked : false;
+  const partnerBadge = document.getElementById('partnerBadge')?.value.trim() || '';
+  const partnerTitle = document.getElementById('partnerTitle')?.value || '';
+  const partnerName = document.getElementById('partnerName')?.value.trim() || '';
 
   let partnerStr = '';
   if (!isNoPartner && partnerName) {
@@ -729,9 +816,10 @@ function updateFormOutput() {
   }
 
   // 4. Taşıt Bilgileri (Ayrıştırılmış Marka / Model & Virgüllü Fonetik Plaka)
-  const color = document.getElementById('vehicleColor').value.trim();
-  const modelRaw = document.getElementById('vehicleModelInput').value.trim();
-  const isNoPlate = document.getElementById('noPlateCheck').checked;
+  const color = document.getElementById('vehicleColor')?.value.trim() || '';
+  const modelRaw = document.getElementById('vehicleModelInput')?.value.trim() || '';
+  const noPlateCheck = document.getElementById('noPlateCheck');
+  const isNoPlate = noPlateCheck ? noPlateCheck.checked : false;
   const vehicleWordEnd = isMotorcycle ? 'motosiklet' : 'araç';
 
   const colorText = color ? `${color.charAt(0).toUpperCase() + color.slice(1)} renk ` : '';
@@ -756,8 +844,9 @@ function updateFormOutput() {
     }
   }
 
-  // 5. Olay / Çekim Mazereti Seçimine Göre Metin Tamamlama
-  const reasonType = document.getElementById('incidentReasonSelect').value;
+  // 5. Olay / Çekim Mazereti Seçimi
+  const reasonSelect = document.getElementById('incidentReasonSelect');
+  const reasonType = reasonSelect ? reasonSelect.value : 'general';
   let reasonPhrase = '';
 
   switch(reasonType) {
@@ -782,9 +871,9 @@ function updateFormOutput() {
       break;
   }
 
-  // 6. Görev Türü (Çekici vs El Koyma)
+  // 6. Görev Türüne Göre Son Cümle (Çekici vs El Koyma)
   const dutyType = document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici';
-  let holdDays = document.getElementById('holdDays').value.trim();
+  let holdDays = document.getElementById('holdDays')?.value.trim() || '1';
   if (!holdDays || parseInt(holdDays) < 1) holdDays = '1';
 
   let finalVehicleActionStr = '';
@@ -794,17 +883,21 @@ function updateFormOutput() {
     finalVehicleActionStr = ` ${colorText}${modelText}${plateText}${vehicleWordEnd} ${reasonPhrase} PWHQ otoparkına çekilmiştir.`;
   }
 
-  // Cümle Birleştirme
+  // Birebir Bütünleşmiş Cümle Çıktısı
   const responderStr = responderCode ? ` ${responderCode} olarak` : '';
   const text = `${locationStr} ${agency} tarafından iletilen Responder çağrısı${responderStr} yanıtlanmıştır.${contactStr}${partnerStr}${finalVehicleActionStr}`;
 
-  document.getElementById('reportOutput').value = text;
+  const reportOutput = document.getElementById('reportOutput');
+  if (reportOutput) reportOutput.value = text;
+  
   updatePhoneticDisplay();
 }
 
 function getEmoteText(type) {
-  const isNoPlate = document.getElementById('noPlateCheck').checked;
-  const plate = isNoPlate ? 'plakasız araca' : (document.getElementById('vehiclePlate').value.trim() || 'girilen plaka');
+  const noPlateCheck = document.getElementById('noPlateCheck');
+  const isNoPlate = noPlateCheck ? noPlateCheck.checked : false;
+  const plateVal = document.getElementById('vehiclePlate')?.value.trim() || 'girilen plaka';
+  const plate = isNoPlate ? 'plakasız araca' : plateVal;
 
   switch(type) {
     case 'htw_check':
@@ -843,17 +936,19 @@ function getEmoteText(type) {
 }
 
 function saveRecord() {
-  const isNoPlate = document.getElementById('noPlateCheck').checked;
-  const plateVal = isNoPlate ? 'PLAKASIZ' : (document.getElementById('vehiclePlate').value.trim() || 'Plakasız');
+  const noPlateCheck = document.getElementById('noPlateCheck');
+  const isNoPlate = noPlateCheck ? noPlateCheck.checked : false;
+  const plateInputVal = document.getElementById('vehiclePlate')?.value.trim() || 'Plakasız';
+  const plateVal = isNoPlate ? 'PLAKASIZ' : plateInputVal;
 
   const record = {
     id: Date.now(),
     plate: plateVal,
-    model: document.getElementById('vehicleModelInput').value.trim() || 'Bilinmiyor',
+    model: document.getElementById('vehicleModelInput')?.value.trim() || 'Bilinmiyor',
     duty: document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici',
     agency: document.querySelector('input[name="agency"]:checked')?.value || 'LSSD',
-    region: document.getElementById('region').value.trim() || 'Belirtilmedi',
-    report: document.getElementById('reportOutput').value
+    region: document.getElementById('region')?.value.trim() || 'Belirtilmedi',
+    report: document.getElementById('reportOutput')?.value || ''
   };
 
   records.unshift(record);
@@ -864,6 +959,7 @@ function saveRecord() {
 
 function renderRecordsTable(filterQuery = '') {
   const tbody = document.querySelector('#recordsTable tbody');
+  if (!tbody) return;
   tbody.innerHTML = '';
 
   const filtered = records.filter(r => 
@@ -900,7 +996,9 @@ function copyToClipboard(text) {
   navigator.clipboard.writeText(text).then(() => {
     playClickSound();
     const toast = document.getElementById('toast');
-    toast.style.display = 'block';
-    setTimeout(() => { toast.style.display = 'none'; }, 2000);
+    if (toast) {
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 2000);
+    }
   });
 }
