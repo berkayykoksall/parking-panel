@@ -393,6 +393,8 @@ button {
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
 }
 
+/* Taşıt tipine göre görünürlük ayarları */
+.car-only { display: inline-block; }
 .moto-only { display: none; }
 
 .table-wrapper { overflow-x: auto; }

@@ -152,7 +152,7 @@ function renderPenalCodeDatalist() {
   }
 }
 
-// OLAY DURUMU SEÇİLDİĞİNDE OTOMATİK İHLAL ETİKETİ EKLEME
+// OLAY DURUMU SEÇİLDİĞİNDE OTOMATİK İHLAL ETİKETİ SENKRONİZASYONU
 function syncIncidentReasonWithTags() {
   const reasonSelect = document.getElementById('incidentReasonSelect');
   if (!reasonSelect) return;
@@ -188,6 +188,7 @@ function setupEventListeners() {
       isMotorcycle = false;
       btnTypeCar.classList.add('active');
       btnTypeMoto.classList.remove('active');
+      document.querySelectorAll('.car-only').forEach(el => el.style.display = 'inline-block');
       document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'none');
       isManualEdited = false;
       updateFormOutput();
@@ -198,6 +199,7 @@ function setupEventListeners() {
       isMotorcycle = true;
       btnTypeMoto.classList.add('active');
       btnTypeCar.classList.remove('active');
+      document.querySelectorAll('.car-only').forEach(el => el.style.display = 'none');
       document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'inline-block');
       isManualEdited = false;
       updateFormOutput();
@@ -862,7 +864,6 @@ function updateFormOutput() {
   const noPlateCheck = document.getElementById('noPlateCheck');
   const isNoPlate = noPlateCheck ? noPlateCheck.checked : false;
   
-  // İmla kuralı: Cümle başındaki taşıt kelimesi büyük harfle başlar
   const vehicleWordSentenceStart = isMotorcycle ? 'Motosiklet' : 'Araç';
   const vehicleWordSentenceMid = isMotorcycle ? 'motosiklet' : 'araç';
 
@@ -915,14 +916,13 @@ function updateFormOutput() {
       break;
   }
 
-  // 6. Görev Türüne Göre Cümle
+  // 6. Görev Türüne Göre Son Cümle (Çekici vs El Koyma)
   const dutyType = document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici';
   let holdDays = document.getElementById('holdDays')?.value.trim() || '1';
   if (!holdDays || parseInt(holdDays) < 1) holdDays = '1';
 
   let finalVehicleActionStr = '';
   
-  // Marka, renk veya plaka girilmişse araç cümlesi kur, girilmediyse jenerik "Araç" kullan
   const hasVehicleInfo = color || modelRaw || plateText;
   const vehicleSubject = hasVehicleInfo ? `${colorText}${modelText}${plateText}${vehicleWordSentenceMid}` : vehicleWordSentenceStart;
 
@@ -942,43 +942,59 @@ function updateFormOutput() {
   updatePhoneticDisplay();
 }
 
+// YENİLENMİŞ AMERİKAN TARZI ÇEKİCİ VE MOTOSİKLET EMOTE YAZICISI
 function getEmoteText(type) {
   const noPlateCheck = document.getElementById('noPlateCheck');
   const isNoPlate = noPlateCheck ? noPlateCheck.checked : false;
   const plateVal = document.getElementById('vehiclePlate')?.value.trim() || 'girilen plaka';
-  const plate = isNoPlate ? 'plakasız araca' : plateVal;
+  const plate = isNoPlate ? 'plakasız taşıta' : `${plateVal} plakalı taşıta`;
+  const vehicleWord = isMotorcycle ? 'motosikletin' : 'aracın';
 
   switch(type) {
+    // HTW Cihazı Emoteleri
     case 'htw_check':
-      return `HTW cihazından ${plate}'a ait kayıtların kontrolünü gerçekleştirir.`;
+      return `belindeki kılıftan HTW el terminalini çıkarır, ekranını aktif ederek ${plate} ait tescil ve ceza kayıtlarını veritabanından sorgular.`;
     case 'htw_ticket':
-      return `HTW cihazından ${plate}'a ait cezaları yazdır tuşuna basıp yazdırır çıkan fişleri cihazdan kopartır ve zarf içerisine yerleştirir.`;
+      return `HTW cihazı üzerindeki entegre termal yazıcıdan çıkan ceza makbuzunu ve dökümü dikkatlice koparır, sarı ceza zarfının içerisine yerleştirip ağzını kapatır.`;
     case 'envelope_place':
-      return `elinde olan zarfı aracın ön tarafına adımlayıp sileceği kaldırır, zarfı altına tutturup sabitler.`;
+      return isMotorcycle 
+        ? `elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` 
+        : `aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfını sileceğin altına sıkıştırıp sabitler.`;
+
+    // Genel Hazırlık
     case 'eldiven':
-      return 'cebinden koruyucu eldivenleri çıkartır ve eline takar.';
-    case 'takoz_al':
-      return 'çekici rampası üzerinden kaydırma takozlarını alır, araca adımlar.';
-    case 'takoz_on':
-      return 'kaydırma takozlarını ön lastiklere yerleştirir ve sabitler.';
-    case 'takoz_arka':
-      return 'kaydırma takozlarını arka lastiklere yerleştirir ve sabitler.';
-    case 'halka_tak':
-      return 'ön tampondaki kapağı baş parmağı ile bastırarak çıkartır, çekme halkasını yuvasına döndürüp sabitler.';
-    case 'kanca_bagla':
-      return 'çekme motorundan kancayı alır, takılmış olan çekme halkasına geçirerek kilitler. çekme motorunu çalıştırıp aracı kasaya yüklemeye başlar.';
-    case 'gergi_kayis':
-      return 'gergi kayışlarını alır, aracın tekerleklerine takarak sabitler.';
-    case 'moto_kaldir':
-      return 'motosikletin yanına geçip dizlerinden güç alarak motoru dik konuma getirir.';
-    case 'moto_catal':
-      return 'ön tekerlek ile gidon arasındaki boşluğa çatal sabitleyiciyi yerleştirir ve kontrol eder.';
-    case 'sokme_1':
-      return 'gergi kayışlarının kilit mekanizmasını gevşeterek tekerleklerden söker ve yan tarafa bırakır.';
-    case 'sokme_2':
-      return 'çekme motorunu çalıştırarak aracı platformdan yavaşça zemine indirir.';
-    case 'sokme_3':
-      return 'lastik altındaki kaydırma takozlarını ve çekme halkasını söker araçtan ayrılır.';
+      return 'kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
+
+    // ARABA İÇİN AMERİKAN KAYAR KASA (FLATBED) EMOTELERİ
+    case 'bed_lower':
+      return 'çekicinin yan tarafındaki hidrolik kumanda paneline yaklaşır. Kolu geriye çekerek kayar kasayı geriye doğru kaydırır ve zemine paralel açıya getirerek indirir.';
+    case 'winch_hook':
+      return 'çekici kasasındaki vinç çelik halatını tamburdan serbest bırakarak çeker. Aracın ön alt kısmına eğilerek T-kancayı aracın şasi yuvasına güvenli bir şekilde takar.';
+    case 'winch_pull':
+      return 'uzaktan kumandalı vinç anahtarının düğmesine basarak elektrikli vinç motorunu çalıştırır. Çelik halat gerilerek aracı yavaşça kayar kasa üzerine çeker.';
+    case 'ratchet_straps':
+      return 'alet kutusundan cırcırlı gergi kayışlarını (ratchet straps) alır. Kayışları aracın dört lastiğine dolayarak kasa tabanındaki bağlantı halkalarına kilitler ve cırcır mekanizmasıyla sıkıca gerer.';
+    case 'safety_chain':
+      return 'çekici kasasının altındaki çelik emniyet zincirlerini alır, aracın aks kısmına bağlayarak taşıma sırasındaki olası kaymaları önlemek adına kilitler.';
+    case 'bed_raise':
+      return 'hidrolik kumanda kollarını çalıştırarak kayar kasayı öne doğru çeker ve yatay pozisyona getirerek kilit pimlerinin yerine oturmasını sağlar.';
+
+    // MOTOSİKLET İÇİN ÖZEL EMOTELER
+    case 'moto_bed_prep':
+      return 'kayar kasa üzerindeki motosiklet sabitleme aparatını (Wheel Chock) kontrol eder, tekerlek yuvasını motosiklet tekerlek boyutuna göre ayarlayarak kilitler.';
+    case 'moto_push':
+      return 'motosikleti gidonundan tutarak dik konuma getirir, yavaşça kayar kasa rampasından yukarı iterek ön tekerleği sabitleme aparatı yuvasına oturtur.';
+    case 'moto_straps':
+      return 'özel yumuşak bağlama kayışlarını (Soft Tie Straps) motosikletin gidon ve arka şasi noktalarına takar, 4 farklı açıdan kasaya sabitleyerek dengede durmasını sağlar.';
+
+    // SÖKME VE İNDİRME EMOTELERİ
+    case 'sokme_straps':
+      return 'taşıtın lastiklerindeki cırcırlı gergi kayışlarının mekanizmasını gevşeterek söker ve alt emniyet zincirlerini boşa çıkarır.';
+    case 'sokme_lower':
+      return 'hidrolik kumanda kollarını kullanarak kayar kasayı geriye doğru açılandırıp zemine sıfır konuma getirir.';
+    case 'sokme_finish':
+      return 'vinç kancasını taşıtın şasisinden çıkarır ve halatı geri sarar. Kasayı tekrar sürüş konumuna getirip kilitledikten sonra sürücü kabinine geçer.';
+
     default:
       return '';
   }

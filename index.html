@@ -44,7 +44,7 @@
         <!-- Konum & Kurum -->
         <div class="form-row">
           <div class="form-group">
-            <label>Konum Cadde/Sokak *</label>
+            <label>Konum Cadde / Sokak *</label>
             <input type="text" id="street" placeholder="Örn: Senora Way" list="streetDataList">
             <datalist id="streetDataList">
               <option value="Senora Way">
@@ -109,7 +109,7 @@
           </div>
         </div>
 
-        <!-- İrtibat Personeli (KORUNAN ETİKETLER) -->
+        <!-- İrtibat Personeli -->
         <div class="form-row">
           <div class="form-group">
             <label>Çağrıyı Yapan Ad Soyad</label>
@@ -135,7 +135,7 @@
           <div class="form-group">
             <label>Marka & Model</label>
             <div class="input-with-btn">
-              <input type="text" id="vehicleModelInput" placeholder="Örn: Pfister Comet S2 Cabiro..." list="modelDataList">
+              <input type="text" id="vehicleModelInput" placeholder="Örn: Pfister Comet S2 Cabrio..." list="modelDataList">
               <datalist id="modelDataList"></datalist>
               <button type="button" id="saveModelBtn" class="btn-secondary">+</button>
             </div>
@@ -174,7 +174,7 @@
           </select>
         </div>
 
-        <!-- Görev Türü (KORUNAN ETİKET) -->
+        <!-- Görev Türü -->
         <div class="form-group">
           <label>Görev Türü *</label>
           <div class="radio-box-group" id="dutyTypeGroup">
@@ -199,8 +199,8 @@
 
         <!-- Rapor Metni -->
         <div class="form-group">
-          <label>Rapor metni (İçerisinde manuel düzenleme yapabilirsiniz)</label>
-          <textarea id="reportOutput" rows="6" placeholder="Bilgileri girdikçe rapor metni otomatik oluşacaktır..."></textarea>
+          <label>Rapor Metni (İçerisinde manuel düzenleme yapabilirsiniz)</label>
+          <textarea id="reportOutput" rows="6" placeholder="Bilgileri girdikçe rapor metni otomatik oluşturulacaktır..."></textarea>
         </div>
 
         <div class="btn-group">
@@ -234,7 +234,7 @@
           </div>
 
           <div class="btn-group" style="margin-top: 8px;">
-            <button id="btnCopyVfine" class="btn-secondary" style="font-size: 0.75rem; padding: 6px 10px;">💬 /vfine Komutu Kopyala</button>
+            <button id="btnCopyVfine" class="btn-secondary" style="font-size: 0.75rem; padding: 6px 10px;">💬 /vfine Komutunu Kopyala</button>
             <button id="btnCopyTicketText" class="btn-secondary" style="font-size: 0.75rem; padding: 6px 10px;">📄 Bilet Notunu Kopyala</button>
           </div>
         </div>
@@ -263,33 +263,36 @@
             </div>
           </div>
 
-          <!-- HTW Emoteleri -->
-          <span style="font-size:0.72rem; color:var(--primary-color); font-weight:700; margin-top:4px;">📱 HTW CİHAZI EMOTELERİ</span>
+          <!-- HTW CİHAZI EMOTELERİ -->
+          <span style="font-size:0.72rem; color:var(--primary-color); font-weight:700; margin-top:4px;">📱 HTW CİHAZI VE BİLET EMOTELERİ</span>
           <div class="emote-grid">
-            <button class="btn-emote" data-action="htw_check">📱 HTW Cihazı Kontrolü</button>
-            <button class="btn-emote" data-action="htw_ticket">📄 HTW Ceza Yazdır / Zarf</button>
-            <button class="btn-emote" data-action="envelope_place">✉️ Zarfı Sileceğe Tuttur</button>
+            <button class="btn-emote" data-action="htw_check">📱 HTW Cihazı Tescil Sorgulama</button>
+            <button class="btn-emote" data-action="htw_ticket">📄 Ceza Makbuzu Yazdır ve Zarfına Koy</button>
+            <button class="btn-emote" data-action="envelope_place">✉️ Zarfı Ön Sileceğe / Gidona Sabitle</button>
           </div>
 
-          <!-- Çekici / Saha Emoteleri -->
-          <span style="font-size:0.72rem; color:var(--primary-color); font-weight:700; margin-top:8px;">🚚 ÇEKİCİ & SAHA OPERASYON EMOTELERİ</span>
+          <!-- AMERİKAN TARZI ÇEKİCİ / SAHA EMOTELERİ -->
+          <span style="font-size:0.72rem; color:var(--primary-color); font-weight:700; margin-top:8px;">🚚 AMERİKAN KAYAR KASA (FLATBED) OPERASYON EMOTELERİ</span>
           <div class="emote-grid">
-            <button class="btn-emote" data-action="eldiven">🧤 Eldiven Tak</button>
-            <button class="btn-emote" data-action="takoz_al">🪜 Kaydırma Takozları Al</button>
-            <button class="btn-emote" data-action="takoz_on">🧱 Takoz (Ön Lastikler)</button>
-            <button class="btn-emote" data-action="takoz_arka">🧱 Takoz (Arka Lastikler)</button>
-            <button class="btn-emote" data-action="halka_tak">🧲 Çekme Halkası Tak</button>
-            <button class="btn-emote" data-action="kanca_bagla">🪝 Çekme Kancası & Yükleme</button>
-            <button class="btn-emote" data-action="gergi_kayis">🎗️ Gergi Kayışı Sabitle</button>
+            <button class="btn-emote" data-action="eldiven">🧤 Çalışma Eldivenlerini Tak</button>
+            
+            <!-- Araba İçi Yükleme -->
+            <button class="btn-emote car-only" data-action="bed_lower">🛠️ Kayar Kasayı Yere İndir</button>
+            <button class="btn-emote car-only" data-action="winch_hook">🪝 Vinç Halatını Şasiye Sabitle</button>
+            <button class="btn-emote car-only" data-action="winch_pull">⚙️ Vinci Çalıştır ve Aracı Kasaya Çek</button>
+            <button class="btn-emote car-only" data-action="ratchet_straps">🎗️ Lastiklere Gergi Kayışı (Strap) Tak</button>
+            <button class="btn-emote car-only" data-action="safety_chain">🔗 Emniyet Zincirlerini Bağla</button>
+            <button class="btn-emote car-only" data-action="bed_raise">📐 Kasayı Kaldır ve Kilitle</button>
 
-            <!-- Motosiklet Emoteleri -->
-            <button class="btn-emote moto-only" data-action="moto_kaldir">🏍️ Moto Dik Konuma Getir</button>
-            <button class="btn-emote moto-only" data-action="moto_catal">🏍️ Moto Çatal Sabitleyici</button>
+            <!-- Motosiklet Özel Yükleme -->
+            <button class="btn-emote moto-only" data-action="moto_bed_prep">🛞 Moto Takoz Aparatını Hazırla</button>
+            <button class="btn-emote moto-only" data-action="moto_push">🏍️ Motosikleti Kasaya İt ve Aparata Oturt</button>
+            <button class="btn-emote moto-only" data-action="moto_straps">🎗️ 4 Noktadan Yumuşak Kayışla Sabitle</button>
 
-            <!-- Sökme İndirme -->
-            <button class="btn-emote" data-action="sokme_1">🔓 Sökme 1 (Kayışlar)</button>
-            <button class="btn-emote" data-action="sokme_2">🔓 Sökme 2 (Kasadan İndir)</button>
-            <button class="btn-emote" data-action="sokme_3">🔓 Sökme 3 (Takoz & Halka)</button>
+            <!-- Sökme ve İndirme -->
+            <button class="btn-emote" data-action="sokme_straps">🔓 Gergi Kayışlarını ve Zinciri Sök</button>
+            <button class="btn-emote" data-action="sokme_lower">📐 Kasayı Eğ ve Taşıtı Zemine İndir</button>
+            <button class="btn-emote" data-action="sokme_finish">🪝 Vinç Halatını Çıkar ve Kasayı Kapat</button>
           </div>
         </div>
       </section>
@@ -306,7 +309,7 @@
           <thead>
             <tr>
               <th>Plaka</th>
-              <th>Marka/Model</th>
+              <th>Marka / Model</th>
               <th>Görev</th>
               <th>Kurum</th>
               <th>Bölge</th>
