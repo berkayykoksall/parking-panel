@@ -45,7 +45,7 @@ const SAN_ANDREAS_PENAL_CODES = [
   { code: 'IC 420', name: 'IC 420. Araç Tehlikesi - $10,000', fine: 10000, impound: 3, rawName: 'IC 420. Araç Tehlikesi' }
 ];
 
-let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || [];
+let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Pfister Comet S2 Cabrio', 'Vapid Stanier', 'Bravado Buffalo', 'Grotti Carbonizzare'];
 let violationsList = JSON.parse(localStorage.getItem('pe_violations_custom')) || [];
 let selectedViolations = [];
 let selectedPenalCodes = [];
@@ -59,7 +59,6 @@ let reportMode = 'official';
 function playRadioBeepSound() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    
     const osc1 = ctx.createOscillator();
     const gain1 = ctx.createGain();
     osc1.type = 'sawtooth';
@@ -106,7 +105,7 @@ function setupHotkeys() {
         if (reportOutput) copyToClipboard(reportOutput.value);
       } else if (e.key === '1') {
         e.preventDefault();
-        copyToClipboard(`Çekici talebini karşılıyor, PWHQ'den çıkış gerçekleştiriyor. Üniteyi çağrılara kapalı gösterin.`);
+        copyToClipboard(`PWHQ otoparkına yönelip çekici talebine yöneliyor. Üniteyi çağrılara kapalı gösterin.`);
       } else if (e.key === '2') {
         e.preventDefault();
         copyToClipboard(`Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. İlgili aracın yükleme işlemlerine başlıyor.`);
@@ -201,6 +200,51 @@ function syncIncidentReasonWithTags() {
 }
 
 function setupEventListeners() {
+  // TEK TIKLA SADECE PLAKAYI KOPYALA (ÖNERİ 3)
+  const btnCopyPlateOnly = document.getElementById('btnCopyPlateOnly');
+  if (btnCopyPlateOnly) {
+    btnCopyPlateOnly.addEventListener('click', () => {
+      const plateInputVal = document.getElementById('vehiclePlate')?.value.trim();
+      if (plateInputVal) copyToClipboard(plateInputVal.toUpperCase());
+    });
+  }
+
+  // MODEL HAFIZASINI TEMİZLEME (ÖNERİ 2)
+  const clearModelsBtn = document.getElementById('clearModelsBtn');
+  if (clearModelsBtn) {
+    clearModelsBtn.addEventListener('click', () => {
+      if (confirm('Açılır listedeki tüm özel kaydedilen araç modelleri temizlensin mi?')) {
+        vehicleModels = ['Pfister Comet S2 Cabrio', 'Vapid Stanier', 'Bravado Buffalo'];
+        localStorage.setItem('pe_models_custom', JSON.stringify(vehicleModels));
+        renderDataLists();
+        playRadioBeepSound();
+      }
+    });
+  }
+
+  // SON KAYDI FORMA GERİ YÜKLE (ÖNERİ 1)
+  const restoreLastRecordBtn = document.getElementById('restoreLastRecordBtn');
+  if (restoreLastRecordBtn) {
+    restoreLastRecordBtn.addEventListener('click', () => {
+      if (records.length > 0) {
+        const last = records[0];
+        const streetEl = document.getElementById('street');
+        if (streetEl) streetEl.value = last.street || '';
+        const regionEl = document.getElementById('region');
+        if (regionEl) regionEl.value = last.region || '';
+        const plateEl = document.getElementById('vehiclePlate');
+        if (plateEl) plateEl.value = last.plate !== 'PLAKASIZ' ? last.plate : '';
+        const modelEl = document.getElementById('vehicleModelInput');
+        if (modelEl) modelEl.value = last.model !== 'Bilinmiyor' ? last.model : '';
+        isManualEdited = false;
+        updateFormOutput();
+        playRadioBeepSound();
+      } else {
+        alert('Henüz geçmişte kaydedilmiş bir rapor yok.');
+      }
+    });
+  }
+
   const btnOfficial = document.getElementById('btnModeOfficial');
   const btnShort = document.getElementById('btnModeShort');
 
@@ -224,6 +268,18 @@ function setupEventListeners() {
     });
   }
 
+  const modelInput = document.getElementById('vehicleModelInput');
+  if (modelInput) {
+    modelInput.addEventListener('change', (e) => {
+      const val = e.target.value.trim();
+      if (val && !vehicleModels.includes(val)) {
+        vehicleModels.push(val);
+        localStorage.setItem('pe_models_custom', JSON.stringify(vehicleModels));
+        renderDataLists();
+      }
+    });
+  }
+
   const plateInput = document.getElementById('vehiclePlate');
   if (plateInput) {
     plateInput.addEventListener('input', (e) => {
@@ -231,9 +287,9 @@ function setupEventListeners() {
       if (inputVal.length >= 3) {
         const found = records.find(r => r.plate.toUpperCase() === inputVal);
         if (found && found.model && found.model !== 'Bilinmiyor') {
-          const modelInput = document.getElementById('vehicleModelInput');
-          if (modelInput && !modelInput.value) {
-            modelInput.value = found.model;
+          const modelInputEl = document.getElementById('vehicleModelInput');
+          if (modelInputEl && !modelInputEl.value) {
+            modelInputEl.value = found.model;
           }
         }
       }
@@ -338,15 +394,15 @@ function setupEventListeners() {
   const noPlateCheck = document.getElementById('noPlateCheck');
   if (noPlateCheck) {
     noPlateCheck.addEventListener('change', (e) => {
-      const plateInput = document.getElementById('vehiclePlate');
-      if (plateInput) {
+      const plateInputEl = document.getElementById('vehiclePlate');
+      if (plateInputEl) {
         if (e.target.checked) {
-          plateInput.value = '';
-          plateInput.disabled = true;
-          plateInput.placeholder = 'PLAKASI YOK';
+          plateInputEl.value = '';
+          plateInputEl.disabled = true;
+          plateInputEl.placeholder = 'PLAKASI YOK';
         } else {
-          plateInput.disabled = false;
-          plateInput.placeholder = 'Örn: MGO989';
+          plateInputEl.disabled = false;
+          plateInputEl.placeholder = 'Örn: MGO989';
         }
       }
       isManualEdited = false;
@@ -722,7 +778,7 @@ function setupEventListeners() {
   const btnRadioDispatch = document.getElementById('btnRadioDispatch');
   if (btnRadioDispatch) {
     btnRadioDispatch.addEventListener('click', () => {
-      copyToClipboard(`Çekici talebini karşılıyor, PWHQ'den çıkış gerçekleştiriyor. Üniteyi çağrılara kapalı gösterin.`);
+      copyToClipboard(`PWHQ otoparkına yönelip çekici talebine yöneliyor. Üniteyi çağrılara kapalı gösterin.`);
     });
   }
 
@@ -1004,7 +1060,7 @@ function updateFormOutput() {
   updatePhoneticDisplay();
 }
 
-// EMOTE METİN MOTORU (KAYDIRMA TAKOZU EKLENMİŞ DOĞRU SIRALAMA)
+// EMOTE METİN MOTORU
 function getEmoteText(type) {
   const noPlateCheck = document.getElementById('noPlateCheck');
   const isNoPlate = noPlateCheck ? noPlateCheck.checked : false;
@@ -1026,7 +1082,7 @@ function getEmoteText(type) {
     case 'car_bed_lower':
       return 'çekicinin yan tarafındaki hidrolik kumanda paneline yaklaşır. Kolu geriye çekerek kayar kasayı geriye doğru kaydırır ve zemine paralel açıya getirerek indirir.';
     case 'car_winch_hook':
-      return 'aracın tamponundaki koruma kapağına baş parmağı ile baskı uygulayarak çıkarır, çekici dolabından aldığı çekme halkasını yuvasına çevirerek sıkıca kilitler ve vinç kancasını takar.';
+      return 'aracın tamponındaki koruma kapağına baş parmağı ile baskı uygulayarak çıkarır, çekici dolabından aldığı çekme halkasını yuvasına çevirerek sıkıca kilitler ve vinç kancasını takar.';
     case 'car_dolly_place':
       return 'çekici rampasındaki ekipman bölmesinden kaydırma takozlarını alır, çekim sırasında tekerleklerin ve şasinin zarar görmemesi adına her bir lastiğin altına dikkatlice yerleştirir.';
     case 'car_winch_pull':
@@ -1071,14 +1127,22 @@ function saveRecord() {
   const isNoPlate = noPlateCheck ? noPlateCheck.checked : false;
   const plateInputVal = document.getElementById('vehiclePlate')?.value.trim() || 'Plakasız';
   const plateVal = isNoPlate ? 'PLAKASIZ' : plateInputVal;
+  const modelVal = document.getElementById('vehicleModelInput')?.value.trim() || 'Bilinmiyor';
+
+  if (modelVal && modelVal !== 'Bilinmiyor' && !vehicleModels.includes(modelVal)) {
+    vehicleModels.push(modelVal);
+    localStorage.setItem('pe_models_custom', JSON.stringify(vehicleModels));
+    renderDataLists();
+  }
 
   const record = {
     id: Date.now(),
     plate: plateVal,
-    model: document.getElementById('vehicleModelInput')?.value.trim() || 'Bilinmiyor',
+    model: modelVal,
+    street: document.getElementById('street')?.value.trim() || '',
+    region: document.getElementById('region')?.value.trim() || '',
     duty: document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici',
     agency: document.querySelector('input[name="agency"]:checked')?.value || 'LSSD',
-    region: document.getElementById('region')?.value.trim() || 'Belirtilmedi',
     report: document.getElementById('reportOutput')?.value || ''
   };
 
