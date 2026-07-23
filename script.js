@@ -870,7 +870,7 @@ function updateFormOutput() {
     }
   }
 
-  // 5. Olay / Mazeret Seçimi (İstenilen İhlal Kalıbı)
+  // 5. Olay / Mazeret Seçimi
   const reasonSelect = document.getElementById('incidentReasonSelect');
   const reasonType = reasonSelect ? reasonSelect.value : 'general';
   let reasonPhrase = '';
@@ -923,7 +923,7 @@ function updateFormOutput() {
   updatePhoneticDisplay();
 }
 
-// EMOTE METİN MOTORU
+// EMOTE METİN MOTORU (ÇEKİCİ DOLABI / RAMPASI GÜNCELLENMİŞ)
 function getEmoteText(type) {
   const noPlateCheck = document.getElementById('noPlateCheck');
   const isNoPlate = noPlateCheck ? noPlateCheck.checked : false;
@@ -945,18 +945,18 @@ function getEmoteText(type) {
     case 'car_bed_lower':
       return 'çekicinin yan tarafındaki hidrolik kumanda paneline yaklaşır. Kolu geriye çekerek kayar kasayı geriye doğru kaydırır ve zemine paralel açıya getirerek indirir.';
     case 'car_winch_hook':
-      return 'çekici kasasındaki vinç çelik halatını tamburdan serbest bırakarak çeker. Aracın ön alt kısmına eğilerek T-kancayı aracın şasi yuvasına güvenli bir şekilde takar.';
+      return 'aracın tamponundaki koruma kapağına baş parmağı ile baskı uygulayarak çıkarır, çekici dolabından aldığı çekme halkasını yuvasına çevirerek sıkıca kilitler ve vinç kancasını takar.';
     case 'car_winch_pull':
       return 'uzaktan kumandalı vinç anahtarının düğmesine basarak elektrikli vinç motorunu çalıştırır. Çelik halat gerilerek aracı yavaşça kayar kasa üzerine çeker.';
     case 'car_straps':
-      return 'alet kutusundan gergi kayışlarını alır. Kayışları aracın dört lastiğine dolayarak kasa tabanındaki bağlantı halkalarına kilitler ve spanzet ile sıkıca gerer.';
+      return 'çekici dolabından gergi kayışlarını alır. Kayışları aracın her bir tekerleğine dolayarak spanzet mekanizmasıyla sıkıca gerer ve platform üzerinde hareketsiz kılar.';
     case 'car_safety_chain':
       return 'çekici kasasının altındaki çelik emniyet zincirlerini alır, aracın aks kısmına bağlayarak taşıma sırasındaki olası kaymaları önlemek adına kilitler.';
     case 'car_bed_raise':
       return 'hidrolik kumanda kollarını çalıştırarak kayar kasayı öne doğru çeker ve yatay pozisyona getirerek kilit pimlerinin yerine oturmasını sağlar.';
 
     case 'car_unload_straps':
-      return 'aracın lastiklerindeki spanzetlerin mekanizmasını gevşeterek söker ve alt emniyet zincirlerini boşa çıkarır.';
+      return 'aracın lastiklerindeki spanzetlerin mekanizmasını gevşeterek söker, kayışları çekici dolabına yerleştirir ve alt emniyet zincirlerini boşa çıkarır.';
     case 'car_unload_lower':
       return 'hidrolik kumanda kollarını kullanarak kayar kasayı geriye doğru açılandırıp zemine sıfır konuma getirir.';
     case 'car_unload_winch':
@@ -965,18 +965,18 @@ function getEmoteText(type) {
       return 'vinç kancasını aracın şasisinden çıkarır ve halatı geri sarar. Kasayı tekrar sürüş konumuna getirip kilitledikten sonra sürücü kabinine geçer.';
 
     case 'moto_prep':
-      return 'kayar kasa üzerindeki motosiklet sabitleme aparatını kontrol eder, tekerlek yuvasını motosiklet tekerlek boyutuna göre ayarlayarak kilitler.';
+      return 'çekicinin arka kısmındaki tekerlek yuvası aparatının takılı ve kilitli olduğunu kontrol ederek yükleme açısına getirir.';
     case 'moto_push':
-      return 'motosikleti gidonundan tutarak dik konuma getirir, yavaşça kayar kasa rampasından yukarı iterek ön tekerleği sabitleme aparatı yuvasına oturtur.';
+      return 'sırtını motorun selesine vererek yanına konumlanır, bir eliyle tutamaktan diğer eliyle gidondan tutup bacak gücüyle motoru dik konuma getirip platformdaki tekerlek yuvasına oturtur.';
     case 'moto_straps':
-      return 'özel yumuşak bağlama kayışlarını motosikletin gidon ve arka şasi noktalarına takar, 4 farklı açıdan kasaya sabitleyerek dengede durmasını sağlar.';
+      return 'çekici dolabından çatal sabitleyici ile gergi kayışlarını alır; ön tekerlek ile gidon arasındaki boşluğa çatal sabitleyiciyi yerleştirir, kayışları motorun her iki yanına bağlayıp spanzetle sıkarak devrilmesini önler.';
 
     case 'moto_unload_straps':
-      return 'motosikletin 4 farklı noktasındaki yumuşak bağlama kayışlarını cırcırlarından gevşeterek çıkarır ve yan tarafa koyar.';
+      return 'motosikletin her iki yanındaki gergi kayışlarını ve çatal sabitleyiciyi sökerek çekici dolabına koyar.';
     case 'moto_unload_chock':
-      return 'ön tekerleği sıkıştıran sabitleme aparatının kilit mekanizmasını boşa çıkarır.';
+      return 'ön tekerleği sıkıştıran tekerlek yuvası aparatının kilit mekanizmasını boşa çıkarır.';
     case 'moto_unload_push':
-      return 'motosikleti gidonundan sıkıca tutarak dengeler, dikkatli bir şekilde geri iterek kayar kasa platformundan zemine indirir ve yan ayağını açar.';
+      return 'motosikleti gidonundan sıkıca tutarak dengeler, dikkatli bir şekilde geri iterek platformdan zemine indirir ve yan ayağını açar.';
 
     default:
       return '';
