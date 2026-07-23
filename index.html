@@ -34,8 +34,13 @@
     <div class="grid-layout">
       <!-- SOL PANEL: RAPOR FORM OLUŞTURUCU -->
       <section class="card left-panel">
-        <div class="card-header">
+        <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
           <h2>📋 Rapor Oluşturucu</h2>
+          <div class="mode-switch">
+            <span style="font-size:0.7rem; color:var(--text-muted);">Dil Şablonu:</span>
+            <button type="button" id="btnModeOfficial" class="mode-btn active">Resmi</button>
+            <button type="button" id="btnModeShort" class="mode-btn">Kısa</button>
+          </div>
         </div>
 
         <!-- Konum & Kurum -->
@@ -106,7 +111,7 @@
           </div>
         </div>
 
-        <!-- İrtibat Personeli (KORUNAN ETİKETLER) -->
+        <!-- İrtibat Personeli -->
         <div class="form-row">
           <div class="form-group">
             <label>Çağrıyı Yapan Ad Soyad</label>
@@ -142,7 +147,7 @@
         <div class="form-row">
           <div class="form-group">
             <label style="display:flex; justify-content:space-between; align-items:center;">
-              Plaka Bilgisi *
+              Plaka Bilgisi (Alt+F) *
               <span style="font-size:0.75rem; color:#3b82f6;">
                 <input type="checkbox" id="noPlateCheck"> Plakası Yok
               </span>
@@ -171,7 +176,7 @@
           </select>
         </div>
 
-        <!-- Görev Türü (KORUNAN ETİKET) -->
+        <!-- Görev Türü -->
         <div class="form-group">
           <label>Görev Türü *</label>
           <div class="radio-box-group" id="dutyTypeGroup">
@@ -196,12 +201,12 @@
 
         <!-- Rapor Metni -->
         <div class="form-group">
-          <label>Rapor Metni (İçerisinde manuel düzenleme yapabilirsiniz)</label>
+          <label>Rapor Metni (Kısayol: Alt + C)</label>
           <textarea id="reportOutput" rows="5" placeholder="Bilgileri girdikçe rapor metni otomatik oluşturulacaktır..."></textarea>
         </div>
 
         <div class="btn-group">
-          <button id="copyReportBtn" class="btn-primary">📋 Raporu Kopyala</button>
+          <button id="copyReportBtn" class="btn-primary">📋 Raporu Kopyala (Alt+C)</button>
           <button id="saveRecordBtn" class="btn-success">💾 Kaydı Kaydet</button>
           <button id="printReportBtn" class="btn-secondary">🖨️ Resmi Evrak Bastır</button>
           <button id="resetFormBtn" class="btn-danger">🧹 Formu Temizle</button>
@@ -220,7 +225,7 @@
           <strong id="phoneticPlateDisplay">---</strong>
         </div>
 
-        <!-- KATEGORİ SEKMELERİ (HTW VE CEZA YER DEĞİŞTİ) -->
+        <!-- KATEGORİ SEKMELERİ (GÖRSELDEKİ SIRALAMA VE AYRIM) -->
         <div class="tabs-header">
           <button class="tab-btn active" data-tab="tab-htw">📱 HTW</button>
           <button class="tab-btn" data-tab="tab-penal">🧾 Ceza</button>
@@ -230,7 +235,7 @@
         </div>
 
         <div class="tabs-body">
-          <!-- SEKME 1: HTW CİHAZI (EN SIK KULLANILAN - VARSAYILAN) -->
+          <!-- SEKME 1: HTW CİHAZI -->
           <div class="tab-content active" id="tab-htw">
             <h3>HTW EKİPMAN VE CEZA AKSİYONLARI</h3>
             <div class="emote-grid">
@@ -241,15 +246,16 @@
             </div>
           </div>
 
-          <!-- SEKME 2: CEZA HESAPLAYICI (SADELEŞTİRİLMİŞ & BAZI HIZLI KISAYOLLAR) -->
+          <!-- SEKME 2: CEZA HESAPLAYICI -->
           <div class="tab-content" id="tab-penal">
             <h3>CEZA / BİLET HESAPLAYICI</h3>
             
-            <!-- Hızlı Ekleme Rozetleri (Erişimi Kolaylaştıran Öneri) -->
             <div class="quick-penal-pills">
-              <span class="quick-pill" onclick="addQuickPenal('IC 418. Hatalı Park (1. İhlal - $1,000)')">+ 418 Hatalı Park</span>
-              <span class="quick-pill" onclick="addQuickPenal('IC 407. Sigortasız Taşıt (a) Sürüş - $5,000')">+ 407 Sigortasız</span>
-              <span class="quick-pill" onclick="addQuickPenal('IC 406. Kayıtsız Taşıt (a) Sürüş - $5,000')">+ 406 Kayıtsız</span>
+              <span class="quick-pill" onclick="addQuickPenal('IC 418. Hatalı Park (1. İhlal - $1,000)')">🛑 418 Hatalı Park</span>
+              <span class="quick-pill" onclick="addQuickPenal('IC 407. Sigortasız Taşıt (a) Sürüş - $5,000')">🛡️ 407 Sigortasız</span>
+              <span class="quick-pill" onclick="addQuickPenal('IC 406. Kayıtsız Taşıt (a) Sürüş - $5,000')">📄 406 Kayıtsız</span>
+              <span class="quick-pill" onclick="addQuickPenal('IC 401. Ehliyetsiz Araç Kullanma - $2,500')">🪪 401 Ehliyetsiz</span>
+              <span class="quick-pill" onclick="addQuickPenal('IC 115. Kolluk Kuvvetlerinden Kaçmak - $5,000')">🚨 115 Kaçış</span>
             </div>
 
             <div class="input-with-btn" style="margin-top: 6px;">
@@ -273,16 +279,16 @@
 
           <!-- SEKME 3: TELSİZ ANONSLARI -->
           <div class="tab-content" id="tab-radio">
-            <h3>TELSİZ BİLDİRİMLERİ</h3>
+            <h3>TELSİZ BİLDİRİMLERİ (KISAYOLLAR: Alt+1 / Alt+4)</h3>
             <div class="action-buttons">
-              <button id="btnRadioDispatch" class="btn-action">1. Çıkış / Çağrılara Kapalı</button>
-              <button id="btnRadioArrivalAndStart" class="btn-action">2. Varış & Araç Dışı Yükleme</button>
-              <button id="btnRadioFlatbedFinish" class="btn-action">3. Yükleme Bitiş & PWHQ Yönelim</button>
-              <button id="btnRadioPwhqArrived" class="btn-action">4. PWHQ Varış & Araç Dışı İndirme</button>
+              <button id="btnRadioDispatch" class="btn-action">1. Çıkış / Çağrılara Kapalı (Alt+1)</button>
+              <button id="btnRadioArrivalAndStart" class="btn-action">2. Varış & Araç Dışı Yükleme (Alt+2)</button>
+              <button id="btnRadioFlatbedFinish" class="btn-action">3. Yükleme Bitiş & PWHQ Yönelim (Alt+3)</button>
+              <button id="btnRadioPwhqArrived" class="btn-action">4. PWHQ Varış & İndirme (Alt+4)</button>
             </div>
           </div>
 
-          <!-- SEKME 4: YÜKLEME PROSEDÜRÜ -->
+          <!-- SEKME 4: YÜKLEME PROSEDÜRÜ (KAYDIRMA TAKOZLARI SIRAYA DAHİL EDİLDİ) -->
           <div class="tab-content" id="tab-load">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <h3>YÜKLEME ADIMLARI</h3>
@@ -297,19 +303,20 @@
               <div class="emote-grid">
                 <button class="btn-emote" data-action="car_bed_lower">1. Kasayı İndir</button>
                 <button class="btn-emote" data-action="car_winch_hook">2. Vinç Halatını Bağla</button>
-                <button class="btn-emote" data-action="car_winch_pull">3. Aracı Kasaya Çek</button>
-                <button class="btn-emote" data-action="car_straps">4. Spanzetleri Tak</button>
-                <button class="btn-emote" data-action="car_safety_chain">5. Emniyet Zincirini Bağla</button>
-                <button class="btn-emote" data-action="car_bed_raise">6. Kasayı Kaldır ve Kilitle</button>
+                <button class="btn-emote" data-action="car_dolly_place">3. Kaydırma Takozlarını Koy</button>
+                <button class="btn-emote" data-action="car_winch_pull">4. Aracı Kasaya Çek</button>
+                <button class="btn-emote" data-action="car_straps">5. Spanzetleri Tak</button>
+                <button class="btn-emote" data-action="car_safety_chain">6. Emniyet Zincirini Bağla</button>
+                <button class="btn-emote" data-action="car_bed_raise">7. Kasayı Kaldır ve Kilitle</button>
               </div>
             </div>
 
             <!-- MOTOSİKLET YÜKLEME -->
             <div class="moto-only" style="display:none;">
               <div class="emote-grid">
-                <button class="btn-emote" data-action="moto_prep">1. Aparatı Hazırla</button>
-                <button class="btn-emote" data-action="moto_push">2. Motoru İt ve Aparata Oturt</button>
-                <button class="btn-emote" data-action="moto_straps">3. Yumuşak Kayışla Sabitle</button>
+                <button class="btn-emote" data-action="moto_prep">1. Tekerlek Yuvasını Kontrol Et</button>
+                <button class="btn-emote" data-action="moto_push">2. Motoru Dik Konuma Getir ve İt</button>
+                <button class="btn-emote" data-action="moto_straps">3. Gergi Kayışı ve Çatal Sabitleyici Tak</button>
               </div>
             </div>
           </div>
@@ -331,7 +338,7 @@
             <!-- MOTOSİKLET İNDİRME -->
             <div class="moto-only" style="display:none;">
               <div class="emote-grid">
-                <button class="btn-emote" data-action="moto_unload_straps">1. Kayışları Sök</button>
+                <button class="btn-emote" data-action="moto_unload_straps">1. Kayışları ve Sabitleyiciyi Sök</button>
                 <button class="btn-emote" data-action="moto_unload_chock">2. Aparat Kilidini Aç</button>
                 <button class="btn-emote" data-action="moto_unload_push">3. Motoru İndir ve Ayağı Aç</button>
               </div>

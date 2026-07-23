@@ -54,20 +54,33 @@ let isManualEdited = false;
 let isMotorcycle = false;
 let commandPrefix = '/me';
 let autoReasonTag = '';
+let reportMode = 'official';
 
-function playClickSound() {
+function playRadioBeepSound() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(1000, ctx.currentTime);
-    gain.gain.setValueAtTime(0.02, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + 0.04);
+    
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(1200, ctx.currentTime);
+    gain1.gain.setValueAtTime(0.04, ctx.currentTime);
+    gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(ctx.currentTime);
+    osc1.stop(ctx.currentTime + 0.08);
+
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(850, ctx.currentTime + 0.02);
+    gain2.gain.setValueAtTime(0.03, ctx.currentTime + 0.02);
+    gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(ctx.currentTime + 0.02);
+    osc2.stop(ctx.currentTime + 0.07);
   } catch (e) {}
 }
 
@@ -75,13 +88,42 @@ document.addEventListener('DOMContentLoaded', () => {
   renderDataLists();
   renderPenalCodeDatalist();
   setupEventListeners();
+  setupHotkeys();
   setupTabs();
   syncIncidentReasonWithTags();
   updateFormOutput();
   renderRecordsTable();
 });
 
-// SEKMELER SİSTEMİ
+function setupHotkeys() {
+  document.addEventListener('keydown', (e) => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+    if (e.altKey) {
+      if (e.key === 'c' || e.key === 'C') {
+        e.preventDefault();
+        const reportOutput = document.getElementById('reportOutput');
+        if (reportOutput) copyToClipboard(reportOutput.value);
+      } else if (e.key === '1') {
+        e.preventDefault();
+        copyToClipboard(`Çekici talebini karşılıyor, PWHQ'den çıkış gerçekleştiriyor. Üniteyi çağrılara kapalı gösterin.`);
+      } else if (e.key === '2') {
+        e.preventDefault();
+        copyToClipboard(`Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. İlgili aracın yükleme işlemlerine başlıyor.`);
+      } else if (e.key === '3') {
+        e.preventDefault();
+        copyToClipboard(`Araç çekim işlemleri tamamlandı. PWHQ'e yönelim sağlıyor.`);
+      } else if (e.key === '4') {
+        e.preventDefault();
+        copyToClipboard(`PWHQ otoparkına varış sağlandı. Araç indirme işlemleri için araç dışı.`);
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        document.getElementById('vehiclePlate')?.focus();
+      }
+    }
+  });
+}
+
 function setupTabs() {
   const tabBtns = document.querySelectorAll('.tab-btn');
   tabBtns.forEach(btn => {
@@ -93,7 +135,7 @@ function setupTabs() {
       const tabId = btn.getAttribute('data-tab');
       const targetContent = document.getElementById(tabId);
       if (targetContent) targetContent.classList.add('active');
-      playClickSound();
+      playRadioBeepSound();
     });
   });
 }
@@ -159,6 +201,45 @@ function syncIncidentReasonWithTags() {
 }
 
 function setupEventListeners() {
+  const btnOfficial = document.getElementById('btnModeOfficial');
+  const btnShort = document.getElementById('btnModeShort');
+
+  if (btnOfficial && btnShort) {
+    btnOfficial.addEventListener('click', () => {
+      reportMode = 'official';
+      btnOfficial.classList.add('active');
+      btnShort.classList.remove('active');
+      isManualEdited = false;
+      updateFormOutput();
+      playRadioBeepSound();
+    });
+
+    btnShort.addEventListener('click', () => {
+      reportMode = 'short';
+      btnShort.classList.add('active');
+      btnOfficial.classList.remove('active');
+      isManualEdited = false;
+      updateFormOutput();
+      playRadioBeepSound();
+    });
+  }
+
+  const plateInput = document.getElementById('vehiclePlate');
+  if (plateInput) {
+    plateInput.addEventListener('input', (e) => {
+      const inputVal = e.target.value.trim().toUpperCase();
+      if (inputVal.length >= 3) {
+        const found = records.find(r => r.plate.toUpperCase() === inputVal);
+        if (found && found.model && found.model !== 'Bilinmiyor') {
+          const modelInput = document.getElementById('vehicleModelInput');
+          if (modelInput && !modelInput.value) {
+            modelInput.value = found.model;
+          }
+        }
+      }
+    });
+  }
+
   const btnTypeCar = document.getElementById('btnTypeCar');
   const btnTypeMoto = document.getElementById('btnTypeMoto');
 
@@ -171,7 +252,7 @@ function setupEventListeners() {
       document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'none');
       isManualEdited = false;
       updateFormOutput();
-      playClickSound();
+      playRadioBeepSound();
     });
 
     btnTypeMoto.addEventListener('click', () => {
@@ -182,7 +263,7 @@ function setupEventListeners() {
       document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'block');
       isManualEdited = false;
       updateFormOutput();
-      playClickSound();
+      playRadioBeepSound();
     });
   }
 
@@ -200,7 +281,7 @@ function setupEventListeners() {
       syncIncidentReasonWithTags();
       isManualEdited = false;
       updateFormOutput();
-      playClickSound();
+      playRadioBeepSound();
     });
   }
 
@@ -223,7 +304,7 @@ function setupEventListeners() {
       }
       isManualEdited = false;
       updateFormOutput();
-      playClickSound();
+      playRadioBeepSound();
     });
   }
 
@@ -235,14 +316,14 @@ function setupEventListeners() {
       commandPrefix = '/me';
       btnPrefixMe.classList.add('active');
       btnPrefixAme.classList.remove('active');
-      playClickSound();
+      playRadioBeepSound();
     });
 
     btnPrefixAme.addEventListener('click', () => {
       commandPrefix = '/ame';
       btnPrefixAme.classList.add('active');
       btnPrefixMe.classList.remove('active');
-      playClickSound();
+      playRadioBeepSound();
     });
   }
 
@@ -250,7 +331,7 @@ function setupEventListeners() {
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', () => {
       document.body.classList.toggle('light-mode');
-      playClickSound();
+      playRadioBeepSound();
     });
   }
 
@@ -270,7 +351,7 @@ function setupEventListeners() {
       }
       isManualEdited = false;
       updateFormOutput();
-      playClickSound();
+      playRadioBeepSound();
     });
   }
 
@@ -286,7 +367,7 @@ function setupEventListeners() {
         vehicleModels.push(val);
         localStorage.setItem('pe_models_custom', JSON.stringify(vehicleModels));
         renderDataLists();
-        playClickSound();
+        playRadioBeepSound();
       }
     });
   }
@@ -309,7 +390,7 @@ function setupEventListeners() {
           updateFormOutput();
         }
         if (input) input.value = '';
-        playClickSound();
+        playRadioBeepSound();
       }
     });
   }
@@ -321,7 +402,7 @@ function setupEventListeners() {
       const val = input ? input.value.trim() : '';
       addPenalByName(val);
       if (input) input.value = '';
-      playClickSound();
+      playRadioBeepSound();
     });
   }
 
@@ -633,7 +714,7 @@ function setupEventListeners() {
       calculateFines();
       isManualEdited = false;
       updateFormOutput();
-      playClickSound();
+      playRadioBeepSound();
     });
   }
 
@@ -679,7 +760,7 @@ function setupEventListeners() {
 
 function addQuickPenal(nameVal) {
   addPenalByName(nameVal);
-  playClickSound();
+  playRadioBeepSound();
 }
 
 function addPenalByName(val) {
@@ -719,7 +800,7 @@ function setupRadioGroup(groupId) {
       if (radio) radio.checked = true;
       isManualEdited = false;
       updateFormOutput();
-      playClickSound();
+      playRadioBeepSound();
     });
   });
 }
@@ -798,7 +879,7 @@ function updatePhoneticDisplay() {
   if (display) display.textContent = getPhoneticPlateVirgul();
 }
 
-// RAPOR MOTORU
+// DİNAMİK DİL ŞABLONLU RAPOR MOTORU
 function updateFormOutput() {
   if (isManualEdited) return;
 
@@ -875,26 +956,26 @@ function updateFormOutput() {
   const reasonType = reasonSelect ? reasonSelect.value : 'general';
   let reasonPhrase = '';
 
-  switch(reasonType) {
-    case 'accident':
-      reasonPhrase = 'trafik kazası sonrası kullanılmaz hale geldiği için';
-      break;
-    case 'ic418':
-      reasonPhrase = 'IC 418. Hatalı Park yasa ihlali nedeniyle';
-      break;
-    case 'ic407':
-      reasonPhrase = 'IC 407. Sigortasız Tescil yasa ihlali nedeniyle';
-      break;
-    case 'ic406':
-      reasonPhrase = 'IC 406. Kayıtsız Tescil yasa ihlali nedeniyle';
-      break;
-    default:
-      if (selectedViolations.length > 0) {
-        reasonPhrase = `${selectedViolations.join(' ve ')} yasa ihlali nedeniyle`;
-      } else {
-        reasonPhrase = 'tespit edilen ihlaller doğrultusunda';
-      }
-      break;
+  if (reportMode === 'official') {
+    switch(reasonType) {
+      case 'accident': reasonPhrase = 'trafik kazası sonrası kullanılmaz hale geldiği için'; break;
+      case 'ic418': reasonPhrase = 'IC 418. Hatalı Park yasa ihlali nedeniyle'; break;
+      case 'ic407': reasonPhrase = 'IC 407. Sigortasız Tescil yasa ihlali nedeniyle'; break;
+      case 'ic406': reasonPhrase = 'IC 406. Kayıtsız Tescil yasa ihlali nedeniyle'; break;
+      default:
+        reasonPhrase = selectedViolations.length > 0 ? `${selectedViolations.join(' ve ')} yasa ihlali nedeniyle` : 'tespit edilen ihlaller doğrultusunda';
+        break;
+    }
+  } else {
+    switch(reasonType) {
+      case 'accident': reasonPhrase = 'kaza hasarı sebebiyle'; break;
+      case 'ic418': reasonPhrase = 'hatalı park tespiti üzerine'; break;
+      case 'ic407': reasonPhrase = 'sigortasız tescil tespiti üzerine'; break;
+      case 'ic406': reasonPhrase = 'kayıtsız tescil tespiti üzerine'; break;
+      default:
+        reasonPhrase = selectedViolations.length > 0 ? `${selectedViolations.join(' ve ')} ihlaliyle` : 'ihlal tespitiyle';
+        break;
+    }
   }
 
   // 6. Görev Türüne Göre Son Cümle
@@ -923,7 +1004,7 @@ function updateFormOutput() {
   updatePhoneticDisplay();
 }
 
-// EMOTE METİN MOTORU (ÇEKİCİ DOLABI / RAMPASI GÜNCELLENMİŞ)
+// EMOTE METİN MOTORU (KAYDIRMA TAKOZU EKLENMİŞ DOĞRU SIRALAMA)
 function getEmoteText(type) {
   const noPlateCheck = document.getElementById('noPlateCheck');
   const isNoPlate = noPlateCheck ? noPlateCheck.checked : false;
@@ -946,6 +1027,8 @@ function getEmoteText(type) {
       return 'çekicinin yan tarafındaki hidrolik kumanda paneline yaklaşır. Kolu geriye çekerek kayar kasayı geriye doğru kaydırır ve zemine paralel açıya getirerek indirir.';
     case 'car_winch_hook':
       return 'aracın tamponundaki koruma kapağına baş parmağı ile baskı uygulayarak çıkarır, çekici dolabından aldığı çekme halkasını yuvasına çevirerek sıkıca kilitler ve vinç kancasını takar.';
+    case 'car_dolly_place':
+      return 'çekici rampasındaki ekipman bölmesinden kaydırma takozlarını alır, çekim sırasında tekerleklerin ve şasinin zarar görmemesi adına her bir lastiğin altına dikkatlice yerleştirir.';
     case 'car_winch_pull':
       return 'uzaktan kumandalı vinç anahtarının düğmesine basarak elektrikli vinç motorunu çalıştırır. Çelik halat gerilerek aracı yavaşça kayar kasa üzerine çeker.';
     case 'car_straps':
@@ -962,7 +1045,7 @@ function getEmoteText(type) {
     case 'car_unload_winch':
       return 'vinç motorunu ters yönde çalıştırıp çelik halatı salarak aracın kayar kasa üzerinden zemine yavaşça inmesini sağlar.';
     case 'car_unload_finish':
-      return 'vinç kancasını aracın şasisinden çıkarır ve halatı geri sarar. Kasayı tekrar sürüş konumuna getirip kilitledikten sonra sürücü kabinine geçer.';
+      return 'lastik altındaki kaydırma takozlarını ve vinç kancasını çıkarıp yerlerine koyar. Kasayı tekrar sürüş konumuna getirip kilitledikten sonra sürücü kabinine geçer.';
 
     case 'moto_prep':
       return 'çekicinin arka kısmındaki tekerlek yuvası aparatının takılı ve kilitli olduğunu kontrol ederek yükleme açısına getirir.';
@@ -1002,7 +1085,7 @@ function saveRecord() {
   records.unshift(record);
   localStorage.setItem('pe_records', JSON.stringify(records));
   renderRecordsTable();
-  playClickSound();
+  playRadioBeepSound();
 }
 
 function renderRecordsTable(filterQuery = '') {
@@ -1037,12 +1120,12 @@ window.deleteRecord = function(id) {
   records = records.filter(r => r.id !== id);
   localStorage.setItem('pe_records', JSON.stringify(records));
   renderRecordsTable();
-  playClickSound();
+  playRadioBeepSound();
 };
 
 function copyToClipboard(text) {
   navigator.clipboard.writeText(text).then(() => {
-    playClickSound();
+    playRadioBeepSound();
     const toast = document.getElementById('toast');
     if (toast) {
       toast.style.display = 'block';
