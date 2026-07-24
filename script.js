@@ -130,6 +130,7 @@ let selectedPenalCodes = [];
 let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isSoundEnabled = true;
 let isMotorcycle = false;
+let isOfficialMode = true; // Resmi / Kısa dil şablonu bayrağı
 let commandPrefix = '/me';
 let htwCommandPrefix = '/me';
 
@@ -162,6 +163,12 @@ function startLiveClock() {
   updateClock();
 }
 
+// SADECE BAŞ HARFLERİNİ BÜYÜK YAPAN FONKSİYON (TITLE CASE)
+function toTitleCase(str) {
+  if (!str) return '';
+  return str.toLowerCase().replace(/(?:^|\s)\S/g, function(a) { return a.toUpperCase(); });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   startLiveClock();
 
@@ -185,7 +192,15 @@ function handleStreetInput(streetInputId, regionInputId) {
   const streetInput = document.getElementById(streetInputId);
   if (streetInput) {
     streetInput.addEventListener('input', (e) => {
-      const val = e.target.value.toLowerCase().trim();
+      // Girilen sokağı sadece baş harfleri büyük olacak şekilde formatla
+      const formatted = toTitleCase(e.target.value);
+      if (e.target.value !== formatted) {
+        const start = e.target.selectionStart;
+        e.target.value = formatted;
+        e.target.setSelectionRange(start, start);
+      }
+
+      const val = formatted.toLowerCase().trim();
       if (STREET_DISTRICT_MAP[val]) {
         const regionInput = document.getElementById(regionInputId);
         if (regionInput) regionInput.value = STREET_DISTRICT_MAP[val];
@@ -199,8 +214,9 @@ function handleStreetInput(streetInputId, regionInputId) {
 window.fillQuickLocation = function(streetName) {
   const streetInput = document.getElementById('street');
   if (streetInput) {
-    streetInput.value = streetName.toUpperCase();
-    const cleanKey = streetName.toLowerCase().trim();
+    const formatted = toTitleCase(streetName);
+    streetInput.value = formatted;
+    const cleanKey = formatted.toLowerCase().trim();
     if (STREET_DISTRICT_MAP[cleanKey]) {
       const regionInput = document.getElementById('region');
       if (regionInput) regionInput.value = STREET_DISTRICT_MAP[cleanKey];
@@ -214,8 +230,8 @@ window.fillAccidentLocation = function(streetName, intersectionName) {
   const accStreet = document.getElementById('accStreet');
   const accIntersection = document.getElementById('accIntersection');
   if (accStreet && accIntersection) {
-    accStreet.value = streetName;
-    accIntersection.value = intersectionName;
+    accStreet.value = toTitleCase(streetName);
+    accIntersection.value = toTitleCase(intersectionName);
     const cleanKey = streetName.toLowerCase().trim();
     if (STREET_DISTRICT_MAP[cleanKey]) {
       const accRegion = document.getElementById('accRegion');
@@ -316,7 +332,28 @@ function setupEventListeners() {
   handleStreetInput('street', 'region');
   handleStreetInput('accStreet', 'accRegion');
 
-  // Ses & Vardiya Butonları
+  // Dil Şablonu Toggle (Resmi / Kısa)
+  const btnModeOfficial = document.getElementById('btnModeOfficial');
+  const btnModeShort = document.getElementById('btnModeShort');
+  if (btnModeOfficial && btnModeShort) {
+    btnModeOfficial.addEventListener('click', () => {
+      isOfficialMode = true;
+      btnModeOfficial.classList.add('active');
+      btnModeShort.classList.remove('active');
+      updateResponderOutput();
+      updateParkReportOutput();
+      playRadioBeepSound();
+    });
+    btnModeShort.addEventListener('click', () => {
+      isOfficialMode = false;
+      btnModeShort.classList.add('active');
+      btnModeOfficial.classList.remove('active');
+      updateResponderOutput();
+      updateParkReportOutput();
+      playRadioBeepSound();
+    });
+  }
+
   const soundToggleBtn = document.getElementById('soundToggleBtn');
   if (soundToggleBtn) {
     soundToggleBtn.addEventListener('click', () => {
@@ -334,22 +371,6 @@ function setupEventListeners() {
     });
   }
 
-  // Telsiz Komut Prefix /me /ame
-  const btnHtwMe = document.getElementById('btnHtwMe');
-  const btnHtwAme = document.getElementById('btnHtwAme');
-  if (btnHtwMe && btnHtwAme) {
-    btnHtwMe.addEventListener('click', () => { htwCommandPrefix = '/me'; btnHtwMe.classList.add('active'); btnHtwAme.classList.remove('active'); playRadioBeepSound(); });
-    btnHtwAme.addEventListener('click', () => { htwCommandPrefix = '/ame'; btnHtwAme.classList.add('active'); btnHtwMe.classList.remove('active'); playRadioBeepSound(); });
-  }
-
-  const btnPrefixMe = document.getElementById('btnPrefixMe');
-  const btnPrefixAme = document.getElementById('btnPrefixAme');
-  if (btnPrefixMe && btnPrefixAme) {
-    btnPrefixMe.addEventListener('click', () => { commandPrefix = '/me'; btnPrefixMe.classList.add('active'); btnPrefixAme.classList.remove('active'); playRadioBeepSound(); });
-    btnPrefixAme.addEventListener('click', () => { commandPrefix = '/ame'; btnPrefixAme.classList.add('active'); btnPrefixMe.classList.remove('active'); playRadioBeepSound(); });
-  }
-
-  // Plaka Büyük Harf Dönüştürücü
   const plateInput = document.getElementById('respPlate');
   if (plateInput) {
     plateInput.addEventListener('input', (e) => {
@@ -384,7 +405,6 @@ function setupEventListeners() {
     });
   }
 
-  // Form Dinleyicileri
   document.querySelectorAll('#mod-responder input, #mod-responder select').forEach(el => {
     el.addEventListener('input', updateResponderOutput);
     el.addEventListener('change', updateResponderOutput);
@@ -400,7 +420,6 @@ function setupEventListeners() {
     el.addEventListener('change', updateAccidentReportOutput);
   });
 
-  // Kopyalama ve Kayıt Butonları
   const copyRespReportBtn = document.getElementById('copyRespReportBtn');
   if (copyRespReportBtn) {
     copyRespReportBtn.addEventListener('click', () => {
@@ -461,7 +480,6 @@ function setupEventListeners() {
     });
   }
 
-  // Geçmiş Arama ve JSON İndir/Yükle
   const searchInput = document.getElementById('searchRecordInput');
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
@@ -507,7 +525,6 @@ function setupEventListeners() {
     });
   }
 
-  // Saha Yardımcısı Emote butonları
   document.querySelectorAll('.btn-emote').forEach(btn => {
     btn.addEventListener('click', (e) => {
       const type = e.target.getAttribute('data-action');
@@ -519,7 +536,6 @@ function setupEventListeners() {
     });
   });
 
-  // Telsiz butonları
   const radioButtons = [
     { id: 'btnRadioDispatch', text: `PWHQ otoparkına yönelip çekici talebine yöneliyor. Üniteyi çağrılara kapalı gösterin.` },
     { id: 'btnRadioArrivalAndStart', text: `Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. İlgili aracın yükleme işlemlerine başlıyor.` },
@@ -596,9 +612,10 @@ window.removePenalCodeTag = function(code) {
   calculateFinesAndImpound();
 };
 
+/* DİL ŞABLONUNA GÖRE RESPONDER ÇIKTISI (TÜRKÇE TERİMSİZ) */
 function updateResponderOutput() {
-  const street = document.getElementById('street')?.value.trim() || '';
-  const region = document.getElementById('region')?.value.trim() || '';
+  const street = toTitleCase(document.getElementById('street')?.value.trim() || '');
+  const region = toTitleCase(document.getElementById('region')?.value.trim() || '');
   const agency = document.querySelector('input[name="agency"]:checked')?.value || 'LSSD';
   const responderCode = document.getElementById('responderCode')?.value || 'E56';
 
@@ -612,33 +629,46 @@ function updateResponderOutput() {
   const color = document.getElementById('respColor')?.value.trim() || '';
   const vehicleType = isMotorcycle ? 'motosiklet' : 'araç';
 
-  let partnerStr = (!isNoPartner && partnerName) ? ` Ekip partnerim ${partnerBadge ? `${partnerBadge} seri numaralı ` : ''}${partnerTitle} ${partnerName} ile birlikte bölgeye intikal edilmiştir.` : '';
+  let partnerStr = (!isNoPartner && partnerName) ? ` Ekip partneri ${partnerBadge ? `${partnerBadge} seri numaralı ` : ''}${partnerTitle} ${partnerName} ile birlikte bölgeye intikal edilmiştir.` : '';
   let locStr = street && region ? `${street}, ${region} bölgesi için` : `${street || region || 'Bölge'} için`;
   let vehStr = `${color ? `${color} renk ` : ''}${model ? `${model} model ` : ''}${plate} plakalı ${vehicleType}`;
 
-  let text = `${locStr} ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${partnerStr} ${vehStr} tespit edilen ihlaller doğrultusunda PWHQ otoparkına çekilmiştir.`;
+  let text = "";
+  if (isOfficialMode) {
+    // Resmi Şablon
+    text = `${locStr} ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${partnerStr} ${vehStr} tespit edilen ihlaller doğrultusunda PWHQ otoparkına çekilmiştir.`;
+  } else {
+    // Kısa Şablon
+    text = `${locStr} ${agency} çağrısı ${responderCode} ile yanıtlandı.${vehStr} PWHQ otoparkına nakledildi.`;
+  }
   
   const respOut = document.getElementById('respReportOutput');
   if (respOut) respOut.value = text;
   updatePhoneticDisplay(plate);
 }
 
+/* DİL ŞABLONUNA GÖRE PARK CEZASI ÇIKTISI */
 function updateParkReportOutput() {
   const plate = document.getElementById('parkPlate')?.value.trim().toUpperCase() || 'PLAKASIZ';
   const model = document.getElementById('parkModel')?.value.trim() || 'taşıt';
-  const location = document.getElementById('parkLocation')?.value.trim() || 'ilgili adreste';
+  const location = toTitleCase(document.getElementById('parkLocation')?.value.trim() || 'ilgili adreste');
   const violations = selectedViolations.length > 0 ? selectedViolations.join(', ') : 'hatalı park ihlali';
 
-  let text = `${location} mevkiinde park halinde bulunan ${plate} plakalı ${model} marka taşıta, ${violations} nedeniyle Park Cezası Makbuzu düzenlenerek araç üzerine bırakılmıştır.`;
+  let text = "";
+  if (isOfficialMode) {
+    text = `${location} mevkiinde park halinde bulunan ${plate} plakalı ${model} marka taşıta, ${violations} nedeniyle Park Cezası Makbuzu düzenlenerek araç üzerine bırakılmıştır.`;
+  } else {
+    text = `${location}: ${plate} (${model}) - ${violations} nedeniyle cezalandırıldı.`;
+  }
   
   const parkOut = document.getElementById('parkReportOutput');
   if (parkOut) parkOut.value = text;
 }
 
 function updateAccidentReportOutput() {
-  const street = document.getElementById('accStreet')?.value.trim() || 'Elgin Avenue';
-  const intersection = document.getElementById('accIntersection')?.value.trim() || 'Del Perro Freeway';
-  const region = document.getElementById('accRegion')?.value.trim() || 'Hawick';
+  const street = toTitleCase(document.getElementById('accStreet')?.value.trim() || 'Elgin Avenue');
+  const intersection = toTitleCase(document.getElementById('accIntersection')?.value.trim() || 'Del Perro Freeway');
+  const region = toTitleCase(document.getElementById('accRegion')?.value.trim() || 'Hawick');
 
   const v1Plate = document.getElementById('acc1Plate')?.value.trim().toUpperCase() || 'YYO355';
   const v1Model = document.getElementById('acc1ModelColor')?.value.trim() || 'Kırmızı Weeny Issi Sport Plus';
@@ -684,7 +714,7 @@ function getEmoteText(type) {
   switch(type) {
     case 'htw_check': return `belindeki kılıftan HTW el terminalini çıkarır, ekranını aktif ederek ${plate} plakalı taşıta ait geçmiş ceza kayıtlarını veritabanından sorgular.`;
     case 'htw_ticket': return `HTW cihazı üzerindeki entegre termal yazıcıdan çıkan ceza makbuzunu ve dökümü dikkatlice koparır, sarı ceza zarfının içerisine yerleştirip ağzını kapatır.`;
-    case 'envelope_place': return isMotorcycle ? `elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` : `aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfını sileceğin altına sıkıştırıp sabitler.`;
+    case 'envelope_place': return isMotorcycle ? `elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` : `aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfının sileceğin altına sıkıştırıp sabitler.`;
     case 'eldiven': return 'kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
     case 'car_bed_lower': return 'çekicinin yan tarafındaki hidrolik kumanda paneline yaklaşır. Kolu geriye çekerek kayar kasayı geriye doğru kaydırır ve zemine paralel açıya getirerek indirir.';
     case 'car_winch_hook': return 'aracın tamponundaki koruma kapağına baş parmağı ile baskı uygulayarak çıkarır, çekici dolabından aldığı çekme halkasını yuvasına çevirerek sıkıca kilitler ve vinç kancasını takar.';

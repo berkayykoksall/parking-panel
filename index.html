@@ -328,7 +328,7 @@
         </div>
       </section>
 
-      <!-- SAĞ PANEL: SAHA YARDIMCISI -->
+      <!-- SAĞ PANEL: SAHA YARDIMCISI (YENİ ESTETİK GÖRÜNÜM) -->
       <section class="card right-panel">
         <div class="card-header">
           <h2>⚡ Saha Yardımcısı</h2>
@@ -355,10 +355,11 @@
             <button class="btn-emote" data-action="eldiven">🧤 Eldivenleri Tak</button>
           </div>
 
-          <div class="quick-penal-pills" style="margin-top:4px;">
-            <span class="quick-pill" onclick="addQuickPenal('IC 418. Hatalı Park (1. İhlal - $1,000)')">🛑 418 Park</span>
-            <span class="quick-pill" onclick="addQuickPenal('IC 407. Sigortasız Taşıt (a) Sürüş - $5,000')">🛡️ 407 Sigortasız</span>
-            <span class="quick-pill" onclick="addQuickPenal('IC 406. Kayıtsız Taşıt (a) Sürüş - $5,000')">📄 406 Kayıtsız</span>
+          <!-- YENİLENEN ESTETİK HIZLI CEZA HAPLARI -->
+          <div class="quick-penal-badges-box">
+            <span class="quick-badge-pill" onclick="addQuickPenal('IC 418. Hatalı Park (1. İhlal - $1,000)')"><span class="dot red"></span> 418 Park</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('IC 407. Sigortasız Taşıt (a) Sürüş - $5,000')"><span class="dot blue"></span> 407 Sigortasız</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('IC 406. Kayıtsız Taşıt (a) Sürüş - $5,000')"><span class="dot grey"></span> 406 Kayıtsız</span>
           </div>
 
           <div class="input-with-btn" style="margin-top: 4px;">
@@ -369,9 +370,17 @@
           
           <div id="selectedPenalCodesTags" class="tags-container"></div>
 
-          <div class="fine-summary-box">
-            <div>Toplam Ceza: <strong id="totalFineDisplay" style="color:#10b981;">$0</strong></div>
-            <div>Impound Süresi: <strong id="calcImpoundDisplay" style="color:#3b82f6;">0 Gün</strong></div>
+          <!-- YENİLENEN ESTETİK TOPLAM CEZA / İMPOUND KUTUSU -->
+          <div class="modern-summary-card">
+            <div class="sum-item">
+              <span class="sum-label">Toplam Ceza</span>
+              <span class="sum-val green" id="totalFineDisplay">$0</span>
+            </div>
+            <div class="sum-divider"></div>
+            <div class="sum-item">
+              <span class="sum-label">Impound Süresi</span>
+              <span class="sum-val blue" id="calcImpoundDisplay">0 Gün</span>
+            </div>
           </div>
 
           <div class="btn-group">
