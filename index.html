@@ -10,16 +10,19 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- ÜST BAŞLIK BAR -->
+    
+    <!-- YENİLENMİŞ FERAH HEADER & CANLI TSİ SAAT -->
     <header class="app-header">
       <div class="logo-title">
-        <svg class="header-seal-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="50" cy="50" r="46" fill="#151b26" stroke="#212b3d" stroke-width="2"/>
-          <circle cx="50" cy="50" r="40" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="3 2"/>
-          <polygon points="50,18 54,32 68,32 57,41 61,55 50,47 39,55 43,41 32,32 46,32" fill="#d97706"/>
-          <text x="50" y="72" font-family="sans-serif" font-size="9" font-weight="800" text-anchor="middle" fill="#cbd5e1" letter-spacing="1">LOS SANTOS</text>
-          <text x="50" y="81" font-family="sans-serif" font-size="7" font-weight="600" text-anchor="middle" fill="#3b82f6">CITY SEAL</text>
-        </svg>
+        <div class="brand-seal">
+          <svg class="header-seal-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="46" fill="#0f172a" stroke="#d97706" stroke-width="2.5"/>
+            <circle cx="50" cy="50" r="39" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <polygon points="50,16 54,32 68,32 57,41 61,56 50,47 39,56 43,41 32,32 46,32" fill="#f59e0b"/>
+            <text x="50" y="73" font-family="sans-serif" font-size="8.5" font-weight="800" text-anchor="middle" fill="#e2e8f0" letter-spacing="1">LOS SANTOS</text>
+            <text x="50" y="82" font-family="sans-serif" font-size="6.5" font-weight="700" text-anchor="middle" fill="#3b82f6">PUBLIC WORKS</text>
+          </svg>
+        </div>
         <div>
           <h1>City of Los Santos</h1>
           <h2>Department of Public Works — Parking Enforcement Bureau <span class="badge-pill">#41853</span></h2>
@@ -27,187 +30,286 @@
       </div>
       <div class="header-right">
         <button id="themeToggleBtn" class="btn-secondary">🌙 Tema Değiştir</button>
-        <div class="freq-pill">• FREQ: <strong>1025 (PW-TECH-PEI)</strong></div>
+        <div class="live-clock-pill">
+          🕒 <span id="liveClockText">00.00.2026 — 00:00:00 (TSİ)</span>
+        </div>
       </div>
     </header>
 
     <div class="grid-layout">
-      <!-- SOL PANEL: HÜKÜMET PORTALI FORM YAPISI -->
+      <!-- SOL PANEL: MODÜL SEKMELERİ (PARK CEZASI / KAZA RAPORU) -->
       <section class="card left-panel">
-        <div class="card-header">
-          <h2>📋 Yeni Park Cezası / Rapor Oluştur</h2>
+        <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="main-module-tabs">
+            <button type="button" class="mod-tab-btn active" data-mod="mod-parking">📋 Park Cezası Raporu</button>
+            <button type="button" class="mod-tab-btn" data-mod="mod-accident">🚨 Kaza Raporu</button>
+          </div>
+          <div class="mode-switch">
+            <span style="font-size:0.7rem; color:var(--text-muted);">Dil Şablonu:</span>
+            <button type="button" id="btnModeOfficial" class="mode-btn active">Resmi</button>
+            <button type="button" id="btnModeShort" class="mode-btn">Kısa</button>
+          </div>
         </div>
 
-        <!-- 1. GENEL BÖLÜM (MAVİ ŞERİT) -->
-        <div class="section-card blue-strip">
-          <div class="section-title">👤 Genel Bölüm</div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Kayıt Tarihi & Saat</label>
-              <input type="text" id="recordDateTime" readonly style="opacity:0.8;">
-            </div>
-            <div class="form-group">
-              <label>Talep Gerçekleştiren Kurum / Ajans *</label>
-              <div class="radio-box-group" id="agencyGroup">
-                <label class="radio-card"><input type="radio" name="agency" value="LSPD"> LSPD</label>
-                <label class="radio-card active"><input type="radio" name="agency" value="LSSD" checked> LSSD</label>
-                <label class="radio-card"><input type="radio" name="agency" value="LSFD"> LSFD</label>
-                <label class="radio-card"><input type="radio" name="agency" value="PHMC"> PHMC</label>
-                <label class="radio-card"><input type="radio" name="agency" value="Diğer"> Diğer</label>
+        <!-- MODÜL 1: PARK CEZASI FORM YAPISI -->
+        <div class="mod-content active" id="mod-parking">
+          <!-- 1. GENEL BÖLÜM -->
+          <div class="section-card blue-strip">
+            <div class="section-title">👤 Genel Bölüm</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Kayıt Tarihi & Saat (Manuel Değiştirilebilir) *</label>
+                <input type="datetime-local" id="recordDateTime">
+              </div>
+              <div class="form-group">
+                <label>Talep Gerçekleştiren Kurum / Ajans *</label>
+                <div class="radio-box-group" id="agencyGroup">
+                  <label class="radio-card"><input type="radio" name="agency" value="LSPD"> LSPD</label>
+                  <label class="radio-card active"><input type="radio" name="agency" value="LSSD" checked> LSSD</label>
+                  <label class="radio-card"><input type="radio" name="agency" value="LSFD"> LSFD</label>
+                  <label class="radio-card"><input type="radio" name="agency" value="PHMC"> PHMC</label>
+                  <label class="radio-card"><input type="radio" name="agency" value="Diğer"> Diğer</label>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- 2. OFFICER / PARTNER BÖLÜMÜ (YEŞİL ŞERİT - SADECE PARTNER BİLGİSİ) -->
-        <div class="section-card green-strip">
-          <div class="section-title" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-            <span>👮 Ekip Partner Bilgisi</span>
-            <span style="font-size:0.72rem; color:#3b82f6;">
-              <input type="checkbox" id="noPartnerCheck"> Partner Yok
-            </span>
+          <!-- 2. EKİP PARTNER BİLGİSİ -->
+          <div class="section-card green-strip" style="margin-top:8px;">
+            <div class="section-title" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+              <span>👮 Ekip Partner Bilgisi</span>
+              <span style="font-size:0.73rem; color:#3b82f6;">
+                <input type="checkbox" id="noPartnerCheck"> Partner Yok
+              </span>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Partner Rütbesi</label>
+                <select id="partnerTitle">
+                  <option value="">-- Seçiniz --</option>
+                  <option value="Junior PE Officer">Junior PE Officer</option>
+                  <option value="PE Officer">PE Officer</option>
+                  <option value="Senior PE Officer">Senior PE Officer</option>
+                  <option value="PE Sergeant">PE Sergeant</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Partner Ad Soyad *</label>
+                <input type="text" id="partnerName" placeholder="Örn: John Doe">
+              </div>
+              <div class="form-group">
+                <label>Partner Rozet No *</label>
+                <input type="text" id="partnerBadge" placeholder="Örn: 12345">
+              </div>
+            </div>
           </div>
-          <div class="form-row">
+
+          <!-- 3. ARAÇ DETAYLARI -->
+          <div class="section-card purple-strip" style="margin-top:8px;">
+            <div class="section-title">🚗 Araç Detayları</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Taşıt Tipi</label>
+                <div class="type-toggle">
+                  <button type="button" id="btnTypeCar" class="toggle-btn active">🚗 Araba</button>
+                  <button type="button" id="btnTypeMoto" class="toggle-btn">🏍️ Motosiklet</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Plaka Bilgisi * <span style="font-size:0.7rem; color:#3b82f6;"><input type="checkbox" id="noPlateCheck"> Plakasız</span></label>
+                <div class="input-with-btn">
+                  <input type="text" id="vehiclePlate" placeholder="Örn: UCR711">
+                  <button type="button" id="btnCopyPlateOnly" class="btn-secondary" title="Plakayı Kopyala">📋</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Marka & Model</label>
+                <div class="input-with-btn">
+                  <input type="text" id="vehicleModelInput" placeholder="Örn: Pfister Comet S2..." list="modelDataList">
+                  <datalist id="modelDataList"></datalist>
+                  <button type="button" id="saveModelBtn" class="btn-secondary">+</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Renk</label>
+                <input type="text" id="vehicleColor" placeholder="Örn: Kırmızı">
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. KONUM DETAYLARI -->
+          <div class="section-card brown-strip" style="margin-top:8px;">
+            <div class="section-title">📍 Konum ve Çağrı Detayları</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Cadde / Sokak *</label>
+                <input type="text" id="street" placeholder="Örn: Senora Way" list="streetDataList">
+              </div>
+              <div class="form-group">
+                <label>Bölge * (Otomatik Tamamlanır)</label>
+                <input type="text" id="region" placeholder="Örn: Grand Senora Desert" list="regionDataList">
+              </div>
+              <div class="form-group">
+                <label>Responder / Çağrı Kodu *</label>
+                <input type="text" id="responderCode" value="E56" placeholder="Örn: E56" list="responderCodeList">
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. PARK CEZASI DETAYLARI -->
+          <div class="section-card yellow-strip" style="margin-top:8px;">
+            <div class="section-title">⚠️ Park Cezası Detayları (Sarı Simgeliler İmpound Gerektirir)</div>
+            <div class="violation-grid-box" id="violationGrid"></div>
+          </div>
+
+          <div class="form-row" style="margin-top:8px;">
             <div class="form-group">
-              <label>Partner Rütbesi</label>
-              <select id="partnerTitle">
-                <option value="">-- Seçiniz --</option>
-                <option value="Junior PE Officer">Junior PE Officer</option>
-                <option value="PE Officer">PE Officer</option>
-                <option value="Senior PE Officer">Senior PE Officer</option>
-                <option value="PE Sergeant">PE Sergeant</option>
+              <label>Olay / Mazeret Şablonu</label>
+              <select id="incidentReasonSelect">
+                <option value="ic418">🅿️ IC 418. Hatalı Park</option>
+                <option value="ic407">🛡️ IC 407. Sigortasız Taşıt</option>
+                <option value="ic406">📄 IC 406. Kayıtsız Taşıt</option>
+                <option value="accident">💥 Trafik Kazası</option>
+                <option value="general" selected>📋 Genel İhlal Kontrolü</option>
               </select>
             </div>
             <div class="form-group">
-              <label>Partner Ad Soyad *</label>
-              <input type="text" id="partnerName" placeholder="Örn: John Doe">
-            </div>
-            <div class="form-group">
-              <label>Partner Rozet No *</label>
-              <input type="text" id="partnerBadge" placeholder="Örn: 12345">
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. ARAÇ DETAYLARI (MOR ŞERİT) -->
-        <div class="section-card purple-strip">
-          <div class="section-title">🚗 Araç Detayları</div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Taşıt Tipi</label>
-              <div class="type-toggle">
-                <button type="button" id="btnTypeCar" class="toggle-btn active">🚗 Araba</button>
-                <button type="button" id="btnTypeMoto" class="toggle-btn">🏍️ Motosiklet</button>
+              <label>Görev Türü *</label>
+              <div class="radio-box-group" id="dutyTypeGroup">
+                <label class="radio-card active"><input type="radio" name="dutyType" value="Çekici" checked> Çekici</label>
+                <label class="radio-card"><input type="radio" name="dutyType" value="El Koyma (impound)"> El Koyma (impound)</label>
+                <label class="radio-card"><input type="radio" name="dutyType" value="Bakım"> Bakım</label>
+                <label class="radio-card"><input type="radio" name="dutyType" value="Hizmet Durdurma"> Hizmet Durdurma</label>
+                <label class="radio-card"><input type="radio" name="dutyType" value="Diğer"> Diğer</label>
               </div>
             </div>
-            <div class="form-group">
-              <label>Plaka Bilgisi * <span style="font-size:0.7rem; color:#3b82f6;"><input type="checkbox" id="noPlateCheck"> Plakasız</span></label>
-              <div class="input-with-btn">
-                <input type="text" id="vehiclePlate" placeholder="Örn: UCR711">
-                <button type="button" id="btnCopyPlateOnly" class="btn-secondary" title="Plakayı Kopyala">📋</button>
+          </div>
+
+          <div id="selectedViolationsTags" class="tags-container" style="margin-top:6px;"></div>
+
+          <div class="form-group" style="margin-top:8px;">
+            <label>Rapor Metni (Kısayol: Alt + C)</label>
+            <textarea id="reportOutput" rows="3" placeholder="Rapor otomatik oluşturulacaktır..."></textarea>
+          </div>
+
+          <div class="section-card blue-strip" style="background:#080b12; margin-top:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="section-title" style="color:#60a5fa;">&lt;/&gt; HTML Source Code</div>
+              <button type="button" id="copyHtmlBtn" class="btn-primary" style="padding:3px 8px; font-size:0.72rem;">📋 Kopyala</button>
+            </div>
+            <textarea id="htmlSourceOutput" class="html-source-output" rows="2" readonly></textarea>
+          </div>
+
+          <div class="btn-group" style="margin-top:10px;">
+            <button id="copyReportBtn" class="btn-primary">📋 Raporu Kopyala (Alt+C)</button>
+            <button id="saveRecordBtn" class="btn-success">💾 Kaydı Kaydet</button>
+            <button id="restoreLastRecordBtn" class="btn-secondary" style="background:#334155;">↩️ Son Kaydı Getir</button>
+            <button id="resetFormBtn" class="btn-danger">🧹 Formu Temizle</button>
+          </div>
+        </div>
+
+        <!-- MODÜL 2: GÜNCELLENEN DETAYLI KAZA TESPİT RAPORU -->
+        <div class="mod-content" id="mod-accident">
+          <!-- KAZA TARİHİ -->
+          <div class="section-card blue-strip">
+            <div class="section-title">💥 Kaza Tarihi & Saati *</div>
+            <input type="datetime-local" id="accidentDateTime">
+          </div>
+
+          <!-- KONUM VE BAĞLANTI SOKAĞI -->
+          <div class="section-card brown-strip" style="margin-top:8px;">
+            <div class="section-title">📍 Konum ve Şerit / Bağlantı Bilgisi</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Ana Sokak / Cadde *</label>
+                <input type="text" id="accStreet" placeholder="Örn: Elgin Avenue" list="streetDataList">
+              </div>
+              <div class="form-group">
+                <label>Kesişim / Bağlantı / Varyant</label>
+                <input type="text" id="accIntersection" placeholder="Örn: Del Perro Freeway bağlantı noktası" list="streetDataList">
+              </div>
+              <div class="form-group">
+                <label>Bölge *</label>
+                <input type="text" id="accRegion" placeholder="Örn: Hawick" list="regionDataList">
               </div>
             </div>
-            <div class="form-group">
-              <label>Marka & Model</label>
-              <div class="input-with-btn">
-                <input type="text" id="vehicleModelInput" placeholder="Örn: Pfister Comet S2..." list="modelDataList">
-                <datalist id="modelDataList"></datalist>
-                <button type="button" id="saveModelBtn" class="btn-secondary">+</button>
+          </div>
+
+          <!-- KUSURLU / İHLAİL YAPAN ARAÇ (ARAÇ 1) -->
+          <div class="section-card purple-strip" style="margin-top:8px;">
+            <div class="section-title">🚘 İhlal Yapan / Kusurlu Taşıt (Araç 1)</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Plaka *</label>
+                <input type="text" id="acc1Plate" placeholder="Örn: YYO355">
+              </div>
+              <div class="form-group">
+                <label>Renk, Marka & Model *</label>
+                <input type="text" id="acc1ModelColor" placeholder="Örn: Kırmızı Weeny Issi Sport Plus">
+              </div>
+              <div class="form-group">
+                <label>İhlal Şekli / Manevra *</label>
+                <input type="text" id="acc1ViolationBehavior" placeholder="Örn: Otoban çıkışında ters şeride giriş yapması">
               </div>
             </div>
-            <div class="form-group">
-              <label>Renk</label>
-              <input type="text" id="vehicleColor" placeholder="Örn: Kırmızı">
+          </div>
+
+          <!-- DİĞER TAŞIT (ARAÇ 2 - VARSA) -->
+          <div class="section-card purple-strip" style="margin-top:8px; opacity: 0.95;">
+            <div class="section-title">🚘 Diğer / Mağdur Taşıt (Araç 2 - Varsayılan: Nizami Şeritteki Araç)</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Plaka (Varsa)</label>
+                <input type="text" id="acc2Plate" placeholder="Örn: 12ABC345">
+              </div>
+              <div class="form-group">
+                <label>Renk, Marka & Model</label>
+                <input type="text" id="acc2ModelColor" placeholder="Örn: Siyah BMW M5">
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- 4. KONUM DETAYLARI (KAHVERENGİ ŞERİT) -->
-        <div class="section-card brown-strip">
-          <div class="section-title">📍 Konum Detayları</div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Cadde / Sokak *</label>
-              <input type="text" id="street" placeholder="Örn: Senora Way" list="streetDataList">
-              <datalist id="streetDataList">
-                <option value="Senora Way">
-                <option value="Milton Road">
-                <option value="Hawick Avenue">
-                <option value="Elgin Avenue">
-                <option value="Vespucci Boulevard">
-              </datalist>
-            </div>
-            <div class="form-group">
-              <label>Bölge * (Otomatik Tamamlanır)</label>
-              <input type="text" id="region" placeholder="Örn: Grand Senora Desert">
-            </div>
-            <div class="form-group">
-              <label>Responder / Çağrı Kodu</label>
-              <input type="text" id="responderCode" placeholder="Örn: E56">
+          <!-- HASAR / TEMA BÖLGESİ DETAYLARI -->
+          <div class="section-card yellow-strip" style="margin-top:8px;">
+            <div class="section-title">🛠️ Hasar Bölgeleri ve Deformasyon Tespiti</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nizami/Mağdur Araç Hasarı *</label>
+                <input type="text" id="accVictimDamage" placeholder="Örn: Sağ çamurluk kısmında derin çizilme ve kaporta deformasyonu">
+              </div>
+              <div class="form-group">
+                <label>İhlal Yapan Araç Hasarı *</label>
+                <input type="text" id="accFaultyDamage" placeholder="Örn: Ön far alt bölümünde boya sürtünmesi ve plastik kaplama hasarı">
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- 5. FOTOĞRAF / KANIT KAYITLARI (PEMBE ŞERİT) -->
-        <div class="section-card pink-strip">
-          <div class="section-title">📷 Fotoğraf Kayıtları</div>
-          <div class="input-with-btn">
-            <input type="text" id="photoUrlInput" placeholder="Fotoğraf URL'si yapıştırın (https://i.imgur.com/...)...">
-            <button type="button" id="addPhotoBtn" class="btn-success">+</button>
+          <!-- KAZA RAPORU DETAYI -->
+          <div class="section-card green-strip" style="margin-top:8px;">
+            <div class="section-title">📝 Ek İnceleme ve Polis/Tutanak Notları</div>
+            <textarea id="accDetails" rows="2" placeholder="Örn: Bölgeye trafik polisi çağrılarak şerit ihlali tespit edilmiş ve resmi tutanak tutulmuştur..."></textarea>
           </div>
-          <div id="photoTagsContainer" class="tags-container" style="margin-top:4px;"></div>
-        </div>
 
-        <!-- 6. PARK CEZASI DETAYLARI (SARI ŞERİT) -->
-        <div class="section-card yellow-strip">
-          <div class="section-title">⚠️ Park Cezası Detayları (Sarı Simgeliler İmpound Gerektirir)</div>
-          <div class="violation-grid-box" id="violationGrid"></div>
-        </div>
-
-        <!-- Olay / Görev Seçimi -->
-        <div class="form-row">
-          <div class="form-group">
-            <label>Olay / Mazeret Şablonu</label>
-            <select id="incidentReasonSelect">
-              <option value="ic418">🅿️ IC 418. Hatalı Park</option>
-              <option value="ic407">🛡️ IC 407. Sigortasız Taşıt</option>
-              <option value="ic406">📄 IC 406. Kayıtsız Taşıt</option>
-              <option value="accident">💥 Trafik Kazası</option>
-              <option value="general" selected>📋 Genel İhlal Kontrolü</option>
-            </select>
+          <!-- ÇIKTI METNİ (DETAYLI 3. ŞAHIS ANLATIM) -->
+          <div class="form-group" style="margin-top:8px;">
+            <label>Oluşturulan Detaylı Resmi Kaza Anlatım Metni (3. Şahıs / Nötr Rapor)</label>
+            <textarea id="accReportOutput" rows="6" readonly style="color:#60a5fa; font-size:0.82rem; line-height:1.5;"></textarea>
           </div>
-          <div class="form-group">
-            <label>Görev Türü *</label>
-            <div class="radio-box-group" id="dutyTypeGroup">
-              <label class="radio-card active"><input type="radio" name="dutyType" value="Çekici" checked> Çekici</label>
-              <label class="radio-card"><input type="radio" name="dutyType" value="El Koyma (Impound)"> El Koyma (Impound)</label>
-              <label class="radio-card"><input type="radio" name="dutyType" value="Bakım"> Bakım</label>
+
+          <!-- BBCODE / HTML ÖNİZLEME -->
+          <div class="section-card blue-strip" style="background:#080b12; margin-top:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="section-title" style="color:#60a5fa;">&lt;/&gt; BBCode / Forum Çıktısı</div>
+              <button type="button" id="copyAccHtmlBtn" class="btn-primary" style="padding:3px 8px; font-size:0.72rem;">📋 Kopyala</button>
             </div>
+            <textarea id="accBbcodeOutput" class="html-source-output" rows="3" readonly></textarea>
           </div>
-        </div>
 
-        <div id="selectedViolationsTags" class="tags-container"></div>
-
-        <!-- RAPOR METNİ -->
-        <div class="form-group">
-          <label>Rapor Metni (Kısayol: Alt + C)</label>
-          <textarea id="reportOutput" rows="3" placeholder="Rapor otomatik oluşturulacaktır..."></textarea>
-        </div>
-
-        <!-- HTML SOURCE CODE ALANI -->
-        <div class="section-card blue-strip" style="background:#080b12;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div class="section-title" style="color:#60a5fa;">&lt;/&gt; HTML Source Code</div>
-            <button type="button" id="copyHtmlBtn" class="btn-primary" style="padding:3px 8px; font-size:0.72rem;">📋 Kopyala</button>
+          <div class="btn-group" style="margin-top:10px;">
+            <button id="copyAccReportBtn" class="btn-primary">📋 Rapor Metnini Kopyala</button>
+            <button id="saveAccRecordBtn" class="btn-success">💾 Kaza Kaydını Kaydet</button>
+            <button id="resetAccFormBtn" class="btn-danger">🧹 Formu Temizle</button>
           </div>
-          <textarea id="htmlSourceOutput" class="html-source-output" rows="2" readonly></textarea>
-        </div>
-
-        <div class="btn-group">
-          <button id="copyReportBtn" class="btn-primary">📋 Raporu Kopyala (Alt+C)</button>
-          <button id="saveRecordBtn" class="btn-success">💾 Kaydı Kaydet</button>
-          <button id="restoreLastRecordBtn" class="btn-secondary" style="background:#334155;">↩️ Son Kaydı Getir</button>
-          <button id="resetFormBtn" class="btn-danger">🧹 Formu Temizle</button>
         </div>
       </section>
 
@@ -222,7 +324,7 @@
           <strong id="phoneticPlateDisplay">---</strong>
         </div>
 
-        <!-- 1. BÖLÜM: HTW VE CEZA İŞLEMLERİ -->
+        <!-- HTW CİHAZI -->
         <div class="sub-section-box">
           <div style="display:flex; justify-content:space-between; align-items:center;" class="sub-section-title">
             <span>📱 HTW CİHAZI VE CEZA İŞLEMLERİ</span>
@@ -264,7 +366,7 @@
           </div>
         </div>
 
-        <!-- 2. BÖLÜM: ÇEKİCİ VE TELSİZ OPERASYONLARI -->
+        <!-- ÇEKİCİ OPERASYONLARI -->
         <div class="sub-section-box">
           <div style="display:flex; justify-content:space-between; align-items:center;" class="sub-section-title">
             <span>🚚 ÇEKİCİ OPERASYONLARI</span>
@@ -335,7 +437,26 @@
       </section>
     </div>
 
-    <!-- GEÇMİŞ KAYITLAR -->
+    <!-- DATALIST VERİLERİ -->
+    <datalist id="streetDataList">
+      <option value="Senora Way"><option value="Milton Road"><option value="Hawick Avenue">
+      <option value="Elgin Avenue"><option value="Vespucci Boulevard"><option value="Spanish Avenue">
+      <option value="Eclipse Blvd"><option value="West Eclipse Blvd"><option value="Atlee St">
+      <option value="San Andreas Ave"><option value="Route 68"><option value="Innocence Blvd">
+      <option value="Del Perro Freeway"><option value="La Puerta Freeway"><option value="Olympic Freeway">
+    </datalist>
+
+    <datalist id="regionDataList">
+      <option value="Grand Senora Desert"><option value="Hawick"><option value="Vinewood Hills">
+      <option value="West Vinewood"><option value="Pillbox Hill"><option value="Vespucci Canals">
+      <option value="Del Perro"><option value="Davis"><option value="Sandy Shores"><option value="Paleto Bay">
+    </datalist>
+
+    <datalist id="responderCodeList">
+      <option value="E56"><option value="E21"><option value="E54">
+    </datalist>
+
+    <!-- GEÇMİŞ KAYITLAR TABLOSU -->
     <section class="card bottom-panel">
       <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
         <h2>📂 Geçmiş Rapor Kayıtları</h2>
@@ -352,7 +473,7 @@
             <tr>
               <th>Plaka</th>
               <th>Marka / Model</th>
-              <th>Görev</th>
+              <th>Görev / Tür</th>
               <th>Kurum</th>
               <th>Bölge</th>
               <th>Rapor Metni</th>

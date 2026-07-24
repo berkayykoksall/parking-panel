@@ -6,7 +6,16 @@ const STREET_DISTRICT_MAP = {
   'hawick avenue': 'Hawick',
   'elgin avenue': 'Pillbox Hill',
   'vespucci boulevard': 'Vespucci Canals',
-  'spanish avenue': 'West Vinewood'
+  'spanish avenue': 'West Vinewood',
+  'eclipse blvd': 'Vinewood Hills',
+  'west eclipse blvd': 'West Vinewood',
+  'atlee st': 'Pillbox Hill',
+  'san andreas ave': 'Pillbox Hill',
+  'route 68': 'Grand Senora Desert',
+  'innocence blvd': 'Strawberry',
+  'del perro freeway': 'Del Perro',
+  'la puerta freeway': 'La Puerta',
+  'olympic freeway': 'Strawberry'
 };
 
 const PARK_VIOLATION_OPTIONS = [
@@ -52,10 +61,9 @@ const SAN_ANDREAS_PENAL_CODES = [
   { code: 'IC 406-a', name: 'IC 406. Kayıtsız Taşıt (a) Sürüş - $5,000', fine: 5000, impound: 1, rawName: 'IC 406. Kayıtsız Taşıt' }
 ];
 
-let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Pfister Comet S2 Cabrio', 'Vapid Stanier', 'Bravado Buffalo'];
+let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Pfister Comet S2 Cabrio', 'Vapid Stanier', 'Bravado Buffalo', 'Weeny Issi Sport Plus'];
 let selectedViolations = [];
 let selectedPenalCodes = [];
-let photoUrls = [];
 let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isManualEdited = false;
 let isMotorcycle = false;
@@ -78,20 +86,55 @@ function playRadioBeepSound() {
   } catch (e) {}
 }
 
+function startLiveClock() {
+  function updateClock() {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('tr-TR');
+    const timeStr = now.toLocaleTimeString('tr-TR', { hour12: false });
+    const clockEl = document.getElementById('liveClockText');
+    if (clockEl) clockEl.textContent = `${dateStr} — ${timeStr} (TSİ)`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  startLiveClock();
+
   const now = new Date();
-  const formattedDate = now.toLocaleDateString('tr-TR') + ' ' + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
   const dtEl = document.getElementById('recordDateTime');
-  if (dtEl) dtEl.value = formattedDate;
+  if (dtEl) dtEl.value = now.toISOString().slice(0, 16);
+
+  const accDtEl = document.getElementById('accidentDateTime');
+  if (accDtEl) accDtEl.value = now.toISOString().slice(0, 16);
 
   renderViolationGrid();
   renderDataLists();
   renderPenalCodeDatalist();
   setupEventListeners();
+  setupModuleTabs();
   setupTabs();
   updateFormOutput();
+  updateAccidentReportOutput();
   renderRecordsTable();
 });
+
+function setupModuleTabs() {
+  const modBtns = document.querySelectorAll('.mod-tab-btn');
+  modBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      modBtns.forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.mod-content').forEach(c => c.classList.remove('active'));
+
+      btn.classList.add('active');
+      const targetId = btn.getAttribute('data-mod');
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) targetEl.classList.add('active');
+      playRadioBeepSound();
+    });
+  });
+}
 
 function renderViolationGrid() {
   const gridBox = document.getElementById('violationGrid');
@@ -176,6 +219,49 @@ function setupEventListeners() {
     });
   }
 
+  const accStreetInput = document.getElementById('accStreet');
+  if (accStreetInput) {
+    accStreetInput.addEventListener('input', (e) => {
+      const val = e.target.value.toLowerCase().trim();
+      if (STREET_DISTRICT_MAP[val]) {
+        const accRegionInput = document.getElementById('accRegion');
+        if (accRegionInput) accRegionInput.value = STREET_DISTRICT_MAP[val];
+      }
+    });
+  }
+
+  const plateInput = document.getElementById('vehiclePlate');
+  if (plateInput) {
+    plateInput.addEventListener('input', (e) => {
+      const start = e.target.selectionStart;
+      const end = e.target.selectionEnd;
+      e.target.value = e.target.value.toUpperCase();
+      e.target.setSelectionRange(start, end);
+    });
+  }
+
+  // KAZA RAPORU CANLI METİN MOTORU
+  document.querySelectorAll('#mod-accident input, #mod-accident textarea, #mod-accident select').forEach(el => {
+    el.addEventListener('input', updateAccidentReportOutput);
+    el.addEventListener('change', updateAccidentReportOutput);
+  });
+
+  const copyAccReportBtn = document.getElementById('copyAccReportBtn');
+  if (copyAccReportBtn) {
+    copyAccReportBtn.addEventListener('click', () => {
+      const output = document.getElementById('accReportOutput');
+      if (output) copyToClipboard(output.value);
+    });
+  }
+
+  const copyAccHtmlBtn = document.getElementById('copyAccHtmlBtn');
+  if (copyAccHtmlBtn) {
+    copyAccHtmlBtn.addEventListener('click', () => {
+      const output = document.getElementById('accBbcodeOutput');
+      if (output) copyToClipboard(output.value);
+    });
+  }
+
   const btnHtwMe = document.getElementById('btnHtwMe');
   const btnHtwAme = document.getElementById('btnHtwAme');
   if (btnHtwMe && btnHtwAme) {
@@ -193,20 +279,6 @@ function setupEventListeners() {
     });
   }
 
-  const addPhotoBtn = document.getElementById('addPhotoBtn');
-  if (addPhotoBtn) {
-    addPhotoBtn.addEventListener('click', () => {
-      const urlInput = document.getElementById('photoUrlInput');
-      const val = urlInput ? urlInput.value.trim() : '';
-      if (val && !photoUrls.includes(val)) {
-        photoUrls.push(val);
-        renderPhotoTags();
-        if (urlInput) urlInput.value = '';
-        playRadioBeepSound();
-      }
-    });
-  }
-
   const copyHtmlBtn = document.getElementById('copyHtmlBtn');
   if (copyHtmlBtn) {
     copyHtmlBtn.addEventListener('click', () => {
@@ -215,54 +287,11 @@ function setupEventListeners() {
     });
   }
 
-  const noPartnerCheck = document.getElementById('noPartnerCheck');
-  if (noPartnerCheck) {
-    noPartnerCheck.addEventListener('change', (e) => {
-      const isNoPartner = e.target.checked;
-      const partnerTitle = document.getElementById('partnerTitle');
-      const partnerName = document.getElementById('partnerName');
-      const partnerBadge = document.getElementById('partnerBadge');
-
-      if (isNoPartner) {
-        if (partnerTitle) { partnerTitle.value = ''; partnerTitle.disabled = true; }
-        if (partnerName) { partnerName.value = ''; partnerName.disabled = true; }
-        if (partnerBadge) { partnerBadge.value = ''; partnerBadge.disabled = true; }
-      } else {
-        if (partnerTitle) partnerTitle.disabled = false;
-        if (partnerName) partnerName.disabled = false;
-        if (partnerBadge) partnerBadge.disabled = false;
-      }
-      isManualEdited = false;
-      updateFormOutput();
-      playRadioBeepSound();
-    });
-  }
-
   const btnCopyPlateOnly = document.getElementById('btnCopyPlateOnly');
   if (btnCopyPlateOnly) {
     btnCopyPlateOnly.addEventListener('click', () => {
       const plateInputVal = document.getElementById('vehiclePlate')?.value.trim();
       if (plateInputVal) copyToClipboard(plateInputVal.toUpperCase());
-    });
-  }
-
-  const restoreLastRecordBtn = document.getElementById('restoreLastRecordBtn');
-  if (restoreLastRecordBtn) {
-    restoreLastRecordBtn.addEventListener('click', () => {
-      if (records.length > 0) {
-        const last = records[0];
-        const streetEl = document.getElementById('street');
-        if (streetEl) streetEl.value = last.street || '';
-        const regionEl = document.getElementById('region');
-        if (regionEl) regionEl.value = last.region || '';
-        const plateEl = document.getElementById('vehiclePlate');
-        if (plateEl) plateEl.value = last.plate !== 'PLAKASIZ' ? last.plate : '';
-        const modelEl = document.getElementById('vehicleModelInput');
-        if (modelEl) modelEl.value = last.model !== 'Bilinmiyor' ? last.model : '';
-        isManualEdited = false;
-        updateFormOutput();
-        playRadioBeepSound();
-      }
     });
   }
 
@@ -293,15 +322,7 @@ function setupEventListeners() {
     });
   }
 
-  const phoneticBox = document.getElementById('phoneticCopyBox');
-  if (phoneticBox) {
-    phoneticBox.addEventListener('click', () => {
-      const text = getPhoneticPlateVirgul();
-      if (text && text !== 'Plaka Girilmedi') copyToClipboard(text);
-    });
-  }
-
-  document.querySelectorAll('input, select').forEach(el => {
+  document.querySelectorAll('#mod-parking input, #mod-parking select').forEach(el => {
     el.addEventListener('input', () => { isManualEdited = false; updateFormOutput(); });
     el.addEventListener('change', () => { isManualEdited = false; updateFormOutput(); });
   });
@@ -315,37 +336,10 @@ function setupEventListeners() {
   }
 
   const saveRecordBtn = document.getElementById('saveRecordBtn');
-  if (saveRecordBtn) {
-    saveRecordBtn.addEventListener('click', saveRecord);
-  }
+  if (saveRecordBtn) saveRecordBtn.addEventListener('click', saveRecord);
 
-  const btnRadioDispatch = document.getElementById('btnRadioDispatch');
-  if (btnRadioDispatch) {
-    btnRadioDispatch.addEventListener('click', () => {
-      sendRadioBroadcast('btnRadioDispatch', `PWHQ otoparkına yönelip çekici talebine yöneliyor. Üniteyi çağrılara kapalı gösterin.`);
-    });
-  }
-
-  const btnRadioArrivalAndStart = document.getElementById('btnRadioArrivalAndStart');
-  if (btnRadioArrivalAndStart) {
-    btnRadioArrivalAndStart.addEventListener('click', () => {
-      sendRadioBroadcast('btnRadioArrivalAndStart', `Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. İlgili aracın yükleme işlemlerine başlıyor.`);
-    });
-  }
-
-  const btnRadioFlatbedFinish = document.getElementById('btnRadioFlatbedFinish');
-  if (btnRadioFlatbedFinish) {
-    btnRadioFlatbedFinish.addEventListener('click', () => {
-      sendRadioBroadcast('btnRadioFlatbedFinish', `Araç çekim işlemleri tamamlandı. PWHQ'e yönelim sağlıyor.`);
-    });
-  }
-
-  const btnRadioPwhqArrived = document.getElementById('btnRadioPwhqArrived');
-  if (btnRadioPwhqArrived) {
-    btnRadioPwhqArrived.addEventListener('click', () => {
-      sendRadioBroadcast('btnRadioPwhqArrived', `PWHQ otoparkına varış sağlandı. Araç indirme işlemleri için araç dışı.`);
-    });
-  }
+  const saveAccRecordBtn = document.getElementById('saveAccRecordBtn');
+  if (saveAccRecordBtn) saveAccRecordBtn.addEventListener('click', saveAccidentRecord);
 
   document.querySelectorAll('.btn-emote').forEach(btn => {
     btn.addEventListener('click', (e) => {
@@ -359,22 +353,42 @@ function setupEventListeners() {
   });
 }
 
-function renderPhotoTags() {
-  const container = document.getElementById('photoTagsContainer');
-  if (!container) return;
-  container.innerHTML = '';
-  photoUrls.forEach((u, idx) => {
-    const tag = document.createElement('div');
-    tag.className = 'tag';
-    tag.innerHTML = `Fotoğraf #${idx+1} <span onclick="removePhoto('${u}')">&times;</span>`;
-    container.appendChild(tag);
-  });
-}
+/* 🚨 YENİLENMİŞ DETAYLI RESMİ KAZA TESPİT RAPORU MOTORU (3. AĞIZ) */
+function updateAccidentReportOutput() {
+  const street = document.getElementById('accStreet')?.value.trim() || 'Elgin Avenue';
+  const intersection = document.getElementById('accIntersection')?.value.trim() || 'Del Perro Freeway bağlantı noktası';
+  const region = document.getElementById('accRegion')?.value.trim() || 'Hawick';
 
-window.removePhoto = function(url) {
-  photoUrls = photoUrls.filter(p => p !== url);
-  renderPhotoTags();
-};
+  // İhlal Yapan Araç
+  const v1Plate = document.getElementById('acc1Plate')?.value.trim().toUpperCase() || 'YYO355';
+  const v1Model = document.getElementById('acc1ModelColor')?.value.trim() || 'Kırmızı renkli Weeny Issi Sport Plus';
+  const v1Behavior = document.getElementById('acc1ViolationBehavior')?.value.trim() || 'otoban çıkışı sırasında ters şeride giriş yapması';
+
+  // Hasar Bilgileri
+  const victimDamage = document.getElementById('accVictimDamage')?.value.trim() || 'sağ çamurluk kısmında derin çizilme ve kaporta deformasyonu';
+  const faultyDamage = document.getElementById('accFaultyDamage')?.value.trim() || 'ön far alt bölümünde boya sürtünmesi ve tampon hasarı';
+  const extraDetails = document.getElementById('accDetails')?.value.trim() || '';
+
+  const locationStr = intersection ? `${street} / ${intersection} (${region})` : `${street}, ${region}`;
+
+  let text = `${locationStr} konumunda meydana gelen olayda; ${v1Model} model, ${v1Plate} plakalı taşıtın ${v1Behavior} nedeniyle şerit ihlali yaptığı gözlemlenmiştir. İlgili ihlal sonucunda taşıtlar arasında maddi hasarlı trafik kazası gerçekleşmiştir.\n\n`;
+
+  text += `Kaza neticesinde; nizami şeridinde ilerleyen taşıtta ${victimDamage} meydana gelmiş olup, ihlali gerçekleştiren ${v1Plate} plakalı taşıtta ise ${faultyDamage} oluşmuştur.\n\n`;
+
+  text += `Olay yerinde kaza emniyeti sağlanarak yetkili kolluk kuvvetlerine (LSPD) bildirimde bulunulmuş, intikal eden devriye ekipleri tarafından resmi kaza tespit tutanağı tanzim edilerek yasal süreç başlatılmıştır.`;
+
+  if (extraDetails) {
+    text += ` Ek Not: ${extraDetails}.`;
+  }
+
+  const outputEl = document.getElementById('accReportOutput');
+  if (outputEl) outputEl.value = text;
+
+  const bbcodeEl = document.getElementById('accBbcodeOutput');
+  if (bbcodeEl) {
+    bbcodeEl.value = `[divbox=transparent][justify]\n[b]LOS SANTOS CITY GOVERNMENT — ACCIDENT REPORT[/b]\n[b]MADDİ HASARLI TRAFİK KAZASI TESPİT TUTANAĞI[/b]\n\n${text}\n[/justify][/divbox]`;
+  }
+}
 
 function sendRadioBroadcast(btnId, text) {
   const container = document.getElementById('radioBtnGroup');
@@ -468,19 +482,16 @@ function updatePhoneticDisplay() {
   if (display) display.textContent = getPhoneticPlateVirgul();
 }
 
-/* SADECE PARTNER BİLGİLİ VE YENİ FORMATLI RAPOR MOTORU */
 function updateFormOutput() {
   if (isManualEdited) return;
 
   const street = document.getElementById('street')?.value.trim() || '';
   const region = document.getElementById('region')?.value.trim() || '';
   const agency = document.querySelector('input[name="agency"]:checked')?.value || 'LSSD';
-  const responderCode = document.getElementById('responderCode')?.value.trim() || '';
+  const responderCode = document.getElementById('responderCode')?.value.trim() || 'E56';
 
-  // 1. Konum
   let locationStr = street && region ? `${street}, ${region} bölgesi için` : (region ? `${region} bölgesi için` : `${street || 'Bölge'} için`);
 
-  // 2. Sadece Ekip Partner Bilgisi
   const noPartnerCheck = document.getElementById('noPartnerCheck');
   const isNoPartner = noPartnerCheck ? noPartnerCheck.checked : false;
   const partnerBadge = document.getElementById('partnerBadge')?.value.trim() || '';
@@ -494,7 +505,6 @@ function updateFormOutput() {
     partnerStr = ` Ekip partnerim ${badgeText}${titleText}${partnerName} ile birlikte bölgeye intikal edilmiştir.`;
   }
 
-  // 3. Taşıt Bilgisi
   const color = document.getElementById('vehicleColor')?.value.trim() || '';
   const modelRaw = document.getElementById('vehicleModelInput')?.value.trim() || '';
   const noPlateCheck = document.getElementById('noPlateCheck');
@@ -505,7 +515,6 @@ function updateFormOutput() {
   let modelText = modelRaw ? `${modelRaw} model ` : '';
   let plateText = isNoPlate ? 'plakasız ' : (getPhoneticPlateVirgul() !== 'Plaka Girilmedi' ? `${getPhoneticPlateVirgul()} plakalı ` : '');
 
-  // 4. İhlaller
   let reasonPhrase = selectedViolations.length > 0 ? `${selectedViolations.join(' ve ')} ihlali nedeniyle` : 'tespit edilen ihlaller doğrultusunda';
 
   const dutyType = document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici';
@@ -572,12 +581,6 @@ function saveRecord() {
   const plateVal = isNoPlate ? 'PLAKASIZ' : (document.getElementById('vehiclePlate')?.value.trim() || 'Plakasız');
   const modelVal = document.getElementById('vehicleModelInput')?.value.trim() || 'Bilinmiyor';
 
-  if (modelVal && modelVal !== 'Bilinmiyor' && !vehicleModels.includes(modelVal)) {
-    vehicleModels.push(modelVal);
-    localStorage.setItem('pe_models_custom', JSON.stringify(vehicleModels));
-    renderDataLists();
-  }
-
   const record = {
     id: Date.now(),
     plate: plateVal,
@@ -587,6 +590,27 @@ function saveRecord() {
     duty: document.querySelector('input[name="dutyType"]:checked')?.value || 'Çekici',
     agency: document.querySelector('input[name="agency"]:checked')?.value || 'LSSD',
     report: document.getElementById('reportOutput')?.value || ''
+  };
+
+  records.unshift(record);
+  localStorage.setItem('pe_records', JSON.stringify(records));
+  renderRecordsTable();
+  playRadioBeepSound();
+}
+
+function saveAccidentRecord() {
+  const v1Plate = document.getElementById('acc1Plate')?.value.trim().toUpperCase() || 'YYO355';
+  const v1Model = document.getElementById('acc1ModelColor')?.value.trim() || 'Kırmızı Weeny Issi Sport Plus';
+
+  const record = {
+    id: Date.now(),
+    plate: v1Plate,
+    model: v1Model,
+    street: document.getElementById('accStreet')?.value.trim() || '',
+    region: document.getElementById('accRegion')?.value.trim() || '',
+    duty: 'Kaza Raporu',
+    agency: 'PEB',
+    report: document.getElementById('accReportOutput')?.value || ''
   };
 
   records.unshift(record);
