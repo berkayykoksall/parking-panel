@@ -564,19 +564,34 @@ function setupEventListeners() {
     }
   });
 
-  // /vfine Her Madde Ayrı Bir Komut Olacak Şekilde Güncellendi
+  // /vfine İstenen Format: /vfine PARA IC KANUN BAŞLIĞI
   const btnCopyVfine = document.getElementById('btnCopyVfine');
   if (btnCopyVfine) {
     btnCopyVfine.addEventListener('click', () => {
-      const plate = document.getElementById('respPlate')?.value.toUpperCase() || document.getElementById('parkPlate')?.value.toUpperCase() || 'PLAKASIZ';
       
-      if (selectedPenalCodes.length === 0) {
-        copyToClipboard(`/vfine ${plate} $1000 IC 418 Hatalı Park`);
+      let itemsToCopy = [...selectedPenalCodes];
+      const tagElements = document.querySelectorAll('#selectedPenalCodesTags .tag');
+      
+      if (itemsToCopy.length === 0 && tagElements.length > 0) {
+        tagElements.forEach(tagEl => {
+          const textFull = tagEl.textContent.replace('×', '').trim();
+          // Örn: "IC 418. Hatalı Park ($1,000)" -> parçala
+          const match = textFull.match(/(.*?)\s*\(\$(\d+)\)/);
+          if (match) {
+            itemsToCopy.push({ name: match[1].trim(), fine: parseInt(match[2]) });
+          } else {
+            itemsToCopy.push({ name: textFull, fine: 1000 });
+          }
+        });
+      }
+
+      if (itemsToCopy.length === 0) {
+        copyToClipboard(`/vfine $1000 IC 418. Hatalı Park`);
         return;
       }
 
-      // Her maddeyi ayrı bir /vfine satırı olarak oluştur
-      const lines = selectedPenalCodes.map(p => `/vfine ${plate} $${p.fine} ${p.name}`);
+      // İstediğin Format: /vfine $1000 IC 418. Hatalı Park
+      const lines = itemsToCopy.map(p => `/vfine $${p.fine} ${p.name}`);
       copyToClipboard(lines.join('\n'));
     });
   }
@@ -643,7 +658,8 @@ function renderPenalCodeTags() {
     tag.className = 'tag';
     tag.style.borderColor = 'rgba(5, 150, 105, 0.4)';
     tag.style.color = '#34d399';
-    tag.innerHTML = `${p.name} ($${p.fine}) <span onclick="removePenalCodeTag('${p.code}')">&times;</span>`;
+    // Sadece temiz ismi ve fiyatı göster (çirkin tekrarları önle)
+    tag.innerHTML = `${p.name} ($${p.fine.toLocaleString()}) <span onclick="removePenalCodeTag('${p.code}')">&times;</span>`;
     tagsContainer.appendChild(tag);
   });
 }
@@ -654,7 +670,6 @@ window.removePenalCodeTag = function(code) {
   calculateFinesAndImpound();
 };
 
-/* ESKİ DETAYLI RESPONDER ŞABLONUNA DÖNDÜRÜLDÜ */
 function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || '');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || '');
@@ -669,7 +684,7 @@ function updateResponderOutput() {
   const plate = document.getElementById('respPlate')?.value.trim().toUpperCase() || 'PLAKASIZ';
   const model = document.getElementById('respModel')?.value.trim() || '';
   const color = document.getElementById('respColor')?.value.trim() || '';
-  const vehicleType = isMotorcycle ? 'motorsiklet' : 'araç';
+  const vehicleType = isMotorcycle ? 'motosiklet' : 'araç';
 
   let partnerStr = (!isNoPartner && partnerName) ? ` Bölgede bulunan ${partnerBadge ? `${partnerBadge} seri numaralı ` : ''}${partnerTitle} ${partnerName} ile temas kurularak talep doğrulanmıştır.` : '';
   let locStr = street && region ? `${street}, ${region} bölgesi için` : `${street || region || 'Bölge'} için`;
@@ -769,7 +784,7 @@ function getEmoteText(type) {
     case 'moto_prep': return 'çekicinin arka kısmındaki tekerlek yuvası aparatının takılı ve kilitli olduğunu kontrol ederek yükleme açısına getirir.';
     case 'moto_push': return 'sırtını motorun selesine vererek yanına konumlanır, bir eliyle tutamaktan diğer eliyle gidondan tutup bacak gücüyle motoru dik konuma getirip platformdaki tekerlek yuvasına oturtur.';
     case 'moto_straps': return 'çekici dolabından çatal sabitleyici ile gergi kayışlarını alır; ön tekerlek ile gidon arasındaki boşluğa çatal sabitleyiciyi yerleştirir, kayışları motorun her iki yanına bağlayıp spanzetle sıkarak devrilmesini önler.';
-    case 'moto_unload_straps': return 'motosikletin her iki yanındaki gergi kayışlarını ve çatal sabitleyiciyi sökerek çekici dolabına koyar.';
+    case 'moto_unload_straps': return 'motosikletin her iki yanındaki gergi kayışları ve çatal sabitleyiciyi sökerek çekici dolabına koyar.';
     case 'moto_unload_chock': return 'ön tekerleği sıkıştıran tekerlek yuvası aparatının kilit mekanizmasını boşa çıkarır.';
     case 'moto_unload_push': return 'motosikleti gidonundan sıkıca tutarak dengeler, dikkatli bir şekilde geri iterek platformdan zemine indirir ve yan ayağını açar.';
     default: return '';
