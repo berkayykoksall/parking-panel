@@ -11,17 +11,16 @@
 <body>
   <div class="app-container">
     
-    <!-- HEADER (LOS ANGELES SEAL LOGOSU İLE) -->
+    <!-- YENİLENMİŞ MODERN HEADER -->
     <header class="app-header">
       <div class="logo-title">
         <div class="brand-seal">
           <svg class="header-seal-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
             <circle cx="50" cy="50" r="46" fill="#090d16" stroke="#f59e0b" stroke-width="3"/>
             <circle cx="50" cy="50" r="39" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 2"/>
-            <!-- Los Angeles / Public Works Stylized Emblem -->
             <path d="M50 20 L58 40 L78 42 L62 56 L67 76 L50 64 L33 76 L38 56 L22 42 L42 40 Z" fill="#f59e0b" stroke="#d97706" stroke-width="1"/>
             <circle cx="50" cy="50" r="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-            <text x="50" y="88" font-family="sans-serif" font-size="7" font-weight="900" text-anchor="middle" fill="#93c5fd" letter-spacing="0.5">CITY OF LOS ANGELES</text>
+            <text x="50" y="88" font-family="sans-serif" font-size="7" font-weight="900" text-anchor="middle" fill="#93c5fd" letter-spacing="0.5">LOS ANGELES</text>
           </svg>
         </div>
         <div>
@@ -32,7 +31,7 @@
       <div class="header-right">
         <button id="soundToggleBtn" class="btn-secondary">🔊 Ses: Açık</button>
         <button id="dimmerToggleBtn" class="btn-secondary">🌌 Ekstra Karanlık</button>
-        <button id="themeToggleBtn" class="btn-secondary">🌙 Tema Değiştir</button>
+        <button id="themeToggleBtn" class="btn-secondary">🌙 Tema</button>
         <div class="live-clock-pill">
           🕒 <span id="liveClockText">00.00.2026 — 00:00:00</span>
         </div>
@@ -166,7 +165,6 @@
 
           <div class="btn-group" style="margin-top:10px;">
             <button id="copyRespReportBtn" class="btn-primary">📋 Raporu Kopyala (Alt+C)</button>
-            <button id="autoFillTargetBtn" class="btn-success" style="background:#8b5cf6;">⚡ Hedef Forma Oto-Doldur</button>
             <button id="saveRespRecordBtn" class="btn-success">💾 Kaydı Kaydet</button>
             <button id="resetRespFormBtn" class="btn-danger">🧹 Temizle</button>
           </div>
@@ -356,7 +354,6 @@
             <button class="btn-emote" data-action="eldiven">🧤 Eldivenleri Tak</button>
           </div>
 
-          <!-- YENİLENEN ESTETİK HIZLI CEZA HAPLARI -->
           <div class="quick-penal-badges-box">
             <span class="quick-badge-pill" onclick="addQuickPenal('IC 418. Hatalı Park (1. İhlal - $1,000)')"><span class="dot red"></span> 418 Park</span>
             <span class="quick-badge-pill" onclick="addQuickPenal('IC 407. Sigortasız Taşıt (a) Sürüş - $5,000')"><span class="dot blue"></span> 407 Sigortasız</span>
@@ -371,7 +368,6 @@
           
           <div id="selectedPenalCodesTags" class="tags-container"></div>
 
-          <!-- YENİLENEN ESTETİK TOPLAM CEZA / İMPOUND KUTUSU -->
           <div class="modern-summary-card">
             <div class="sum-item">
               <span class="sum-label">Toplam Ceza</span>
