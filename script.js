@@ -1,6 +1,5 @@
 document.addEventListener('contextmenu', event => event.preventDefault());
 
-// GÖNDERDİĞİN HARİTA PARÇALARINDAKİ TÜM SOKAKLAR VE BÖLGELER EŞLEŞTİRİldİ
 const STREET_DISTRICT_MAP = {
   'alta street': 'Pillbox Hill',
   'alta st': 'Pillbox Hill',
@@ -110,10 +109,29 @@ const PARK_VIOLATION_OPTIONS = [
   { id: 'v10', name: 'Kırmızı Kaldırım', impound: false, days: 0 }
 ];
 
+const LAPD_PHONETIC = {
+  'A': 'Adam', 'B': 'Boy', 'C': 'Charles', 'D': 'David', 'E': 'Edward',
+  'F': 'Frank', 'G': 'George', 'H': 'Henry', 'I': 'Ida', 'J': 'John',
+  'K': 'King', 'L': 'Lincoln', 'M': 'Mary', 'N': 'Nora', 'O': 'Ocean',
+  'P': 'Paul', 'Q': 'Queen', 'R': 'Robert', 'S': 'Sam', 'T': 'Tom',
+  'U': 'Union', 'V': 'Victor', 'W': 'William', 'X': 'X-Ray', 'Y': 'Young',
+  'Z': 'Zebra', '0': '0', '1': '1', '2': '2', '3': '3', '4': '4'
+};
+
+const SAN_ANDREAS_PENAL_CODES = [
+  { code: 'IC 418-1', name: 'IC 418. Hatalı Park (1. İhlal - $1,000)', fine: 1000, impound: 1, rawName: 'IC 418. Hatalı Park' },
+  { code: 'IC 407-a', name: 'IC 407. Sigortasız Taşıt (a) Sürüş - $5,000', fine: 5000, impound: 1, rawName: 'IC 407. Sigortasız Taşıt' },
+  { code: 'IC 406-a', name: 'IC 406. Kayıtsız Taşıt (a) Sürüş - $5,000', fine: 5000, impound: 1, rawName: 'IC 406. Kayıtsız Taşıt' }
+];
+
+let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Pfister Comet S2 Cabrio', 'Vapid Stanier', 'Bravado Buffalo'];
 let selectedViolations = [];
 let selectedPenalCodes = [];
+let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isSoundEnabled = true;
 let isMotorcycle = false;
+let commandPrefix = '/me';
+let htwCommandPrefix = '/me';
 
 function playRadioBeepSound() {
   if (!isSoundEnabled) return;
@@ -132,7 +150,6 @@ function playRadioBeepSound() {
   } catch (e) {}
 }
 
-// TSİ İBARESİZ CANLI SAAT
 function startLiveClock() {
   function updateClock() {
     const now = new Date();
@@ -153,12 +170,15 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[type="datetime-local"]').forEach(el => el.value = now.toISOString().slice(0, 16));
 
   renderViolationGrid();
+  renderDataLists();
+  renderPenalCodeDatalist();
   setupEventListeners();
   setupModuleTabs();
   setupTabs();
   updateResponderOutput();
   updateParkReportOutput();
   updateAccidentReportOutput();
+  renderRecordsTable();
 });
 
 function handleStreetInput(streetInputId, regionInputId) {
@@ -243,6 +263,7 @@ function renderViolationGrid() {
         selectedViolations.push(opt.name);
       }
       renderViolationGrid();
+      calculateFinesAndImpound();
       updateParkReportOutput();
       playRadioBeepSound();
     });
@@ -267,13 +288,81 @@ function setupTabs() {
   });
 }
 
+function renderDataLists() {
+  const modelDatalist = document.getElementById('modelDataList');
+  if (modelDatalist) {
+    modelDatalist.innerHTML = '';
+    vehicleModels.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m;
+      modelDatalist.appendChild(opt);
+    });
+  }
+}
+
+function renderPenalCodeDatalist() {
+  const datalist = document.getElementById('penalCodeDataList');
+  if (datalist) {
+    datalist.innerHTML = '';
+    SAN_ANDREAS_PENAL_CODES.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item.name;
+      datalist.appendChild(opt);
+    });
+  }
+}
+
 function setupEventListeners() {
   handleStreetInput('street', 'region');
   handleStreetInput('accStreet', 'accRegion');
 
+  // Ses & Vardiya Butonları
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
+  if (soundToggleBtn) {
+    soundToggleBtn.addEventListener('click', () => {
+      isSoundEnabled = !isSoundEnabled;
+      soundToggleBtn.textContent = isSoundEnabled ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+      playRadioBeepSound();
+    });
+  }
+
+  const dimmerToggleBtn = document.getElementById('dimmerToggleBtn');
+  if (dimmerToggleBtn) {
+    dimmerToggleBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dimmer-mode');
+      playRadioBeepSound();
+    });
+  }
+
+  // Telsiz Komut Prefix /me /ame
+  const btnHtwMe = document.getElementById('btnHtwMe');
+  const btnHtwAme = document.getElementById('btnHtwAme');
+  if (btnHtwMe && btnHtwAme) {
+    btnHtwMe.addEventListener('click', () => { htwCommandPrefix = '/me'; btnHtwMe.classList.add('active'); btnHtwAme.classList.remove('active'); playRadioBeepSound(); });
+    btnHtwAme.addEventListener('click', () => { htwCommandPrefix = '/ame'; btnHtwAme.classList.add('active'); btnHtwMe.classList.remove('active'); playRadioBeepSound(); });
+  }
+
+  const btnPrefixMe = document.getElementById('btnPrefixMe');
+  const btnPrefixAme = document.getElementById('btnPrefixAme');
+  if (btnPrefixMe && btnPrefixAme) {
+    btnPrefixMe.addEventListener('click', () => { commandPrefix = '/me'; btnPrefixMe.classList.add('active'); btnPrefixAme.classList.remove('active'); playRadioBeepSound(); });
+    btnPrefixAme.addEventListener('click', () => { commandPrefix = '/ame'; btnPrefixAme.classList.add('active'); btnPrefixMe.classList.remove('active'); playRadioBeepSound(); });
+  }
+
+  // Plaka Büyük Harf Dönüştürücü
+  const plateInput = document.getElementById('respPlate');
+  if (plateInput) {
+    plateInput.addEventListener('input', (e) => {
+      const start = e.target.selectionStart;
+      const end = e.target.selectionEnd;
+      e.target.value = e.target.value.toUpperCase();
+      e.target.setSelectionRange(start, end);
+      updateResponderOutput();
+    });
+  }
+
   const btnTypeCar = document.getElementById('btnTypeCar');
   const btnTypeMoto = document.getElementById('btnTypeMoto');
-
   if (btnTypeCar && btnTypeMoto) {
     btnTypeCar.addEventListener('click', () => {
       isMotorcycle = false;
@@ -284,7 +373,6 @@ function setupEventListeners() {
       updateResponderOutput();
       playRadioBeepSound();
     });
-
     btnTypeMoto.addEventListener('click', () => {
       isMotorcycle = true;
       btnTypeMoto.classList.add('active');
@@ -296,6 +384,7 @@ function setupEventListeners() {
     });
   }
 
+  // Form Dinleyicileri
   document.querySelectorAll('#mod-responder input, #mod-responder select').forEach(el => {
     el.addEventListener('input', updateResponderOutput);
     el.addEventListener('change', updateResponderOutput);
@@ -310,7 +399,202 @@ function setupEventListeners() {
     el.addEventListener('input', updateAccidentReportOutput);
     el.addEventListener('change', updateAccidentReportOutput);
   });
+
+  // Kopyalama ve Kayıt Butonları
+  const copyRespReportBtn = document.getElementById('copyRespReportBtn');
+  if (copyRespReportBtn) {
+    copyRespReportBtn.addEventListener('click', () => {
+      const text = document.getElementById('respReportOutput')?.value;
+      if (text) copyToClipboard(text);
+    });
+  }
+
+  const saveRespRecordBtn = document.getElementById('saveRespRecordBtn');
+  if (saveRespRecordBtn) saveRespRecordBtn.addEventListener('click', saveResponderRecord);
+
+  const resetRespFormBtn = document.getElementById('resetRespFormBtn');
+  if (resetRespFormBtn) {
+    resetRespFormBtn.addEventListener('click', () => {
+      document.getElementById('respPlate').value = '';
+      document.getElementById('respModel').value = '';
+      document.getElementById('respColor').value = '';
+      document.getElementById('street').value = '';
+      document.getElementById('region').value = '';
+      updateResponderOutput();
+      playRadioBeepSound();
+    });
+  }
+
+  const copyParkReportBtn = document.getElementById('copyParkReportBtn');
+  if (copyParkReportBtn) {
+    copyParkReportBtn.addEventListener('click', () => {
+      const text = document.getElementById('parkReportOutput')?.value;
+      if (text) copyToClipboard(text);
+    });
+  }
+
+  const saveParkRecordBtn = document.getElementById('saveParkRecordBtn');
+  if (saveParkRecordBtn) saveParkRecordBtn.addEventListener('click', saveParkRecord);
+
+  const copyAccReportBtn = document.getElementById('copyAccReportBtn');
+  if (copyAccReportBtn) {
+    copyAccReportBtn.addEventListener('click', () => {
+      const text = document.getElementById('accReportOutput')?.value;
+      if (text) copyToClipboard(text);
+    });
+  }
+
+  const saveAccRecordBtn = document.getElementById('saveAccRecordBtn');
+  if (saveAccRecordBtn) saveAccRecordBtn.addEventListener('click', saveAccidentRecord);
+
+  const resetAccFormBtn = document.getElementById('resetAccFormBtn');
+  if (resetAccFormBtn) {
+    resetAccFormBtn.addEventListener('click', () => {
+      document.getElementById('accStreet').value = '';
+      document.getElementById('accIntersection').value = '';
+      document.getElementById('accRegion').value = '';
+      document.getElementById('acc1Plate').value = '';
+      document.getElementById('acc1ModelColor').value = '';
+      document.getElementById('acc1ViolationBehavior').value = '';
+      updateAccidentReportOutput();
+      playRadioBeepSound();
+    });
+  }
+
+  // Geçmiş Arama ve JSON İndir/Yükle
+  const searchInput = document.getElementById('searchRecordInput');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      renderRecordsTable(e.target.value.toLowerCase().trim());
+    });
+  }
+
+  const exportJsonBtn = document.getElementById('exportJsonBtn');
+  if (exportJsonBtn) {
+    exportJsonBtn.addEventListener('click', () => {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(records, null, 2));
+      const dlAnchor = document.createElement('a');
+      dlAnchor.setAttribute("href", dataStr);
+      dlAnchor.setAttribute("download", `peb_records_${Date.now()}.json`);
+      document.body.appendChild(dlAnchor);
+      dlAnchor.click();
+      dlAnchor.remove();
+    });
+  }
+
+  const importJsonBtn = document.getElementById('importJsonBtn');
+  const jsonFileInput = document.getElementById('jsonFileInput');
+  if (importJsonBtn && jsonFileInput) {
+    importJsonBtn.addEventListener('click', () => jsonFileInput.click());
+    jsonFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (Array.isArray(parsed)) {
+            records = parsed;
+            localStorage.setItem('pe_records', JSON.stringify(records));
+            renderRecordsTable();
+            alert('Geçmiş kayıtlar başarıyla yüklendi!');
+          }
+        } catch (err) {
+          alert('Geçersiz JSON dosyası!');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  // Saha Yardımcısı Emote butonları
+  document.querySelectorAll('.btn-emote').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const type = e.target.getAttribute('data-action');
+      const rawEmote = getEmoteText(type);
+      if (rawEmote) {
+        const activePrefix = ['htw_check', 'htw_ticket', 'envelope_place', 'eldiven'].includes(type) ? htwCommandPrefix : commandPrefix;
+        copyToClipboard(`${activePrefix} ${rawEmote}`);
+      }
+    });
+  });
+
+  // Telsiz butonları
+  const radioButtons = [
+    { id: 'btnRadioDispatch', text: `PWHQ otoparkına yönelip çekici talebine yöneliyor. Üniteyi çağrılara kapalı gösterin.` },
+    { id: 'btnRadioArrivalAndStart', text: `Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. İlgili aracın yükleme işlemlerine başlıyor.` },
+    { id: 'btnRadioFlatbedFinish', text: `Araç çekim işlemleri tamamlandı. PWHQ'e yönelim sağlıyor.` },
+    { id: 'btnRadioPwhqArrived', text: `PWHQ otoparkına varış sağlandı. Araç indirme işlemleri için araç dışı.` }
+  ];
+
+  radioButtons.forEach(item => {
+    const el = document.getElementById(item.id);
+    if (el) {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#radioBtnGroup .btn-action').forEach(b => b.classList.remove('last-sent-radio'));
+        el.classList.add('last-sent-radio');
+        copyToClipboard(`${commandPrefix} ${item.text}`);
+      });
+    }
+  });
+
+  const btnCopyVfine = document.getElementById('btnCopyVfine');
+  if (btnCopyVfine) {
+    btnCopyVfine.addEventListener('click', () => {
+      const plate = document.getElementById('respPlate')?.value.toUpperCase() || 'PLAKASIZ';
+      copyToClipboard(`/vfine ${plate}`);
+    });
+  }
 }
+
+function calculateFinesAndImpound() {
+  let totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
+  let penalImpoundDays = selectedPenalCodes.reduce((acc, curr) => acc + (curr.impound || 0), 0);
+  let violationImpoundDays = 0;
+  selectedViolations.forEach(vName => {
+    const foundOpt = PARK_VIOLATION_OPTIONS.find(o => o.name === vName);
+    if (foundOpt && foundOpt.impound) {
+      violationImpoundDays += (foundOpt.days || 1);
+    }
+  });
+  const totalImpoundDays = penalImpoundDays + violationImpoundDays;
+
+  const totalFineDisplay = document.getElementById('totalFineDisplay');
+  if (totalFineDisplay) totalFineDisplay.textContent = `$${totalFine.toLocaleString()}`;
+
+  const calcImpoundDisplay = document.getElementById('calcImpoundDisplay');
+  if (calcImpoundDisplay) calcImpoundDisplay.textContent = `${totalImpoundDays} Gün`;
+}
+
+window.addQuickPenal = function(nameVal) {
+  const found = SAN_ANDREAS_PENAL_CODES.find(p => p.name.toLowerCase() === nameVal.toLowerCase() || p.code.toLowerCase() === nameVal.toLowerCase());
+  if (found && !selectedPenalCodes.some(p => p.code === found.code)) {
+    selectedPenalCodes.push(found);
+    renderPenalCodeTags();
+    calculateFinesAndImpound();
+  }
+  playRadioBeepSound();
+};
+
+function renderPenalCodeTags() {
+  const tagsContainer = document.getElementById('selectedPenalCodesTags');
+  if (!tagsContainer) return;
+  tagsContainer.innerHTML = '';
+  selectedPenalCodes.forEach(p => {
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.style.borderColor = 'rgba(5, 150, 105, 0.4)';
+    tag.style.color = '#34d399';
+    tag.innerHTML = `${p.name} ($${p.fine}) <span onclick="removePenalCodeTag('${p.code}')">&times;</span>`;
+    tagsContainer.appendChild(tag);
+  });
+}
+
+window.removePenalCodeTag = function(code) {
+  selectedPenalCodes = selectedPenalCodes.filter(p => p.code !== code);
+  renderPenalCodeTags();
+  calculateFinesAndImpound();
+};
 
 function updateResponderOutput() {
   const street = document.getElementById('street')?.value.trim() || '';
@@ -336,6 +620,7 @@ function updateResponderOutput() {
   
   const respOut = document.getElementById('respReportOutput');
   if (respOut) respOut.value = text;
+  updatePhoneticDisplay(plate);
 }
 
 function updateParkReportOutput() {
@@ -382,6 +667,134 @@ function updateAccidentReportOutput() {
   const accOut = document.getElementById('accReportOutput');
   if (accOut) accOut.value = text;
 }
+
+function updatePhoneticDisplay(plateStr) {
+  const display = document.getElementById('phoneticPlateDisplay');
+  if (!display) return;
+  if (!plateStr || plateStr === 'PLAKASIZ') {
+    display.textContent = 'PLAKASIZ';
+    return;
+  }
+  const phonetic = plateStr.split('').map(char => LAPD_PHONETIC[char] || char).join(', ');
+  display.textContent = phonetic;
+}
+
+function getEmoteText(type) {
+  const plate = document.getElementById('respPlate')?.value.trim().toUpperCase() || 'PLAKASIZ';
+  switch(type) {
+    case 'htw_check': return `belindeki kılıftan HTW el terminalini çıkarır, ekranını aktif ederek ${plate} plakalı taşıta ait geçmiş ceza kayıtlarını veritabanından sorgular.`;
+    case 'htw_ticket': return `HTW cihazı üzerindeki entegre termal yazıcıdan çıkan ceza makbuzunu ve dökümü dikkatlice koparır, sarı ceza zarfının içerisine yerleştirip ağzını kapatır.`;
+    case 'envelope_place': return isMotorcycle ? `elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` : `aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfını sileceğin altına sıkıştırıp sabitler.`;
+    case 'eldiven': return 'kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
+    case 'car_bed_lower': return 'çekicinin yan tarafındaki hidrolik kumanda paneline yaklaşır. Kolu geriye çekerek kayar kasayı geriye doğru kaydırır ve zemine paralel açıya getirerek indirir.';
+    case 'car_winch_hook': return 'aracın tamponundaki koruma kapağına baş parmağı ile baskı uygulayarak çıkarır, çekici dolabından aldığı çekme halkasını yuvasına çevirerek sıkıca kilitler ve vinç kancasını takar.';
+    case 'car_dolly_place': return 'çekici rampasındaki ekipman bölmesinden kaydırma takozlarını alır, çekim sırasında tekerleklerin ve şasinin zarar görmemesi adına her bir lastiğin altına dikkatlice yerleştirir.';
+    case 'car_winch_pull': return 'uzaktan kumandalı vinç anahtarının düğmesine basarak elektrikli vinç motorunu çalıştırır. Çelik halat gerilerek aracı yavaşça kayar kasa üzerine çeker.';
+    case 'car_straps': return 'çekici dolabından gergi kayışlarını alır. Kayışları aracın her bir tekerleğine dolayarak spanzet mekanizmasıyla sıkıca gerer ve platform üzerinde hareketsiz kılar.';
+    case 'car_safety_chain': return 'çekici kasasının altındaki çelik emniyet zincirlerini alır, aracın aks kısmına bağlayarak taşıma sırasındaki olası kaymaları önlemek adına kilitler.';
+    case 'car_bed_raise': return 'hidrolik kumanda kollarını çalıştırarak kayar kasayı öne doğru çeker ve yatay pozisyona getirerek kilit pimlerinin yerine oturmasını sağlar.';
+    case 'car_unload_straps': return 'aracın lastiklerindeki spanzetlerin mekanizmasını gevşeterek söker, kayışları çekici dolabına yerleştirir ve alt emniyet zincirlerini boşa çıkarır.';
+    case 'car_unload_lower': return 'hidrolik kumanda kollarını kullanarak kayar kasayı geriye doğru açılandırıp zemine sıfır konuma getirir.';
+    case 'car_unload_winch': return 'vinç motorunu ters yönde çalıştırıp çelik halatı salarak aracın kayar kasa üzerinden zemine yavaşça inmesini sağlar.';
+    case 'car_unload_finish': return 'lastik altındaki kaydırma takozlarını ve vinç kancasını çıkarıp yerlerine koyar. Kasayı tekrar sürüş konumuna getirip kilitledikten sonra sürücü kabinine geçer.';
+    case 'moto_prep': return 'çekicinin arka kısmındaki tekerlek yuvası aparatının takılı ve kilitli olduğunu kontrol ederek yükleme açısına getirir.';
+    case 'moto_push': return 'sırtını motorun selesine vererek yanına konumlanır, bir eliyle tutamaktan diğer eliyle gidondan tutup bacak gücüyle motoru dik konuma getirip platformdaki tekerlek yuvasına oturtur.';
+    case 'moto_straps': return 'çekici dolabından çatal sabitleyici ile gergi kayışlarını alır; ön tekerlek ile gidon arasındaki boşluğa çatal sabitleyiciyi yerleştirir, kayışları motorun her iki yanına bağlayıp spanzetle sıkarak devrilmesini önler.';
+    case 'moto_unload_straps': return 'motosikletin her iki yanındaki gergi kayışlarını ve çatal sabitleyiciyi sökerek çekici dolabına koyar.';
+    case 'moto_unload_chock': return 'ön tekerleği sıkıştıran tekerlek yuvası aparatının kilit mekanizmasını boşa çıkarır.';
+    case 'moto_unload_push': return 'motosikleti gidonundan sıkıca tutarak dengeler, dikkatli bir şekilde geri iterek platformdan zemine indirir ve yan ayağını açar.';
+    default: return '';
+  }
+}
+
+function saveResponderRecord() {
+  const plate = document.getElementById('respPlate')?.value.toUpperCase() || 'PLAKASIZ';
+  const model = document.getElementById('respModel')?.value || 'Bilinmiyor';
+  const record = {
+    id: Date.now(),
+    plate: plate,
+    model: model,
+    duty: 'Responder Çağrısı',
+    agency: document.querySelector('input[name="agency"]:checked')?.value || 'LSSD',
+    region: document.getElementById('region')?.value || '',
+    report: document.getElementById('respReportOutput')?.value || ''
+  };
+  records.unshift(record);
+  localStorage.setItem('pe_records', JSON.stringify(records));
+  renderRecordsTable();
+  playRadioBeepSound();
+  alert('Responder kaydı başarıyla kaydedildi!');
+}
+
+function saveParkRecord() {
+  const plate = document.getElementById('parkPlate')?.value.toUpperCase() || 'PLAKASIZ';
+  const model = document.getElementById('parkModel')?.value || 'Bilinmiyor';
+  const record = {
+    id: Date.now(),
+    plate: plate,
+    model: model,
+    duty: 'Park Cezası',
+    agency: 'PEB',
+    region: '-',
+    report: document.getElementById('parkReportOutput')?.value || ''
+  };
+  records.unshift(record);
+  localStorage.setItem('pe_records', JSON.stringify(records));
+  renderRecordsTable();
+  playRadioBeepSound();
+  alert('Park cezası kaydı başarıyla kaydedildi!');
+}
+
+function saveAccidentRecord() {
+  const plate = document.getElementById('acc1Plate')?.value.toUpperCase() || 'YYO355';
+  const model = document.getElementById('acc1ModelColor')?.value || 'Kırmızı Weeny';
+  const record = {
+    id: Date.now(),
+    plate: plate,
+    model: model,
+    duty: 'Kaza Raporu',
+    agency: 'PEB',
+    region: document.getElementById('accRegion')?.value || '',
+    report: document.getElementById('accReportOutput')?.value || ''
+  };
+  records.unshift(record);
+  localStorage.setItem('pe_records', JSON.stringify(records));
+  renderRecordsTable();
+  playRadioBeepSound();
+  alert('Kaza raporu başarıyla kaydedildi!');
+}
+
+function renderRecordsTable(filterQuery = '') {
+  const tbody = document.querySelector('#recordsTable tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  const filtered = records.filter(r => r.plate.toLowerCase().includes(filterQuery) || r.model.toLowerCase().includes(filterQuery));
+
+  filtered.forEach(rec => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><b>${rec.plate}</b></td>
+      <td>${rec.model}</td>
+      <td>${rec.duty}</td>
+      <td>${rec.agency}</td>
+      <td>${rec.region}</td>
+      <td><small>${rec.report.substring(0, 45)}...</small></td>
+      <td>
+        <button onclick="copyToClipboard('${rec.report.replace(/'/g, "\\'")}')" class="btn-secondary" style="padding:3px 7px;" title="Kopyala">📋</button>
+        <button onclick="deleteRecord(${rec.id})" class="btn-secondary" style="padding:3px 7px; background:#dc2626;" title="Sil">🗑️</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+window.deleteRecord = function(id) {
+  records = records.filter(r => r.id !== id);
+  localStorage.setItem('pe_records', JSON.stringify(records));
+  renderRecordsTable();
+  playRadioBeepSound();
+};
 
 function copyToClipboard(text) {
   navigator.clipboard.writeText(text).then(() => {
