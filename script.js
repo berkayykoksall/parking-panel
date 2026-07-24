@@ -1,12 +1,100 @@
 document.addEventListener('contextmenu', event => event.preventDefault());
 
+// GÖNDERDİĞİN HARİTA PARÇALARINDAKİ TÜM SOKAKLAR VE BÖLGELER EŞLEŞTİRİldİ
 const STREET_DISTRICT_MAP = {
-  'senora way': 'Grand Senora Desert',
+  'alta street': 'Pillbox Hill',
+  'alta st': 'Pillbox Hill',
+  'power street': 'Hawick',
+  'adam\'s apple boulevard': 'Pillbox Hill',
+  'san andreas avenue': 'Pillbox Hill',
+  'integrity way': 'Downtown',
+  'swiss street': 'Downtown',
+  'elgin avenue': 'Pillbox Hill',
+  'strawberry avenue': 'Strawberry',
+  'sinner street': 'Strawberry',
+  'little bighorn avenue': 'Strawberry',
+  'adee street': 'Strawberry',
+  'vespucci boulevard': 'Little Seoul',
+  'olympic freeway': 'Strawberry',
+  'del perro freeway': 'Del Perro',
+  'la puerta freeway': 'La Puerta',
+  'west eclipse boulevard': 'Vinewood Hills',
+  'eclipse boulevard': 'Vinewood',
+  'americano way': 'Vinewood Hills',
+  'sam austin drive': 'Vinewood Hills',
+  'cougar avenue': 'Del Perro',
+  'morningwood boulevard': 'Morningwood',
+  'perth street': 'Morningwood',
+  'prosperity street': 'Vespucci',
+  'liberty street': 'Vespucci',
+  'boulevard del perro': 'Del Perro',
+  'north rockford drive': 'Rockford Hills',
+  'marathon avenue': 'Rockford Hills',
+  'industry passage': 'Backlot City',
+  'movie star way': 'Backlot City',
+  'heritage way': 'Rockford Hills',
+  'dorset drive': 'Vinewood Hills',
+  'mad wayne thunder drive': 'Vinewood Hills',
+  'south boulevard del perro': 'Rockford Hills',
+  'rockford drive': 'Rockford Hills',
+  'portola drive': 'Rockford Hills',
+  'eastbourne way': 'Rockford Hills',
+  'abe milton parkway': 'Vinewood',
+  'carcer way': 'Vinewood',
   'milton road': 'Vinewood Hills',
   'hawick avenue': 'Hawick',
-  'elgin avenue': 'Pillbox Hill',
-  'vespucci boulevard': 'Vespucci Canals',
-  'spanish avenue': 'West Vinewood'
+  'san vitus boulevard': 'Vinewood',
+  'las lagunas boulevard': 'Vinewood',
+  'laguna place': 'Vinewood',
+  'occupation avenue': 'Vinewood',
+  'clinton avenue': 'Vinewood',
+  'mirror park boulevard': 'Mirror Park',
+  'york street': 'Mirror Park',
+  'tangerine street': 'Mirror Park',
+  'bridge street': 'Mirror Park',
+  'glory way': 'Mirror Park',
+  'popular street': 'La Mesa',
+  'nikola avenue': 'Mirror Park',
+  'west mirror drive': 'Mirror Park',
+  'east mirror drive': 'Mirror Park',
+  'mirror place': 'Mirror Park',
+  'utopia gardens': 'Mirror Park',
+  'innocence boulevard': 'South Los Santos',
+  'davis avenue': 'Davis',
+  'forum drive': 'Davis',
+  'grove street': 'Davis',
+  'covenant avenue': 'Davis',
+  'brougham avenue': 'Davis',
+  'macdonal street': 'South Los Santos',
+  'roy lowenstein boulevard': 'South Los Santos',
+  'jamestown street': 'South Los Santos',
+  'crusade road': 'South Los Santos',
+  'capital boulevard': 'East Los Santos',
+  'elysian fields freeway': 'Port of Los Santos',
+  'el rancho boulevard': 'East Los Santos',
+  'orchardville avenue': 'East Los Santos',
+  'dry dock street': 'Port of Los Santos',
+  'south shambles street': 'Port of Los Santos',
+  'chum. street': 'Port of Los Santos',
+  'hangar way': 'Port of Los Santos',
+  'buccaneer way': 'Port of Los Santos',
+  'magellan avenue': 'Vespucci',
+  'sandcastle way': 'Vespucci',
+  'bay city avenue': 'Vespucci',
+  'conquistador street': 'Vespucci',
+  'cortes street': 'Vespucci',
+  'vitus street': 'Vespucci',
+  'palomino avenue': 'Vespucci',
+  'imagination court': 'Vespucci',
+  'invention court': 'Vespucci',
+  'south rockford drive': 'Vespucci',
+  'aguja street': 'Vespucci',
+  'goma street': 'Vespucci',
+  'tug street': 'Vespucci',
+  'rub street': 'Vespucci',
+  'shank street': 'Little Seoul',
+  'dutch london street': 'Port of Los Santos',
+  'senora way': 'Grand Senora Desert'
 };
 
 const PARK_VIOLATION_OPTIONS = [
@@ -19,36 +107,7 @@ const PARK_VIOLATION_OPTIONS = [
   { id: 'v7', name: 'Köprü', impound: true, days: 1 },
   { id: 'v8', name: 'Trafik Akışı Engeli', impound: true, days: 1 },
   { id: 'v9', name: 'Şerit Kapatma', impound: true, days: 1 },
-  { id: 'v10', name: 'Ara Yol Engeli', impound: true, days: 1 },
-  { id: 'v11', name: 'Park Yeri Engeli', impound: true, days: 1 },
-  { id: 'v12', name: 'Özel Yol Girişi', impound: true, days: 1 },
-  { id: 'v13', name: 'Acil Ambulans Alanı', impound: true, days: 1 },
-  { id: 'v14', name: 'Demiryolu Yakını', impound: true, days: 1 },
-  { id: 'v15', name: 'Hava Aracı Pistleri', impound: true, days: 1 },
-  { id: 'v16', name: 'Yaya Geçidi', impound: true, days: 1 },
-  { id: 'v17', name: 'Kaldırım', impound: true, days: 1 },
-  { id: 'v18', name: 'Yaya Trafiği Engeli', impound: true, days: 1 },
-  { id: 'v19', name: 'Banka Girişi', impound: true, days: 1 },
-  { id: 'v20', name: 'Elektrikli Şarj Yeri', impound: true, days: 1 },
-  { id: 'v21', name: 'Çift Park Yeri', impound: true, days: 1 },
-  { id: 'v22', name: 'Motosiklet İhlali', impound: true, days: 1 },
-  { id: 'v23', name: 'Otobüs Durağı / Engelli Park Yeri', impound: true, days: 1 },
-  { id: 'v24', name: 'Kırmızı Kaldırım', impound: false, days: 0 }
-];
-
-const LAPD_PHONETIC = {
-  'A': 'Adam', 'B': 'Boy', 'C': 'Charles', 'D': 'David', 'E': 'Edward',
-  'F': 'Frank', 'G': 'George', 'H': 'Henry', 'I': 'Ida', 'J': 'John',
-  'K': 'King', 'L': 'Lincoln', 'M': 'Mary', 'N': 'Nora', 'O': 'Ocean',
-  'P': 'Paul', 'Q': 'Queen', 'R': 'Robert', 'S': 'Sam', 'T': 'Tom',
-  'U': 'Union', 'V': 'Victor', 'W': 'William', 'X': 'X-Ray', 'Y': 'Young',
-  'Z': 'Zebra', '0': '0', '1': '1', '2': '2', '3': '3', '4': '4'
-};
-
-const SAN_ANDREAS_PENAL_CODES = [
-  { code: 'IC 418-1', name: 'IC 418. Hatalı Park (1. İhlal - $1,000)', fine: 1000, impound: 1, rawName: 'IC 418. Hatalı Park' },
-  { code: 'IC 407-a', name: 'IC 407. Sigortasız Taşıt (a) Sürüş - $5,000', fine: 5000, impound: 1, rawName: 'IC 407. Sigortasız Taşıt' },
-  { code: 'IC 406-a', name: 'IC 406. Kayıtsız Taşıt (a) Sürüş - $5,000', fine: 5000, impound: 1, rawName: 'IC 406. Kayıtsız Taşıt' }
+  { id: 'v10', name: 'Kırmızı Kaldırım', impound: false, days: 0 }
 ];
 
 let selectedViolations = [];
@@ -73,13 +132,14 @@ function playRadioBeepSound() {
   } catch (e) {}
 }
 
+// TSİ İBARESİZ CANLI SAAT
 function startLiveClock() {
   function updateClock() {
     const now = new Date();
     const dateStr = now.toLocaleDateString('tr-TR');
     const timeStr = now.toLocaleTimeString('tr-TR', { hour12: false });
     const clockEl = document.getElementById('liveClockText');
-    if (clockEl) clockEl.textContent = `${dateStr} — ${timeStr} (TSİ)`;
+    if (clockEl) clockEl.textContent = `${dateStr} — ${timeStr}`;
   }
   setInterval(updateClock, 1000);
   updateClock();
@@ -100,6 +160,51 @@ document.addEventListener('DOMContentLoaded', () => {
   updateParkReportOutput();
   updateAccidentReportOutput();
 });
+
+function handleStreetInput(streetInputId, regionInputId) {
+  const streetInput = document.getElementById(streetInputId);
+  if (streetInput) {
+    streetInput.addEventListener('input', (e) => {
+      const val = e.target.value.toLowerCase().trim();
+      if (STREET_DISTRICT_MAP[val]) {
+        const regionInput = document.getElementById(regionInputId);
+        if (regionInput) regionInput.value = STREET_DISTRICT_MAP[val];
+      }
+      updateResponderOutput();
+      updateAccidentReportOutput();
+    });
+  }
+}
+
+window.fillQuickLocation = function(streetName) {
+  const streetInput = document.getElementById('street');
+  if (streetInput) {
+    streetInput.value = streetName.toUpperCase();
+    const cleanKey = streetName.toLowerCase().trim();
+    if (STREET_DISTRICT_MAP[cleanKey]) {
+      const regionInput = document.getElementById('region');
+      if (regionInput) regionInput.value = STREET_DISTRICT_MAP[cleanKey];
+    }
+    updateResponderOutput();
+    playRadioBeepSound();
+  }
+};
+
+window.fillAccidentLocation = function(streetName, intersectionName) {
+  const accStreet = document.getElementById('accStreet');
+  const accIntersection = document.getElementById('accIntersection');
+  if (accStreet && accIntersection) {
+    accStreet.value = streetName;
+    accIntersection.value = intersectionName;
+    const cleanKey = streetName.toLowerCase().trim();
+    if (STREET_DISTRICT_MAP[cleanKey]) {
+      const accRegion = document.getElementById('accRegion');
+      if (accRegion) accRegion.value = STREET_DISTRICT_MAP[cleanKey];
+    }
+    updateAccidentReportOutput();
+    playRadioBeepSound();
+  }
+};
 
 function setupModuleTabs() {
   const modBtns = document.querySelectorAll('.mod-tab-btn');
@@ -138,7 +243,6 @@ function renderViolationGrid() {
         selectedViolations.push(opt.name);
       }
       renderViolationGrid();
-      calculateFinesAndImpound();
       updateParkReportOutput();
       playRadioBeepSound();
     });
@@ -164,6 +268,9 @@ function setupTabs() {
 }
 
 function setupEventListeners() {
+  handleStreetInput('street', 'region');
+  handleStreetInput('accStreet', 'accRegion');
+
   const btnTypeCar = document.getElementById('btnTypeCar');
   const btnTypeMoto = document.getElementById('btnTypeMoto');
 
@@ -205,64 +312,11 @@ function setupEventListeners() {
   });
 }
 
-// ⚖️ TOPLAM İMPOUND SÜRESİ HESAPLAMA (HER İHLAL TOPLANIR)
-function calculateFinesAndImpound() {
-  let totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
-  let penalImpoundDays = selectedPenalCodes.reduce((acc, curr) => acc + (curr.impound || 0), 0);
-
-  let violationImpoundDays = 0;
-  selectedViolations.forEach(vName => {
-    const foundOpt = PARK_VIOLATION_OPTIONS.find(o => o.name === vName);
-    if (foundOpt && foundOpt.impound) {
-      violationImpoundDays += (foundOpt.days || 1);
-    }
-  });
-
-  const totalImpoundDays = penalImpoundDays + violationImpoundDays;
-
-  const totalFineDisplay = document.getElementById('totalFineDisplay');
-  if (totalFineDisplay) totalFineDisplay.textContent = `$${totalFine.toLocaleString()}`;
-
-  const calcImpoundDisplay = document.getElementById('calcImpoundDisplay');
-  if (calcImpoundDisplay) calcImpoundDisplay.textContent = `${totalImpoundDays} Gün`;
-}
-
-function addQuickPenal(nameVal) {
-  const found = SAN_ANDREAS_PENAL_CODES.find(p => p.name.toLowerCase() === nameVal.toLowerCase() || p.code.toLowerCase() === nameVal.toLowerCase());
-  if (found && !selectedPenalCodes.some(p => p.code === found.code)) {
-    selectedPenalCodes.push(found);
-    renderPenalCodeTags();
-    calculateFinesAndImpound();
-  }
-  playRadioBeepSound();
-}
-
-function renderPenalCodeTags() {
-  const tagsContainer = document.getElementById('selectedPenalCodesTags');
-  if (!tagsContainer) return;
-  tagsContainer.innerHTML = '';
-  selectedPenalCodes.forEach(p => {
-    const tag = document.createElement('div');
-    tag.className = 'tag';
-    tag.style.borderColor = 'rgba(5, 150, 105, 0.4)';
-    tag.style.color = '#34d399';
-    tag.innerHTML = `${p.name} ($${p.fine}) <span onclick="removePenalCodeTag('${p.code}')">&times;</span>`;
-    tagsContainer.appendChild(tag);
-  });
-}
-
-window.removePenalCodeTag = function(code) {
-  selectedPenalCodes = selectedPenalCodes.filter(p => p.code !== code);
-  renderPenalCodeTags();
-  calculateFinesAndImpound();
-};
-
-/* 📻 RESPONDER RAPOR MOTORU */
 function updateResponderOutput() {
   const street = document.getElementById('street')?.value.trim() || '';
   const region = document.getElementById('region')?.value.trim() || '';
   const agency = document.querySelector('input[name="agency"]:checked')?.value || 'LSSD';
-  const responderCode = document.getElementById('responderCode')?.value.trim() || 'E56';
+  const responderCode = document.getElementById('responderCode')?.value || 'E56';
 
   const partnerName = document.getElementById('partnerName')?.value.trim() || '';
   const partnerBadge = document.getElementById('partnerBadge')?.value.trim() || '';
@@ -284,7 +338,6 @@ function updateResponderOutput() {
   if (respOut) respOut.value = text;
 }
 
-/* 🅿️ PARK CEZASI MOTORU */
 function updateParkReportOutput() {
   const plate = document.getElementById('parkPlate')?.value.trim().toUpperCase() || 'PLAKASIZ';
   const model = document.getElementById('parkModel')?.value.trim() || 'taşıt';
@@ -297,27 +350,22 @@ function updateParkReportOutput() {
   if (parkOut) parkOut.value = text;
 }
 
-/* 🚨 YÖN VE ŞERİT BİLGİLİ DETAYLI 3. ŞAHIS KAZA RAPORU MOTORU */
 function updateAccidentReportOutput() {
   const street = document.getElementById('accStreet')?.value.trim() || 'Elgin Avenue';
-  const intersection = document.getElementById('accIntersection')?.value.trim() || 'Del Perro Freeway bağlantı noktası';
+  const intersection = document.getElementById('accIntersection')?.value.trim() || 'Del Perro Freeway';
   const region = document.getElementById('accRegion')?.value.trim() || 'Hawick';
 
-  // İhlal Yapan Araç (Araç 1) ve Yönü
   const v1Plate = document.getElementById('acc1Plate')?.value.trim().toUpperCase() || 'YYO355';
-  const v1Model = document.getElementById('acc1ModelColor')?.value.trim() || 'Kırmızı renkli Weeny Issi Sport Plus';
+  const v1Model = document.getElementById('acc1ModelColor')?.value.trim() || 'Kırmızı Weeny Issi Sport Plus';
   const v1Dir = document.getElementById('acc1Direction')?.value || 'Kuzeydoğu';
-  const v1Behavior = document.getElementById('acc1ViolationBehavior')?.value.trim() || 'otoban çıkışı sırasında ters şeride giriş yapması';
+  const v1Behavior = document.getElementById('acc1ViolationBehavior')?.value.trim() || 'ters şeride giriş yapması';
 
-  // Mağdur / Nizami Araç (Araç 2) ve Yönü
   const v2Plate = document.getElementById('acc2Plate')?.value.trim().toUpperCase() || '';
   const v2Model = document.getElementById('acc2ModelColor')?.value.trim() || '';
   const v2Dir = document.getElementById('acc2Direction')?.value || 'Güney';
 
-  // Hasar Bilgileri
-  const victimDamage = document.getElementById('accVictimDamage')?.value.trim() || 'sağ çamurluk kısmında çizilme ve kaporta deformasyonu';
-  const faultyDamage = document.getElementById('accFaultyDamage')?.value.trim() || 'ön far alt bölümünde boya sürtünmesi ve tampon hasarı';
-  const extraDetails = document.getElementById('accDetails')?.value.trim() || '';
+  const victimDamage = document.getElementById('accVictimDamage')?.value.trim() || 'sağ çamurluk kısmında çizilme';
+  const faultyDamage = document.getElementById('accFaultyDamage')?.value.trim() || 'ön far alt bölümünde boya sürtünmesi';
 
   const locationStr = intersection ? `${street} / ${intersection} (${region})` : `${street}, ${region}`;
 
@@ -329,11 +377,7 @@ function updateAccidentReportOutput() {
 
   text += `Meydana gelen kazada; nizami şeridinde ilerleyen taşıtta ${victimDamage} oluşmuş olup, ihlali gerçekleştiren ${v1Plate} plakalı taşıtta ise ${faultyDamage} tespit edilmiştir.\n\n`;
 
-  text += `Olay yerinde kaza emniyeti sağlanarak yetkili kolluk kuvvetlerine (LSPD) bildirimde bulunulmuş, intikal eden devriye ekipleri tarafından resmi kaza tespit tutanağı tanzim edilmiştir.`;
-
-  if (extraDetails) {
-    text += ` Not: ${extraDetails}.`;
-  }
+  text += `Olay yerinde kaza emniyeti sağlanarak yetkili kolluk kuvvetlerine bildirimde bulunulmuş ve tutanak tanzim edilmiştir.`;
 
   const accOut = document.getElementById('accReportOutput');
   if (accOut) accOut.value = text;

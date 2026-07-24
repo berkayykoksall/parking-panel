@@ -11,7 +11,7 @@
 <body>
   <div class="app-container">
     
-    <!-- YENİLENMİŞ FERAH HEADER & CANLI TSİ SAAT -->
+    <!-- HEADER & CANLI SAAT (TSİ OLMADAN) -->
     <header class="app-header">
       <div class="logo-title">
         <div class="brand-seal">
@@ -33,7 +33,7 @@
         <button id="dimmerToggleBtn" class="btn-secondary">🕶️ Vardiya Modu</button>
         <button id="themeToggleBtn" class="btn-secondary">🌙 Tema Değiştir</button>
         <div class="live-clock-pill">
-          🕒 <span id="liveClockText">00.00.2026 — 00:00:00 (TSİ)</span>
+          🕒 <span id="liveClockText">00.00.2026 — 00:00:00</span>
         </div>
       </div>
     </header>
@@ -129,19 +129,31 @@
           </div>
 
           <div class="section-card brown-strip" style="margin-top:8px;">
-            <div class="section-title">📍 Konum ve Responder Kodu</div>
-            <div class="form-row">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="section-title">📍 Konum ve Responder Kodu</div>
+              <div class="quick-location-pills">
+                <span class="quick-loc-pill" onclick="fillQuickLocation('alta street')">📍 Alta St</span>
+                <span class="quick-loc-pill" onclick="fillQuickLocation('elgin avenue')">📍 Elgin Ave</span>
+                <span class="quick-loc-pill" onclick="fillQuickLocation('grove street')">📍 Grove St</span>
+                <span class="quick-loc-pill" onclick="fillQuickLocation('boulevard del perro')">📍 Del Perro</span>
+              </div>
+            </div>
+            <div class="form-row" style="margin-top:4px;">
               <div class="form-group">
                 <label>Cadde / Sokak *</label>
-                <input type="text" id="street" placeholder="Örn: Senora Way" list="streetDataList">
+                <input type="text" id="street" placeholder="Örn: Alta Street" list="streetDataList">
               </div>
               <div class="form-group">
-                <label>Bölge *</label>
-                <input type="text" id="region" placeholder="Örn: Grand Senora Desert" list="regionDataList">
+                <label>Bölge * (Otomatik Dolacaktır)</label>
+                <input type="text" id="region" placeholder="Örn: Pillbox Hill" list="regionDataList">
               </div>
               <div class="form-group">
-                <label>Çağrı Kodu *</label>
-                <input type="text" id="responderCode" value="E56" placeholder="Örn: E56" list="responderCodeList">
+                <label>Çağrı / Ekip Kodu *</label>
+                <select id="responderCode">
+                  <option value="E56" selected>E56 (Varsayılan)</option>
+                  <option value="E21">E21</option>
+                  <option value="E54">E54</option>
+                </select>
               </div>
             </div>
           </div>
@@ -159,7 +171,7 @@
           </div>
         </div>
 
-        <!-- MODÜL 2: SADECE PARK CEZASI RAPORU -->
+        <!-- MODÜL 2: PARK CEZASI -->
         <div class="mod-content" id="mod-parking">
           <div class="section-card purple-strip">
             <div class="section-title">🚗 Park Cezası Kesilen Araç</div>
@@ -174,7 +186,7 @@
               </div>
               <div class="form-group">
                 <label>Konum Sokak / Bölge *</label>
-                <input type="text" id="parkLocation" placeholder="Örn: Hawick Avenue, Hawick">
+                <input type="text" id="parkLocation" placeholder="Örn: Alta Street, Pillbox Hill">
               </div>
             </div>
           </div>
@@ -195,7 +207,7 @@
           </div>
         </div>
 
-        <!-- MODÜL 3: KAZA RAPORU (YÖN BİLGİLERİ VE NÖTR ANLATIMLI) -->
+        <!-- MODÜL 3: KAZA RAPORU -->
         <div class="mod-content" id="mod-accident">
           <div class="section-card blue-strip">
             <div class="section-title">💥 Kaza Tarihi & Saati *</div>
@@ -207,7 +219,7 @@
               <div class="section-title">📍 Konum ve Şerit / Bağlantı Bilgisi</div>
               <div class="quick-location-pills">
                 <span class="quick-loc-pill" onclick="fillAccidentLocation('elgin avenue', 'del perro freeway')">📍 Elgin / Del Perro</span>
-                <span class="quick-loc-pill" onclick="fillAccidentLocation('eclipse blvd', 'vinewood boulevard')">📍 Eclipse Blvd</span>
+                <span class="quick-loc-pill" onclick="fillAccidentLocation('alta street', 'san andreas avenue')">📍 Alta / San Andreas</span>
               </div>
             </div>
             <div class="form-row" style="margin-top:4px;">
@@ -217,16 +229,15 @@
               </div>
               <div class="form-group">
                 <label>Kesişim / Bağlantı / Varyant</label>
-                <input type="text" id="accIntersection" placeholder="Örn: Del Perro Freeway bağlantı noktası" list="streetDataList">
+                <input type="text" id="accIntersection" placeholder="Örn: Del Perro Freeway" list="streetDataList">
               </div>
               <div class="form-group">
                 <label>Bölge *</label>
-                <input type="text" id="accRegion" placeholder="Örn: Hawick" list="regionDataList">
+                <input type="text" id="accRegion" placeholder="Örn: Pillbox Hill" list="regionDataList">
               </div>
             </div>
           </div>
 
-          <!-- KUSURLU ARAÇ (YÖN SEÇİMLİ) -->
           <div class="section-card purple-strip" style="margin-top:8px;">
             <div class="section-title">🚘 İhlal Yapan / Kusurlu Taşıt (Araç 1)</div>
             <div class="form-row">
@@ -254,11 +265,10 @@
             </div>
             <div class="form-group" style="margin-top:4px;">
               <label>İhlal Şekli / Manevra *</label>
-              <input type="text" id="acc1ViolationBehavior" placeholder="Örn: Otoban çıkışı sırasında ters şeride giriş yapması">
+              <input type="text" id="acc1ViolationBehavior" placeholder="Örn: otoban çıkışı sırasında ters şeride giriş yapması">
             </div>
           </div>
 
-          <!-- DİĞER MAĞDUR ARAÇ (YÖN SEÇİMLİ) -->
           <div class="section-card purple-strip" style="margin-top:8px; opacity: 0.95;">
             <div class="section-title">🚘 Diğer / Mağdur Taşıt (Araç 2)</div>
             <div class="form-row">
@@ -286,24 +296,23 @@
             </div>
           </div>
 
-          <!-- HASAR TESPİTİ -->
           <div class="section-card yellow-strip" style="margin-top:8px;">
             <div class="section-title">🛠️ Hasar Bölgeleri ve Deformasyon Tespiti</div>
             <div class="form-row">
               <div class="form-group">
                 <label>Nizami/Mağdur Araç Hasarı *</label>
-                <input type="text" id="accVictimDamage" placeholder="Örn: Sağ çamurluk kısmında çizilme ve deformasyon">
+                <input type="text" id="accVictimDamage" placeholder="Örn: sağ çamurluk kısmında çizilme">
               </div>
               <div class="form-group">
                 <label>İhlal Yapan Araç Hasarı *</label>
-                <input type="text" id="accFaultyDamage" placeholder="Örn: Ön far alt bölümünde boya sürtünmesi ve tampon hasarı">
+                <input type="text" id="accFaultyDamage" placeholder="Örn: ön far alt bölümünde boya sürtünmesi">
               </div>
             </div>
           </div>
 
           <div class="section-card green-strip" style="margin-top:8px;">
             <div class="section-title">📝 Ek İnceleme ve Polis/Tutanak Notları</div>
-            <textarea id="accDetails" rows="2" placeholder="Örn: Bölgeye trafik polisi çağrılarak tutanak tutulmuş ve şikayetçi olunmuştur..."></textarea>
+            <textarea id="accDetails" rows="2" placeholder="Örn: Bölgeye trafik polisi çağrılarak tutanak tutulmuştur..."></textarea>
           </div>
 
           <div class="form-group" style="margin-top:8px;">
@@ -396,7 +405,6 @@
               </div>
             </div>
 
-            <!-- YÜKLEME SEKME İÇERİĞİ -->
             <div class="tab-content" id="tab-load">
               <div class="moto-info-banner">
                 💡 <strong>İpucu:</strong> Motosiklet yükleme prosedürünü görmek için sol taraftan Taşıt Tipini <strong>🏍️ Motosiklet</strong> olarak seçiniz.
@@ -423,7 +431,6 @@
               </div>
             </div>
 
-            <!-- İNDİRME SEKME İÇERİĞİ -->
             <div class="tab-content" id="tab-unload">
               <div class="moto-info-banner">
                 💡 <strong>İpucu:</strong> Motosiklet indirme prosedürünü görmek için sol taraftan Taşıt Tipini <strong>🏍️ Motosiklet</strong> olarak seçiniz.
@@ -433,7 +440,7 @@
                 <div class="emote-grid">
                   <button class="btn-emote" data-action="car_unload_straps">1. Spanzet/Zincir Sök</button>
                   <button class="btn-emote" data-action="car_unload_lower">2. Kasayı Eğ/Sıfırla</button>
-                  <button class="btn-emote" data-action="car_unload_winch">3. Vinci Sal ve İndir</button>
+                  <button class="btn-emote" data-action="car_unload_winch">3. Vinci Sal & İndir</button>
                   <button class="btn-emote" data-action="car_unload_finish">4. Kancayı Çıkar/Kapat</button>
                 </div>
               </div>
@@ -451,20 +458,47 @@
       </section>
     </div>
 
-    <!-- DATALIST VERİLERİ -->
+    <!-- SOKAK VE BÜYÜK HARFLE YAZILAN BÖLGELER (DATALIST) -->
     <datalist id="streetDataList">
-      <option value="Senora Way"><option value="Milton Road"><option value="Hawick Avenue">
-      <option value="Elgin Avenue"><option value="Vespucci Boulevard"><option value="Spanish Avenue">
-      <option value="Eclipse Blvd"><option value="West Eclipse Blvd"><option value="Atlee St">
+      <option value="Alta Street"><option value="Power Street"><option value="Adam's Apple Boulevard">
+      <option value="San Andreas Avenue"><option value="Integrity Way"><option value="Swiss Street">
+      <option value="Elgin Avenue"><option value="Strawberry Avenue"><option value="Sinner Street">
+      <option value="Little Bighorn Avenue"><option value="Adee Street"><option value="Vespucci Boulevard">
+      <option value="Olympic Freeway"><option value="Del Perro Freeway"><option value="La Puerta Freeway">
+      <option value="West Eclipse Boulevard"><option value="Eclipse Boulevard"><option value="Americano Way">
+      <option value="Sam Austin Drive"><option value="Cougar Avenue"><option value="Morningwood Boulevard">
+      <option value="Perth Street"><option value="Prosperity Street"><option value="Liberty Street">
+      <option value="Boulevard Del Perro"><option value="North Rockford Drive"><option value="Marathon Avenue">
+      <option value="Industry Passage"><option value="Movie Star Way"><option value="Heritage Way">
+      <option value="Dorset Drive"><option value="Mad Wayne Thunder Drive"><option value="South Boulevard Del Perro">
+      <option value="Rockford Drive"><option value="Portola Drive"><option value="Eastbourne Way">
+      <option value="Abe Milton Parkway"><option value="Carcer Way"><option value="Milton Road">
+      <option value="Hawick Avenue"><option value="San Vitus Boulevard"><option value="Las Lagunas Boulevard">
+      <option value="Laguna Place"><option value="Occupation Avenue"><option value="Clinton Avenue">
+      <option value="Mirror Park Boulevard"><option value="York Street"><option value="Tangerine Street">
+      <option value="Bridge Street"><option value="Glory Way"><option value="Popular Street">
+      <option value="Nikola Avenue"><option value="West Mirror Drive"><option value="East Mirror Drive">
+      <option value="Mirror Place"><option value="Utopia Gardens"><option value="Innocence Boulevard">
+      <option value="Davis Avenue"><option value="Forum Drive"><option value="Grove Street">
+      <option value="Covenant Avenue"><option value="Brougham Avenue"><option value="Macdonal Street">
+      <option value="Roy Lowenstein Boulevard"><option value="Jamestown Street"><option value="Crusade Road">
+      <option value="Capital Boulevard"><option value="Elysian Fields Freeway"><option value="El Rancho Boulevard">
+      <option value="Orchardville Avenue"><option value="Dry Dock Street"><option value="South Shambles Street">
+      <option value="Chum. Street"><option value="Hanger Way"><option value="Buccaneer Way">
+      <option value="Magellan Avenue"><option value="Sandcastle Way"><option value="Bay City Avenue">
+      <option value="Conquistador Street"><option value="Cortes Street"><option value="Vitus Street">
+      <option value="Palomino Avenue"><option value="Imagination Court"><option value="Invention Court">
+      <option value="South Rockford Drive"><option value="Aguja Street"><option value="Goma Street">
+      <option value="Tug Street"><option value="Rub Street"><option value="Shank Street"><option value="Dutch London Street">
+      <option value="Senora Way">
     </datalist>
 
     <datalist id="regionDataList">
-      <option value="Grand Senora Desert"><option value="Hawick"><option value="Vinewood Hills">
-      <option value="West Vinewood"><option value="Pillbox Hill"><option value="Del Perro">
-    </datalist>
-
-    <datalist id="responderCodeList">
-      <option value="E56"><option value="E21"><option value="E54">
+      <option value="Pillbox Hill"><option value="Downtown"><option value="Rockford Hills">
+      <option value="Backlot City"><option value="Vinewood"><option value="Vespucci">
+      <option value="Little Seoul"><option value="South Los Santos"><option value="Port of Los Santos">
+      <option value="East Los Santos"><option value="Mirror Park"><option value="Grand Senora Desert">
+      <option value="Hawick"><option value="Vinewood Hills"><option value="Del Perro"><option value="Davis">
     </datalist>
 
     <datalist id="modelDataList"></datalist>
