@@ -93,7 +93,8 @@ const STREET_DISTRICT_MAP = {
   'rub street': 'Vespucci',
   'shank street': 'Little Seoul',
   'dutch london street': 'Port of Los Santos',
-  'senora way': 'Grand Senora Desert'
+  'senora way': 'Grand Senora Desert',
+  'spanish avenue': 'West Vinewood'
 };
 
 const PARK_VIOLATION_OPTIONS = [
@@ -119,9 +120,9 @@ const LAPD_PHONETIC = {
 };
 
 const SAN_ANDREAS_PENAL_CODES = [
-  { code: 'IC 418-1', name: 'IC 418. Hatalı Park (1. İhlal - $1,000)', fine: 1000, impound: 1, rawName: 'IC 418. Hatalı Park' },
-  { code: 'IC 407-a', name: 'IC 407. Sigortasız Taşıt (a) Sürüş - $5,000', fine: 5000, impound: 1, rawName: 'IC 407. Sigortasız Taşıt' },
-  { code: 'IC 406-a', name: 'IC 406. Kayıtsız Taşıt (a) Sürüş - $5,000', fine: 5000, impound: 1, rawName: 'IC 406. Kayıtsız Taşıt' }
+  { code: 'IC 418', name: 'IC 418. Hatalı Park', fine: 1000, impound: 1 },
+  { code: 'IC 407', name: 'IC 407. Sigortasız Taşıt Sürüşü', fine: 5000, impound: 1 },
+  { code: 'IC 406', name: 'IC 406. Kayıtsız Taşıt Sürüşü', fine: 5000, impound: 1 }
 ];
 
 let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Pfister Comet S2 Cabrio', 'Vapid Stanier', 'Bravado Buffalo'];
@@ -563,11 +564,33 @@ function setupEventListeners() {
     }
   });
 
+  // /vfine Her Madde Ayrı Bir Komut Olacak Şekilde Güncellendi
   const btnCopyVfine = document.getElementById('btnCopyVfine');
   if (btnCopyVfine) {
     btnCopyVfine.addEventListener('click', () => {
+      const plate = document.getElementById('respPlate')?.value.toUpperCase() || document.getElementById('parkPlate')?.value.toUpperCase() || 'PLAKASIZ';
+      
+      if (selectedPenalCodes.length === 0) {
+        copyToClipboard(`/vfine ${plate} $1000 IC 418 Hatalı Park`);
+        return;
+      }
+
+      // Her maddeyi ayrı bir /vfine satırı olarak oluştur
+      const lines = selectedPenalCodes.map(p => `/vfine ${plate} $${p.fine} ${p.name}`);
+      copyToClipboard(lines.join('\n'));
+    });
+  }
+
+  // Not Kopyala Butonu Fonksiyonu
+  const btnCopyTicketText = document.getElementById('btnCopyTicketText');
+  if (btnCopyTicketText) {
+    btnCopyTicketText.addEventListener('click', () => {
       const plate = document.getElementById('respPlate')?.value.toUpperCase() || 'PLAKASIZ';
-      copyToClipboard(`/vfine ${plate}`);
+      const totalFineNum = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
+      const penalNames = selectedPenalCodes.map(p => p.name).join(', ') || 'Genel İhlal';
+      
+      const noteText = `Plaka: ${plate} | Ceza: $${totalFineNum} | Sebepler: ${penalNames}`;
+      copyToClipboard(noteText);
     });
   }
 
@@ -631,6 +654,7 @@ window.removePenalCodeTag = function(code) {
   calculateFinesAndImpound();
 };
 
+/* ESKİ DETAYLI RESPONDER ŞABLONUNA DÖNDÜRÜLDÜ */
 function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || '');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || '');
@@ -645,17 +669,17 @@ function updateResponderOutput() {
   const plate = document.getElementById('respPlate')?.value.trim().toUpperCase() || 'PLAKASIZ';
   const model = document.getElementById('respModel')?.value.trim() || '';
   const color = document.getElementById('respColor')?.value.trim() || '';
-  const vehicleType = isMotorcycle ? 'motosiklet' : 'araç';
+  const vehicleType = isMotorcycle ? 'motorsiklet' : 'araç';
 
-  let partnerStr = (!isNoPartner && partnerName) ? ` Ekip partneri ${partnerBadge ? `${partnerBadge} seri numaralı ` : ''}${partnerTitle} ${partnerName} ile birlikte bölgeye intikal edilmiştir.` : '';
+  let partnerStr = (!isNoPartner && partnerName) ? ` Bölgede bulunan ${partnerBadge ? `${partnerBadge} seri numaralı ` : ''}${partnerTitle} ${partnerName} ile temas kurularak talep doğrulanmıştır.` : '';
   let locStr = street && region ? `${street}, ${region} bölgesi için` : `${street || region || 'Bölge'} için`;
   let vehStr = `${color ? `${color} renk ` : ''}${model ? `${model} model ` : ''}${plate} plakalı ${vehicleType}`;
 
   let text = "";
   if (isOfficialMode) {
-    text = `${locStr} ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${partnerStr} ${vehStr} tespit edilen ihlaller doğrultusunda PWHQ otoparkına çekilmiştir.`;
+    text = `${street} adresinde, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${partnerStr} ${vehStr} trafik kazası sonrası kullanılmaz hale gelmiştir ve PWHQ otoparkına çekilmiştir.`;
   } else {
-    text = `${locStr} ${agency} çağrısı ${responderCode} ile yanıtlandı.${vehStr} PWHQ otoparkına nakledildi.`;
+    text = `${locStr} ${agency} çağrısı ${responderCode} ile yanıtlandı.${partnerStr} ${vehStr} PWHQ otoparkına nakledildi.`;
   }
   
   const respOut = document.getElementById('respReportOutput');
