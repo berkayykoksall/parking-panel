@@ -17,13 +17,13 @@
 }
 
 body.dimmer-mode {
-  --bg-color: #040508;
-  --card-bg: #0a0d14;
-  --card-border: #141a24;
-  --input-bg: #06080e;
-  --text-main: #9ca3af;
-  --text-muted: #4b5563;
-  filter: contrast(0.92) brightness(0.9);
+  --bg-color: #030407;
+  --card-bg: #070a10;
+  --card-border: #0f1420;
+  --input-bg: #04060b;
+  --text-main: #8a919e;
+  --text-muted: #3d4452;
+  filter: contrast(0.95) brightness(0.85);
 }
 
 * {
@@ -100,8 +100,8 @@ body {
 }
 
 .header-seal-svg {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
 }
 
 .app-header h1 { font-size: 1.05rem; font-weight: 700; color: #f3f4f6; }

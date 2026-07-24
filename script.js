@@ -130,7 +130,7 @@ let selectedPenalCodes = [];
 let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isSoundEnabled = true;
 let isMotorcycle = false;
-let isOfficialMode = true; // Resmi / Kısa dil şablonu bayrağı
+let isOfficialMode = true;
 let commandPrefix = '/me';
 let htwCommandPrefix = '/me';
 
@@ -163,7 +163,6 @@ function startLiveClock() {
   updateClock();
 }
 
-// SADECE BAŞ HARFLERİNİ BÜYÜK YAPAN FONKSİYON (TITLE CASE)
 function toTitleCase(str) {
   if (!str) return '';
   return str.toLowerCase().replace(/(?:^|\s)\S/g, function(a) { return a.toUpperCase(); });
@@ -192,7 +191,6 @@ function handleStreetInput(streetInputId, regionInputId) {
   const streetInput = document.getElementById(streetInputId);
   if (streetInput) {
     streetInput.addEventListener('input', (e) => {
-      // Girilen sokağı sadece baş harfleri büyük olacak şekilde formatla
       const formatted = toTitleCase(e.target.value);
       if (e.target.value !== formatted) {
         const start = e.target.selectionStart;
@@ -332,7 +330,6 @@ function setupEventListeners() {
   handleStreetInput('street', 'region');
   handleStreetInput('accStreet', 'accRegion');
 
-  // Dil Şablonu Toggle (Resmi / Kısa)
   const btnModeOfficial = document.getElementById('btnModeOfficial');
   const btnModeShort = document.getElementById('btnModeShort');
   if (btnModeOfficial && btnModeShort) {
@@ -439,6 +436,13 @@ function setupEventListeners() {
       document.getElementById('respColor').value = '';
       document.getElementById('street').value = '';
       document.getElementById('region').value = '';
+      document.getElementById('partnerName').value = '';
+      document.getElementById('partnerBadge').value = '';
+      selectedViolations = [];
+      selectedPenalCodes = [];
+      renderViolationGrid();
+      renderPenalCodeTags();
+      calculateFinesAndImpound();
       updateResponderOutput();
       playRadioBeepSound();
     });
@@ -475,6 +479,11 @@ function setupEventListeners() {
       document.getElementById('acc1Plate').value = '';
       document.getElementById('acc1ModelColor').value = '';
       document.getElementById('acc1ViolationBehavior').value = '';
+      document.getElementById('acc2Plate').value = '';
+      document.getElementById('acc2ModelColor').value = '';
+      document.getElementById('accVictimDamage').value = '';
+      document.getElementById('accFaultyDamage').value = '';
+      document.getElementById('accDetails').value = '';
       updateAccidentReportOutput();
       playRadioBeepSound();
     });
@@ -561,6 +570,15 @@ function setupEventListeners() {
       copyToClipboard(`/vfine ${plate}`);
     });
   }
+
+  const addPenalCodeBtn = document.getElementById('addPenalCodeBtn');
+  const penalCodeSearchInput = document.getElementById('penalCodeSearchInput');
+  if (addPenalCodeBtn && penalCodeSearchInput) {
+    addPenalCodeBtn.addEventListener('click', () => {
+      addQuickPenal(penalCodeSearchInput.value);
+      penalCodeSearchInput.value = '';
+    });
+  }
 }
 
 function calculateFinesAndImpound() {
@@ -583,6 +601,7 @@ function calculateFinesAndImpound() {
 }
 
 window.addQuickPenal = function(nameVal) {
+  if (!nameVal) return;
   const found = SAN_ANDREAS_PENAL_CODES.find(p => p.name.toLowerCase() === nameVal.toLowerCase() || p.code.toLowerCase() === nameVal.toLowerCase());
   if (found && !selectedPenalCodes.some(p => p.code === found.code)) {
     selectedPenalCodes.push(found);
@@ -612,7 +631,6 @@ window.removePenalCodeTag = function(code) {
   calculateFinesAndImpound();
 };
 
-/* DİL ŞABLONUNA GÖRE RESPONDER ÇIKTISI (TÜRKÇE TERİMSİZ) */
 function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || '');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || '');
@@ -635,10 +653,8 @@ function updateResponderOutput() {
 
   let text = "";
   if (isOfficialMode) {
-    // Resmi Şablon
     text = `${locStr} ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${partnerStr} ${vehStr} tespit edilen ihlaller doğrultusunda PWHQ otoparkına çekilmiştir.`;
   } else {
-    // Kısa Şablon
     text = `${locStr} ${agency} çağrısı ${responderCode} ile yanıtlandı.${vehStr} PWHQ otoparkına nakledildi.`;
   }
   
@@ -647,7 +663,6 @@ function updateResponderOutput() {
   updatePhoneticDisplay(plate);
 }
 
-/* DİL ŞABLONUNA GÖRE PARK CEZASI ÇIKTISI */
 function updateParkReportOutput() {
   const plate = document.getElementById('parkPlate')?.value.trim().toUpperCase() || 'PLAKASIZ';
   const model = document.getElementById('parkModel')?.value.trim() || 'taşıt';
@@ -714,7 +729,7 @@ function getEmoteText(type) {
   switch(type) {
     case 'htw_check': return `belindeki kılıftan HTW el terminalini çıkarır, ekranını aktif ederek ${plate} plakalı taşıta ait geçmiş ceza kayıtlarını veritabanından sorgular.`;
     case 'htw_ticket': return `HTW cihazı üzerindeki entegre termal yazıcıdan çıkan ceza makbuzunu ve dökümü dikkatlice koparır, sarı ceza zarfının içerisine yerleştirip ağzını kapatır.`;
-    case 'envelope_place': return isMotorcycle ? `elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` : `aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfının sileceğin altına sıkıştırıp sabitler.`;
+    case 'envelope_place': return isMotorcycle ? `elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` : `aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfını sileceğin altına sıkıştırıp sabitler.`;
     case 'eldiven': return 'kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
     case 'car_bed_lower': return 'çekicinin yan tarafındaki hidrolik kumanda paneline yaklaşır. Kolu geriye çekerek kayar kasayı geriye doğru kaydırır ve zemine paralel açıya getirerek indirir.';
     case 'car_winch_hook': return 'aracın tamponundaki koruma kapağına baş parmağı ile baskı uygulayarak çıkarır, çekici dolabından aldığı çekme halkasını yuvasına çevirerek sıkıca kilitler ve vinç kancasını takar.';
@@ -800,6 +815,11 @@ function renderRecordsTable(filterQuery = '') {
   tbody.innerHTML = '';
 
   const filtered = records.filter(r => r.plate.toLowerCase().includes(filterQuery) || r.model.toLowerCase().includes(filterQuery));
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:16px;">Kayıtlı rapor bulunmuyor.</td></tr>`;
+    return;
+  }
 
   filtered.forEach(rec => {
     const tr = document.createElement('tr');
