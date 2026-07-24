@@ -129,7 +129,6 @@ body {
   font-weight: 600;
 }
 
-/* YENİ ESTETİK HIZLI CEZA HAPLARI */
 .quick-penal-badges-box {
   display: flex;
   gap: 6px;
@@ -166,7 +165,6 @@ body {
 .dot.blue { background: #3b82f6; }
 .dot.grey { background: #9ca3af; }
 
-/* YENİ ESTETİK TOPLAM CEZA VE İMPOUND KUTUSU */
 .modern-summary-card {
   background: #090d16;
   border: 1px solid var(--card-border);
@@ -306,8 +304,9 @@ input:focus, select:focus, textarea:focus {
 .sub-section-box { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .sub-section-title { font-size: 0.72rem; font-weight: 700; color: #60a5fa; letter-spacing: 0.5px; }
 
-.tags-container { display: flex; flex-wrap: wrap; gap: 5px; }
-.tag { background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: #60a5fa; padding: 3px 8px; border-radius: 5px; font-size: 0.7rem; display: flex; align-items: center; gap: 6px; }
+.tags-container { display: flex; flex-direction: column; gap: 6px; }
+.tag { background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: #60a5fa; padding: 5px 10px; border-radius: 6px; font-size: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tag select { background: #090d16; color: #34d399; border: 1px solid #1e293b; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
 
 button { cursor: pointer; border: none; border-radius: 6px; padding: 9px 14px; font-weight: 600; font-size: 0.78rem; transition: all 0.2s ease; }
 button:active { transform: scale(0.98); }

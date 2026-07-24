@@ -127,7 +127,7 @@ const SAN_ANDREAS_PENAL_CODES = [
 
 let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Pfister Comet S2 Cabrio', 'Vapid Stanier', 'Bravado Buffalo'];
 let selectedViolations = [];
-let selectedPenalCodes = [];
+let selectedPenalCodes = []; // { code, name, fine, impound, tier }
 let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isSoundEnabled = true;
 let isMotorcycle = false;
@@ -375,7 +375,7 @@ function setupEventListeners() {
       const start = e.target.selectionStart;
       const end = e.target.selectionEnd;
       e.target.value = e.target.value.toUpperCase();
-      e.target.setSelectionRange(start, end);
+      e.target.setSelectionRange(start, start);
       updateResponderOutput();
     });
   }
@@ -564,48 +564,31 @@ function setupEventListeners() {
     }
   });
 
-  // /vfine İstenen Format: /vfine PARA IC KANUN BAŞLIĞI
+  // /vfine İstenen Format: /vfine PARA IC KANUN BAŞLIĞI ($ işaretsiz)
   const btnCopyVfine = document.getElementById('btnCopyVfine');
   if (btnCopyVfine) {
     btnCopyVfine.addEventListener('click', () => {
-      
-      let itemsToCopy = [...selectedPenalCodes];
-      const tagElements = document.querySelectorAll('#selectedPenalCodesTags .tag');
-      
-      if (itemsToCopy.length === 0 && tagElements.length > 0) {
-        tagElements.forEach(tagEl => {
-          const textFull = tagEl.textContent.replace('×', '').trim();
-          // Örn: "IC 418. Hatalı Park ($1,000)" -> parçala
-          const match = textFull.match(/(.*?)\s*\(\$(\d+)\)/);
-          if (match) {
-            itemsToCopy.push({ name: match[1].trim(), fine: parseInt(match[2]) });
-          } else {
-            itemsToCopy.push({ name: textFull, fine: 1000 });
-          }
-        });
-      }
-
-      if (itemsToCopy.length === 0) {
-        copyToClipboard(`/vfine $1000 IC 418. Hatalı Park`);
+      if (selectedPenalCodes.length === 0) {
+        copyToClipboard(`/vfine 1000 IC 418. Hatalı Park`);
         return;
       }
 
-      // İstediğin Format: /vfine $1000 IC 418. Hatalı Park
-      const lines = itemsToCopy.map(p => `/vfine $${p.fine} ${p.name}`);
+      const lines = selectedPenalCodes.map(p => `/vfine ${p.fine} ${p.name}`);
       copyToClipboard(lines.join('\n'));
     });
   }
 
-  // Not Kopyala Butonu Fonksiyonu
+  // "Not Kopyala" yerine: 📋 Dosya/Rapor Özeti Kopyala
   const btnCopyTicketText = document.getElementById('btnCopyTicketText');
   if (btnCopyTicketText) {
     btnCopyTicketText.addEventListener('click', () => {
-      const plate = document.getElementById('respPlate')?.value.toUpperCase() || 'PLAKASIZ';
+      const plate = document.getElementById('respPlate')?.value.toUpperCase() || document.getElementById('parkPlate')?.value.toUpperCase() || 'PLAKASIZ';
       const totalFineNum = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
-      const penalNames = selectedPenalCodes.map(p => p.name).join(', ') || 'Genel İhlal';
+      const totalImpound = selectedPenalCodes.reduce((acc, curr) => acc + (curr.impound || 0), 0);
+      const penalNames = selectedPenalCodes.map(p => `${p.name} ($${p.fine.toLocaleString()})`).join(', ') || 'Genel İhlal';
       
-      const noteText = `Plaka: ${plate} | Ceza: $${totalFineNum} | Sebepler: ${penalNames}`;
-      copyToClipboard(noteText);
+      const summaryText = `[PEB DOSYA ÖZETİ] Plaka: ${plate} | Toplam Ceza: $${totalFineNum.toLocaleString()} | Süre: ${totalImpound} Gün | Maddeler: ${penalNames}`;
+      copyToClipboard(summaryText);
     });
   }
 
@@ -640,12 +623,47 @@ function calculateFinesAndImpound() {
 
 window.addQuickPenal = function(nameVal) {
   if (!nameVal) return;
-  const found = SAN_ANDREAS_PENAL_CODES.find(p => p.name.toLowerCase() === nameVal.toLowerCase() || p.code.toLowerCase() === nameVal.toLowerCase());
-  if (found && !selectedPenalCodes.some(p => p.code === found.code)) {
-    selectedPenalCodes.push(found);
-    renderPenalCodeTags();
-    calculateFinesAndImpound();
-  }
+  // Temel ismi yakala (Örn: "IC 418. Hatalı Park")
+  let cleanName = nameVal.split('(')[0].trim();
+  const foundBase = SAN_ANDREAS_PENAL_CODES.find(p => cleanName.toLowerCase().includes(p.code.toLowerCase()));
+  
+  const baseObj = foundBase || { code: 'IC-CUSTOM', name: cleanName, fine: 1000, impound: 1 };
+  
+  // Aynı kod zaten eklendiyse ekleme
+  if (selectedPenalCodes.some(p => p.name === baseObj.name)) return;
+
+  const newPenalItem = {
+    code: baseObj.code,
+    name: baseObj.name,
+    fine: baseObj.fine,
+    impound: baseObj.impound,
+    tier: 1
+  };
+
+  selectedPenalCodes.push(newPenalItem);
+  renderPenalCodeTags();
+  calculateFinesAndImpound();
+  playRadioBeepSound();
+};
+
+// Tek Tuşla İhlal Derecesi (1. İhlal, 2. İhlal vb.) Değiştirme Fonksiyonu
+window.updatePenalTier = function(code, tierVal) {
+  const item = selectedPenalCodes.find(p => p.code === code);
+  if (!item) return;
+
+  tierVal = parseInt(tierVal);
+  item.tier = tierVal;
+
+  // Dereceye göre örnek fiyatlandırma çarpanı (1. İhlal: $1000, 2. İhlal: $2500, 3.+ İhlal: $5000 vb.)
+  let baseFine = 1000;
+  if (item.code === 'IC 407' || item.code === 'IC 406') baseFine = 5000;
+
+  if (tierVal === 1) item.fine = baseFine;
+  else if (tierVal === 2) item.fine = baseFine * 2.5;
+  else item.fine = baseFine * 5;
+
+  renderPenalCodeTags();
+  calculateFinesAndImpound();
   playRadioBeepSound();
 };
 
@@ -653,13 +671,21 @@ function renderPenalCodeTags() {
   const tagsContainer = document.getElementById('selectedPenalCodesTags');
   if (!tagsContainer) return;
   tagsContainer.innerHTML = '';
+  
   selectedPenalCodes.forEach(p => {
     const tag = document.createElement('div');
     tag.className = 'tag';
-    tag.style.borderColor = 'rgba(5, 150, 105, 0.4)';
-    tag.style.color = '#34d399';
-    // Sadece temiz ismi ve fiyatı göster (çirkin tekrarları önle)
-    tag.innerHTML = `${p.name} ($${p.fine.toLocaleString()}) <span onclick="removePenalCodeTag('${p.code}')">&times;</span>`;
+    tag.innerHTML = `
+      <span><b>${p.name}</b> ($${p.fine.toLocaleString()})</span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <select onchange="updatePenalTier('${p.code}', this.value)">
+          <option value="1" ${p.tier === 1 ? 'selected' : ''}>1. İhlal</option>
+          <option value="2" ${p.tier === 2 ? 'selected' : ''}>2. İhlal</option>
+          <option value="3" ${p.tier === 3 ? 'selected' : ''}>3.+ İhlal</option>
+        </select>
+        <span style="cursor:pointer; font-weight:bold; color:#ef4444;" onclick="removePenalCodeTag('${p.code}')">&times;</span>
+      </div>
+    `;
     tagsContainer.appendChild(tag);
   });
 }
