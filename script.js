@@ -108,7 +108,6 @@ const LAPD_PHONETIC = {
   '5': '5', '6': '6', '7': '7', '8': '8', '9': '9'
 };
 
-// Güncellenmiş Temel Yasa Maddeleri
 const SAN_ANDREAS_PENAL_CODES = [
   { code: 'IC 418', name: '418. Hatalı Park', fine: 1000, impound: 1 }, 
   { code: 'IC 407', name: '407. Sigortasız Taşıt Sürüşü', fine: 5000, impound: 1 },
@@ -121,7 +120,7 @@ let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Ba
 let selectedPenalCodes = []; 
 let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isSoundEnabled = true;
-let vehicleTypeSelected = null; // null: seçilmedi, 'car', 'moto'
+let vehicleTypeSelected = null;
 let isOfficialMode = true; 
 let commandPrefix = '/me';
 let htwCommandPrefix = '/me';
@@ -181,7 +180,6 @@ document.addEventListener('DOMContentLoaded', () => {
   updateShiftStatsDisplay();
 });
 
-// Sayfanın %100 temiz başlamasını sağlayan fonksiyon
 function resetFormStateCompletely() {
   const now = new Date();
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
@@ -196,6 +194,7 @@ function resetFormStateCompletely() {
   document.getElementById('partnerName').value = '';
   document.getElementById('partnerBadge').value = '';
   document.getElementById('respPlate').value = '';
+  document.getElementById('sahaPlateInput').value = '';
   document.getElementById('respModel').value = '';
   document.getElementById('respColor').value = '';
   document.getElementById('street').value = '';
@@ -206,14 +205,12 @@ function resetFormStateCompletely() {
   document.getElementById('respDutyType').value = 'Çekici';
   document.getElementById('impoundDaysGroup').style.display = 'none';
 
-  // Taşıt Tipi Sıfırlama ve Uyarı Gösterme
   vehicleTypeSelected = null;
   document.getElementById('btnTypeCar')?.classList.remove('active');
   document.getElementById('btnTypeMoto')?.classList.remove('active');
   const warnBadge = document.getElementById('vehicleTypeWarning');
   if (warnBadge) warnBadge.style.display = 'inline-block';
 
-  // Kaza Formunu Temizle
   document.getElementById('accStreet').value = '';
   document.getElementById('accIntersection').value = '';
   document.getElementById('accRegion').value = '';
@@ -248,6 +245,7 @@ function resetFormStateCompletely() {
     accOut.value = '';
     delete accOut.dataset.manualEdited;
   }
+  updatePhoneticDisplay('');
 }
 
 function handleStreetInput(streetInputId, regionInputId) {
@@ -375,7 +373,6 @@ function renderPenalCodeDatalist() {
   }
 }
 
-// Akıllı Suç/İhlal Otomatik Formatlama (Hatalı Park -> 418. Hatalı Park)
 function formatPenalReasonInput(val) {
   if (!val) return '';
   let inputClean = val.trim().toLowerCase();
@@ -393,7 +390,6 @@ function setupEventListeners() {
   handleStreetInput('street', 'region');
   handleStreetInput('accStreet', 'accRegion');
 
-  // Kurum Kartları Dinleyicisi
   const agencyCards = document.querySelectorAll('#agencyGroup .radio-card');
   agencyCards.forEach(card => {
     card.addEventListener('click', () => {
@@ -405,7 +401,18 @@ function setupEventListeners() {
     });
   });
 
-  // HTW ve Çekici /me - /ame Prefix Butonları
+  // BAĞIMSIZ SAHA YARDIMCISI PLAKA DİNLEYİCİSİ
+  const sahaPlateInput = document.getElementById('sahaPlateInput');
+  if (sahaPlateInput) {
+    sahaPlateInput.addEventListener('input', (e) => {
+      const start = e.target.selectionStart;
+      const end = e.target.selectionEnd;
+      e.target.value = e.target.value.toUpperCase();
+      e.target.setSelectionRange(start, end);
+      updatePhoneticDisplay(e.target.value);
+    });
+  }
+
   const btnHtwMe = document.getElementById('btnHtwMe');
   const btnHtwAme = document.getElementById('btnHtwAme');
   if (btnHtwMe && btnHtwAme) {
@@ -440,7 +447,6 @@ function setupEventListeners() {
     });
   }
 
-  // EMOTE BUTONLARI TIKLAMA DÜZELTMESİ
   document.querySelectorAll('.btn-emote').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -456,7 +462,6 @@ function setupEventListeners() {
     });
   });
 
-  // Taşıt Tipi Butonları ve Uyarı Gizleme
   const btnTypeCar = document.getElementById('btnTypeCar');
   const btnTypeMoto = document.getElementById('btnTypeMoto');
   const warnBadge = document.getElementById('vehicleTypeWarning');
@@ -485,7 +490,6 @@ function setupEventListeners() {
     });
   }
 
-  // Suç Gerekçeleri Otomatik Formatlama (Blur Olunca)
   const respReasonsInput = document.getElementById('respReasons');
   if (respReasonsInput) {
     respReasonsInput.addEventListener('blur', (e) => {
@@ -496,7 +500,6 @@ function setupEventListeners() {
     });
   }
 
-  // Resmi / Kısa Mod
   const btnModeOfficial = document.getElementById('btnModeOfficial');
   const btnModeShort = document.getElementById('btnModeShort');
   if (btnModeOfficial && btnModeShort) {
@@ -518,7 +521,6 @@ function setupEventListeners() {
     });
   }
 
-  // Plaka Büyük Harf
   const plateInput = document.getElementById('respPlate');
   if (plateInput) {
     plateInput.addEventListener('input', (e) => {
@@ -552,7 +554,6 @@ function setupEventListeners() {
     });
   }
 
-  // Input Dinleyicileri
   const responderInputs = document.querySelectorAll('#mod-responder input, #mod-responder select, #mod-responder textarea');
   responderInputs.forEach(el => {
     el.addEventListener('input', () => {
@@ -585,7 +586,6 @@ function setupEventListeners() {
     });
   });
 
-  // Tek Tıkla Kopyalama
   const respReportOutput = document.getElementById('respReportOutput');
   if (respReportOutput) {
     respReportOutput.addEventListener('click', () => {
@@ -695,7 +695,10 @@ function setupEventListeners() {
   const btnCopyTicketText = document.getElementById('btnCopyTicketText');
   if (btnCopyTicketText) {
     btnCopyTicketText.addEventListener('click', () => {
-      const plate = document.getElementById('respPlate')?.value.toUpperCase() || 'PLAKASIZ';
+      const sahaPlate = document.getElementById('sahaPlateInput')?.value.toUpperCase();
+      const respPlate = document.getElementById('respPlate')?.value.toUpperCase();
+      const plate = sahaPlate || respPlate || 'PLAKASIZ';
+      
       const totalFineNum = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
       const penalNames = selectedPenalCodes.map(p => `${p.name} ($${p.fine.toLocaleString()})`).join(', ') || 'Genel İhlal';
       
@@ -804,7 +807,6 @@ function getPhoneticPlate(plateStr) {
   return plateStr.toUpperCase().split('').map(char => LAPD_PHONETIC[char] || char).join('-');
 }
 
-// Birebir İstenen Çıktı Şablonlu ve Basit Kısa Dilli Responder Motoru
 function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || '---');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || '---');
@@ -829,7 +831,6 @@ function updateResponderOutput() {
   const phoneticPlate = getPhoneticPlate(plate);
   const model = document.getElementById('respModel')?.value.trim() || '---';
   
-  // Taşıt Tipi Belirleme (Seçilmemişse 'taşıt' yazar)
   let vehicleType = 'taşıt';
   if (vehicleTypeSelected === 'car') vehicleType = 'araç';
   else if (vehicleTypeSelected === 'moto') vehicleType = 'motosiklet';
@@ -857,7 +858,6 @@ function updateResponderOutput() {
   const outputArea = document.getElementById('respReportOutput');
 
   if (isOfficialMode) {
-    // RESMİ DİL (Detaylı ve Kurumsal)
     let persStr = ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.`;
 
     if (dutyType === 'El Koyma (İmpound)') {
@@ -867,11 +867,9 @@ function updateResponderOutput() {
     } else if (dutyType === 'Bakım') {
       text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${model} model ve ${phoneticPlate} plakalı ${vehicleType} üzerinde gerekli teknik bakım ve onarım işlemleri gerçekleştirilmiştir.`;
     } else {
-      // Çekici
       text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${model} model ve ${phoneticPlate} plakalı ${vehicleType} ${reasons} ihlali nedeniyle ${formattedHQ} çekilmiştir.`;
     }
   } else {
-    // KISA DİL (En Basit ve Net Anlatım)
     if (dutyType === 'El Koyma (İmpound)') {
       text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${phoneticPlate} plakalı ${model} ${vehicleType}, ${reasons} sebebiyle ${impoundDays} gün süreyle ${formattedHQ} el konuldu.`;
     } else if (dutyType === 'Hizmet Durdurma') {
@@ -879,7 +877,6 @@ function updateResponderOutput() {
     } else if (dutyType === 'Bakım') {
       text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${phoneticPlate} plakalı ${vehicleType} bakıma alındı.`;
     } else {
-      // Çekici
       text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${phoneticPlate} plakalı ${model} ${vehicleType}, ${reasons} nedeniyle ${formattedHQ} çekildi.`;
     }
   }
@@ -887,7 +884,6 @@ function updateResponderOutput() {
   if (outputArea && !outputArea.dataset.manualEdited) {
     outputArea.value = text;
   }
-  updatePhoneticDisplay(plate);
 }
 
 function updateAccidentReportOutput() {
@@ -929,14 +925,23 @@ function updateAccidentReportOutput() {
   }
 }
 
-function updatePhoneticDisplay(plateStr) {
+// Fonetik Ekranı Güncelleyici (Önce Saha Plakasını, Yoksa Ana Plakayı Alır)
+function updatePhoneticDisplay(overridePlate) {
   const display = document.getElementById('phoneticPlateDisplay');
   if (!display) return;
-  if (!plateStr || plateStr.toUpperCase() === 'PLAKASIZ' || plateStr === '---') {
+  
+  let targetPlate = overridePlate;
+  if (typeof targetPlate === 'undefined') {
+    const sahaPlate = document.getElementById('sahaPlateInput')?.value.trim();
+    const respPlate = document.getElementById('respPlate')?.value.trim();
+    targetPlate = sahaPlate || respPlate || '';
+  }
+
+  if (!targetPlate || targetPlate.toUpperCase() === 'PLAKASIZ' || targetPlate === '---') {
     display.textContent = '---';
     return;
   }
-  const phonetic = getPhoneticPlate(plateStr);
+  const phonetic = getPhoneticPlate(targetPlate);
   display.textContent = phonetic;
 }
 
@@ -947,8 +952,12 @@ function updateShiftStatsDisplay() {
   if (statFine) statFine.textContent = `$${sessionStats.fine.toLocaleString()}`;
 }
 
+// Emote İçin Plaka Çekici (Önce Bağımsız Saha Plakası)
 function getEmoteText(type) {
-  const plate = document.getElementById('respPlate')?.value.trim().toUpperCase() || 'PLAKASIZ';
+  const sahaPlate = document.getElementById('sahaPlateInput')?.value.trim().toUpperCase();
+  const respPlate = document.getElementById('respPlate')?.value.trim().toUpperCase();
+  const plate = sahaPlate || respPlate || 'PLAKASIZ';
+  
   const isMoto = vehicleTypeSelected === 'moto';
   switch(type) {
     case 'htw_check': return `belindeki kılıftan HTW el terminalini çıkarır, ekranını aktif ederek ${plate} plakalı taşıta ait geçmiş ceza kayıtlarını veritabanından sorgular.`;
