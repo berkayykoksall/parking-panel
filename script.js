@@ -12,9 +12,9 @@ const LAPD_PHONETIC = {
 
 // 418 Hatalı Park ($1k, $2.5k, $5k) ve Diğer Yasa Maddeleri
 const SAN_ANDREAS_PENAL_CODES = [
-  { code: 'IC 418-1', name: '418. Hatalı Park (1. İhlal)', fine: 1000, impound: 1 }, 
-  { code: 'IC 418-2', name: '418. Hatalı Park (2. İhlal)', fine: 2500, impound: 1 }, 
-  { code: 'IC 418-3', name: '418. Hatalı Park (3. İhlal)', fine: 5000, impound: 1 }, 
+  { code: 'IC 418-1', name: '418-1. Hatalı Park (1. İhlal)', fine: 1000, impound: 1 }, 
+  { code: 'IC 418-2', name: '418-2. Hatalı Park (2. İhlal)', fine: 2500, impound: 1 }, 
+  { code: 'IC 418-3', name: '418-3. Hatalı Park (3. İhlal)', fine: 5000, impound: 1 }, 
   { code: 'IC 407', name: '407. Sigortasız Taşıt Sürüşü', fine: 5000, impound: 1 },
   { code: 'IC 406', name: '406. Kayıtsız Taşıt Sürüşü', fine: 5000, impound: 1 },
   { code: 'IC 115', name: '115. Kolluk Kuvvetlerinden Kaçmak', fine: 5000, impound: 10 },
@@ -34,7 +34,6 @@ let radioPrefix = '/r1';
 let sessionStats = { count: 0, fine: 0 };
 let vfineQueueIndex = 0;
 
-// Performance Debounce (Kasma Önleyici)
 function debounce(func, wait = 80) {
   let timeout;
   return function (...args) {
@@ -169,7 +168,6 @@ function resetFormStateCompletely() {
   updatePhoneticDisplay('');
 }
 
-// Otomatik bölge tamamlama kaldırıldı, sadece baş harf büyük yapar
 function handleStreetInput(streetInputId) {
   const streetInput = document.getElementById(streetInputId);
   if (streetInput) {
@@ -307,6 +305,12 @@ function formatPenalReasonInput(val) {
     return found.name;
   }
   return val;
+}
+
+// Rapor Çıktısı İçin Temiz Yasa İsmi (418-1, 418-2 vb. yerine sadece 418. Hatalı Park yazar)
+function cleanPenalNameForReport(name) {
+  if (!name) return '';
+  return name.replace(/418-\d/g, '418').replace(/\s*\(\d+\.\s*İhlal\)/gi, '').trim();
 }
 
 function setupEventListeners() {
@@ -627,13 +631,13 @@ function setupEventListeners() {
   if (btnCopyVfine) {
     btnCopyVfine.addEventListener('click', () => {
       if (selectedPenalCodes.length === 0) {
-        copyToClipboard(`/vfine 1000 IC 418-1. Hatalı Park (1. İhlal)`);
+        copyToClipboard(`/vfine 1000 IC 418. Hatalı Park`);
         updateSessionStats(1000);
         return;
       }
 
       const currentPenal = selectedPenalCodes[vfineQueueIndex];
-      const commandText = `/vfine ${currentPenal.fine} ${currentPenal.name}`;
+      const commandText = `/vfine ${currentPenal.fine} ${currentPenal.code}`;
       copyToClipboard(commandText);
       updateSessionStats(currentPenal.fine);
 
@@ -658,7 +662,7 @@ function setupEventListeners() {
       }
       
       const totalFineNum = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
-      const penalNames = selectedPenalCodes.map(p => `${p.name} ($${p.fine.toLocaleString()})`).join(', ') || 'Genel İhlal';
+      const penalNames = selectedPenalCodes.map(p => `${cleanPenalNameForReport(p.name)} ($${p.fine.toLocaleString()})`).join(', ') || 'Genel İhlal';
       
       const summaryText = `[PEB DOSYA ÖZETİ] Kimlik: ${identifier} | Toplam Ceza: $${totalFineNum.toLocaleString()} | Maddeler: ${penalNames}`;
       copyToClipboard(summaryText);
@@ -696,29 +700,26 @@ function calculateFinesAndImpound() {
 
   const reasonsInput = document.getElementById('respReasons');
   if (reasonsInput && selectedPenalCodes.length > 0) {
-    reasonsInput.value = selectedPenalCodes.map(p => p.name).join(' ve ');
+    reasonsInput.value = selectedPenalCodes.map(p => cleanPenalNameForReport(p.name)).join(' ve ');
     updateResponderOutput();
   }
 }
 
-window.addQuickPenal = function(nameVal) {
-  if (!nameVal) return;
-  let cleanName = nameVal.split('(')[0].trim();
-  const foundBase = SAN_ANDREAS_PENAL_CODES.find(p => cleanName.toLowerCase().includes(p.code.toLowerCase()) || p.name.toLowerCase().includes(cleanName.toLowerCase()));
+// Birebir Esleme Sorunu Çözülmüş Hızlı Ceza Ekleme Motoru
+window.addQuickPenal = function(queryKey) {
+  if (!queryKey) return;
+  let cleanKey = queryKey.trim().toLowerCase();
   
-  const baseObj = foundBase || { code: 'IC-CUSTOM', name: cleanName, fine: 1000, impound: 1 };
+  const foundBase = SAN_ANDREAS_PENAL_CODES.find(p => 
+    p.code.toLowerCase().endsWith(cleanKey) ||
+    p.code.toLowerCase().includes(cleanKey) || 
+    p.name.toLowerCase().includes(cleanKey)
+  );
   
-  if (selectedPenalCodes.some(p => p.name === baseObj.name)) return;
+  if (!foundBase) return;
+  if (selectedPenalCodes.some(p => p.code === foundBase.code)) return;
 
-  const newPenalItem = {
-    code: baseObj.code,
-    name: baseObj.name,
-    fine: baseObj.fine,
-    impound: baseObj.impound,
-    tier: 1
-  };
-
-  selectedPenalCodes.push(newPenalItem);
+  selectedPenalCodes.push({ ...foundBase });
   vfineQueueIndex = 0;
   renderPenalCodeTags();
   calculateFinesAndImpound();
@@ -757,7 +758,7 @@ function getPhoneticPlate(plateStr) {
   return plateStr.toUpperCase().split('').map(char => LAPD_PHONETIC[char] || char).join('-');
 }
 
-// Birebir İstenen Çıktı Düzenine Sahip Responder Rapor Motoru
+// Renkli ve Model İçeren Kusursuz Responder Rapor Motoru
 function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || '---');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || '---');
@@ -782,6 +783,7 @@ function updateResponderOutput() {
   const plate = document.getElementById('respPlate')?.value.trim().toUpperCase() || '---';
   const vinNum = document.getElementById('respVin')?.value.trim().toUpperCase() || '---';
   const model = document.getElementById('respModel')?.value.trim() || '---';
+  const color = document.getElementById('respColor')?.value.trim() || '';
   
   let vehicleType = 'taşıt';
   if (vehicleTypeSelected === 'car') vehicleType = 'araç';
@@ -793,9 +795,10 @@ function updateResponderOutput() {
   let rawReason = document.getElementById('respReasons')?.value.trim();
   let formattedReason = formatPenalReasonInput(rawReason);
   
+  // Yasa isimlerini rapora yazarken (1. İhlal) gibi ibareleri temizler
   let reasons = selectedPenalCodes.length > 0 
-    ? selectedPenalCodes.map(p => p.name).join(' ve ') 
-    : (formattedReason || '418. Hatalı Park (1. İhlal)');
+    ? selectedPenalCodes.map(p => cleanPenalNameForReport(p.name)).join(' ve ') 
+    : cleanPenalNameForReport(formattedReason || '418. Hatalı Park');
 
   let rawHQ = document.getElementById('respImpoundHQ')?.value.trim() || 'PWHQ';
   let cleanHQ = rawHQ.replace(/otoparkına|otoparkina|otoparka|otoparkı/gi, '').trim();
@@ -806,13 +809,16 @@ function updateResponderOutput() {
     partnerSentence = ` Ekip partnerim ${partnerBadge} seri numaralı ${partnerTitle} ${partnerName} ile birlikte bölgeye ulaşılarak talep doğrulanmıştır.`;
   }
 
-  // Plakalı / Plakasız (VIN) Tanımlaması
+  // Renkli & Modelli Araç/Motor Tanımlaması
+  let colorPrefix = color ? `${color} renkli ` : '';
+  let modelStr = model !== '---' ? `${model} model ` : '';
+  
   let vehicleIdentifierStr = "";
   if (isPlakasis) {
-    vehicleIdentifierStr = `${model} model ve ${vinNum} şasi numaralı ${vehicleType}`;
+    vehicleIdentifierStr = `${colorPrefix}${modelStr}ve ${vinNum} şasi numaralı ${vehicleType}`;
   } else {
     const phoneticPlate = getPhoneticPlate(plate);
-    vehicleIdentifierStr = `${model} model ve ${phoneticPlate} plakalı ${vehicleType}`;
+    vehicleIdentifierStr = `${colorPrefix}${modelStr}ve ${phoneticPlate} plakalı ${vehicleType}`;
   }
 
   let text = "";
@@ -912,7 +918,6 @@ function updateShiftStatsDisplay() {
   if (statFine) statFine.textContent = `$${sessionStats.fine.toLocaleString()}`;
 }
 
-// Birebir İstenen Özel Operasyon Emoteleri
 function getEmoteText(type) {
   const sahaPlate = document.getElementById('sahaPlateInput')?.value.trim().toUpperCase();
   const respPlate = document.getElementById('respPlate')?.value.trim().toUpperCase();
@@ -931,7 +936,6 @@ function getEmoteText(type) {
     case 'eldiven': 
       return '/me kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
     
-    // Motosiklet Yükleme (Tam Liste)
     case 'moto_load_full': 
       return `/me motorun ön kısmına doğru eğilir.
 /me ön tekerin hizasını kontrol ederek çekme noktalarını inceler.
@@ -948,7 +952,6 @@ function getEmoteText(type) {
 /me gidon ve süspansiyon boşluğunu son kez kontrol eder.
 /do Motor çekiciye güvenli ve dengeli şekilde sabitlenmiştir.`;
     
-    // Araba Yükleme (Tam Liste)
     case 'car_load_full': 
       return `/me aracın ön/arka tamponuna doğru eğilir.
 /me baş parmağıyla çekme halkası kapağına bastırarak kapağı çıkarır.
@@ -962,7 +965,6 @@ function getEmoteText(type) {
 /me kayışları sıkarak aracın sabitlendiğinden emin olur.
 /do Araç çekiciye güvenli şekilde sabitlenmiştir.`;
 
-    // İmpound / İndirme Emotesi
     case 'impound_unload_full': 
       return `/me aracın tekerleklerindeki gergi kayışlarını gevşetir.
 /me kayışları dikkatlice söker.
