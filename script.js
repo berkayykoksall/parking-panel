@@ -702,7 +702,7 @@ function getPhoneticPlate(plateStr) {
   return plateStr.toUpperCase().split('').map(char => LAPD_PHONETIC[char] || char).join('-');
 }
 
-// Birebir İstenen Çıktı Şablonuna Sahip Otomatik Çıktı Motoru
+// Güncellenmiş Responder Çıktı Motoru (Resmi & Basit Kısa Dil)
 function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || '---');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || '---');
@@ -727,7 +727,7 @@ function updateResponderOutput() {
   const phoneticPlate = getPhoneticPlate(plate);
   const model = document.getElementById('respModel')?.value.trim() || '---';
   
-  // Taşıt Tipi Belirleme (Seçilmemişse 'taşıt' yazar)
+  // Taşıt Tipi Belirleme
   let vehicleType = 'taşıt';
   if (vehicleTypeSelected === 'car') vehicleType = 'araç';
   else if (vehicleTypeSelected === 'moto') vehicleType = 'motosiklet';
@@ -735,7 +735,6 @@ function updateResponderOutput() {
   const dutyType = document.getElementById('respDutyType')?.value || 'Çekici';
   const impoundDays = document.getElementById('respImpoundDays')?.value || '10';
   
-  // Otomatik tamamlanmış ihlal metni
   let rawReason = document.getElementById('respReasons')?.value.trim();
   let formattedReason = formatPenalReasonInput(rawReason);
   
@@ -756,6 +755,7 @@ function updateResponderOutput() {
   const outputArea = document.getElementById('respReportOutput');
 
   if (isOfficialMode) {
+    // RESMİ DİL (Detaylı ve Kurumsal)
     let persStr = ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.`;
 
     if (dutyType === 'El Koyma (İmpound)') {
@@ -769,7 +769,17 @@ function updateResponderOutput() {
       text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${model} model ve ${phoneticPlate} plakalı ${vehicleType} ${reasons} ihlali nedeniyle ${formattedHQ} çekilmiştir.`;
     }
   } else {
-    text = `${street}, ${region} (${agency}): ${responderCode} ile yanıtlandı. ${phoneticPlate} (${model}) - ${dutyType}.`;
+    // KISA DİL (En Basit ve Net Anlatım)
+    if (dutyType === 'El Koyma (İmpound)') {
+      text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${phoneticPlate} plakalı ${model} ${vehicleType}, ${reasons} sebebiyle ${impoundDays} gün süreyle ${formattedHQ} el konuldu.`;
+    } else if (dutyType === 'Hizmet Durdurma') {
+      text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${phoneticPlate} plakalı ${vehicleType}, ${reasons} sebebiyle hizmetten men edildi.`;
+    } else if (dutyType === 'Bakım') {
+      text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${phoneticPlate} plakalı ${vehicleType} bakıma alındı.`;
+    } else {
+      // Çekici
+      text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${phoneticPlate} plakalı ${model} ${vehicleType}, ${reasons} nedeniyle ${formattedHQ} çekildi.`;
+    }
   }
   
   if (outputArea && !outputArea.dataset.manualEdited) {
