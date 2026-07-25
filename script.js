@@ -954,58 +954,55 @@ function getEmoteText(type) {
       return isMoto 
         ? `/me elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` 
         : `/me aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfını sileceğin altına sıkıştırıp sabitler.`;
-    case 'eldiven': 
-      return '/me kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
+case 'eldiven':
+  return '/me kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
 
-    // ================= ARABA YÜKLEME ADIMLARI =================
-    case 'car_step_1':
-      return '/me kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
-    case 'car_step_2':
-      return `/me aracın ${bumperText} doğru eğilir.
-/me baş parmağıyla çekme halkası kapağına bastırarak kapağı çıkarır.
-/me çekme halkasını yuvasına yerleştirip saat yönünde çevirerek sabitler.`;
-    case 'car_step_3':
-      return `/me çekicinin arka kısmına yürüyerek çekme motorunun yanına gelir.
-/me çelik çekme kancasını eline alır, kancayı araca takılı olan çekme halkasından geçirir.
-/me kaydırma takozlarını alır, aracın ön tekerleklerinin altına kaydırma takozlarını yerleştirip sağlamlığını kontrol eder.`;
-    case 'car_step_4':
-      return '/me çekme motorunu çalıştırır, aracı yavaşça çekici platformuna doğru çeker.';
-    case 'car_step_5':
-      return `/me aracın her bir tekerleğine gergi kayışlarını yerleştirir.
-/me kayışları sıkarak aracın sabitlendiğinden emin olur.
-/do Araç çekiciye güvenli şekilde sabitlenmiştir.`;
+// ================= ARABA YÜKLEME ADIMLARI =================
+case 'car_step_1':
+  return `/me aracın ${bumperText} doğru eğilir, çekme halkası kapağını çıkarır ve çekme halkasını yuvasına saat yönünde çevirerek sabitler.`;
 
-    // ================= MOTOSİKLET YÜKLEME ADIMLARI =================
-    case 'moto_step_1':
-      return '/me kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
-    case 'moto_step_2':
-      return `/me motorun ön kısmına doğru eğilerek ön tekerin hizasını ve çekme noktalarını inceler.
-/me gidonun düz konumda olduğundan emin olur ve motoru dik tutmak için yan sehpayı kapatır.`;
-    case 'moto_step_3':
-      return `/me çekicinin arka kısmına yürüyerek çekme motorunun yanına gelir.
-/me çelik çekme kancasını eline alır, kancayı motorun ön sabitleme noktasından geçirir.
-/me kaydırma rampasını çekici platformuna yerleştirir.`;
-    case 'moto_step_4':
-      return `/me çekme motorunu çalıştırır, motoru yavaş ve kontrollü şekilde platforma doğru çeker.
-/me motor platforma çıktığında ön tekeri sabitleme yuvasına oturtur.`;
-    case 'moto_step_5':
-      return `/me ön teker için gergi kayışlarını çapraz şekilde bağlar, arka şase kısmına gergi kayışlarını yerleştirir.
-/me kayışları sıkarak motorun dik ve sabit durduğunu, gidon ile süspansiyon boşluğunu kontrol eder.
-/do Motor çekiciye güvenli ve dengeli şekilde sabitlenmiştir.`;
+case 'car_step_2':
+  return '/me çelik çekme kancasını çekme halkasına bağlar, kaydırma takozlarını ön tekerleklerin altına yerleştirip sağlamlığını kontrol eder.';
 
-    // ================= İNDİRME / İMPOUND ADIMLARI =================
-    case 'unload_step_1':
-      return '/me kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
-    case 'unload_step_2':
-      return `/me aracın tekerleklerindeki gergi kayışlarını gevşetir.
-/me kayışları dikkatlice söker.`;
-    case 'unload_step_3':
-      return `/me çekme motorunun kumandasını eline alır.
-/me aracı yavaşça çekici platformundan aşağı indirir.`;
+case 'car_step_3':
+  return '/me çekme motorunu çalıştırarak aracı kontrollü şekilde çekici platformuna alır ve uygun konuma getirir.';
 
-    default: return '';
+case 'car_step_4':
+  return '/me tüm tekerleklere gergi kayışlarını bağlayıp sıkar, aracın güvenli şekilde sabitlendiğini son kez kontrol eder.';
+
+case 'car_step_5':
+  return '/do Araç çekiciye güvenli şekilde sabitlenmiştir.';
+
+// ================= MOTOSİKLET YÜKLEME ADIMLARI =================
+case 'moto_step_1':
+  return '/me motorun ön kısmına eğilerek ön teker hizasını ve çekme noktalarını kontrol eder, gidonu düz konuma getirip yan sehpayı kapatır.';
+
+case 'moto_step_2':
+  return '/me çelik çekme kancasını motorun ön sabitleme noktasına bağlar, kaydırma rampasını çekici platformuna yerleştirir.';
+
+case 'moto_step_3':
+  return '/me çekme motorunu çalıştırarak motosikleti kontrollü şekilde platforma çeker ve ön tekeri sabitleme yuvasına oturtur.';
+
+case 'moto_step_4':
+  return '/me ön ve arka gergi kayışlarını bağlayıp sıkar, motosikletin dik ve güvenli şekilde sabitlendiğini kontrol eder.';
+
+case 'moto_step_5':
+  return '/do Motosiklet çekiciye güvenli ve dengeli şekilde sabitlenmiştir.';
+
+// ================= İNDİRME / İMPOUND ADIMLARI =================
+case 'unload_step_1':
+  return '/me aracın tekerleklerindeki gergi kayışlarını dikkatlice gevşetip söker, çekme motorunu indirme için hazırlar.';
+
+case 'unload_step_2':
+  return '/me çekme motorunu kontrollü şekilde çalıştırarak aracı yavaşça platformdan aşağı indirir.';
+
+case 'unload_step_3':
+  return '/do Araç güvenli şekilde platformdan indirilmiştir.';
+
+default:
+  return '';
   }
-}
+};
 
 function saveResponderRecord() {
   const isPlakasis = document.getElementById('noPlateCheck')?.checked;
