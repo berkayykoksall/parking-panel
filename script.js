@@ -870,22 +870,23 @@ function updateResponderOutput() {
   const outputArea = document.getElementById('respReportOutput');
 
   if (isOfficialMode) {
-    if (dutyType === 'El Koyma (İmpound)') {
-      let persStr = (personName && personBadge) ? ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.` : '';
+    let persStr = (personName && personBadge) ? ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.` : '';
+    
+    if (dutyType === 'El Koyma (El Koyma)') {
       text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} Araç, ${reasons} suçları tespit edildiğinden yasal işlem kapsamında ${impoundDays} gün süreyle muhafaza altına alınmış olup, ${phoneticPlate} plakalı araç ${formattedHQ} çekilmiştir.`;
-    } else if (dutyType === 'Bakım') {
-      let persStr = (personName && personBadge) ? ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.` : '';
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${color} renk ${model} model ve ${phoneticPlate} plakalı ${vehicleType} bakım ve onarım işlemleri için yetkili teknik merkeze nakledilmiştir.`;
     } else if (dutyType === 'Hizmet Durdurma') {
-      let persStr = (personName && personBadge) ? ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.` : '';
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} İlgili mevzuat ve ${reasons} gerekçesiyle ${phoneticPlate} plakalı ${vehicleType} seferden alıkonulmuştur.`;
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen çağrı yanıtlanmıştır.${persStr}${partnerSentence} İlgili işletmenin, alanın veya faaliyetin geçici olarak durdurulduğu, mühürlendiği veya denetlendiği tespit edilmiş olup hizmet durdurma işlemi gerçekleştirilmiştir.`;
+    } else if (dutyType === 'Bakım') {
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen çağrı yanıtlanmıştır.${persStr}${partnerSentence} Bölgede gerekli teknik bakım, onarım ve altyapı denetim işlemleri koordine edilmiştir.`;
+    } else if (dutyType === 'Diğer') {
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen çağrı yanıtlanmıştır.${persStr}${partnerSentence} İlgili idari talep doğrultusunda gerekli operasyonel denetim ve inceleme süreci tamamlanmıştır.`;
     } else {
-      let persStr = (personName && personBadge) ? ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.` : '';
+      // Çekici (Otopark)
       let vehDesc = `${color ? color + ' renk ' : ''}${model ? model + ' model ve ' : ''}${phoneticPlate} plakalı ${vehicleType}`;
       text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${vehDesc} ${reasons} nedeniyle ${formattedHQ} çekilmiştir.`;
     }
   } else {
-    text = `${street}, ${region} bölgesi (${agency}): ${responderCode} ile yanıtlandı. ${phoneticPlate} (${model}) - ${dutyType} -> ${formattedHQ} nakledildi.`;
+    text = `${street}, ${region} bölgesi (${agency}): ${responderCode} ile yanıtlandı. İşlem türü: ${dutyType}.`;
   }
   
   if (outputArea && (!outputArea.dataset.manualEdited || outputArea.value === '')) {
