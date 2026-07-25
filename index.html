@@ -316,7 +316,7 @@
 
           <div class="section-card green-strip" style="margin-top:8px;">
             <div class="section-title">📝 Ek İnceleme ve Polis/Tutanak Notları</div>
-            <textarea id="accDetails" rows="2" placeholder="Örn: Bölgeye trafik polisi çağrılarak tutanak tutulmuştur..."></textarea>
+            <textarea id="accDetails" rows="2" placeholder="Örn: Bölgeye trafik polisi çağrılarak tutanak tutulmıştır..."></textarea>
           </div>
 
           <div class="form-group" style="margin-top:8px;">
@@ -415,15 +415,18 @@
           </div>
 
           <div class="tabs-body">
+            <!-- TELSİZ SEKMESİ (5 Butonlu Güncel Yapı) -->
             <div class="tab-content active" id="tab-radio">
               <div class="action-buttons" id="radioBtnGroup">
-                <button id="btnRadioDispatch" class="btn-action">1. PWHQ Yönelim & Çağrılara Kapalı (Alt+1)</button>
-                <button id="btnRadioArrivalAndStart" class="btn-action">2. Varış & Araç Dışı Yükleme (Alt+2)</button>
-                <button id="btnRadioFlatbedFinish" class="btn-action">3. Yükleme Bitiş & PWHQ Yönelim (Alt+3)</button>
-                <button id="btnRadioPwhqArrived" class="btn-action">4. PWHQ Varış & İndirme (Alt+4)</button>
+                <button id="btnRadioDispatch" class="btn-action">1. PWHQ Yönelim & Çağrılara Kapalı</button>
+                <button id="btnRadioArrivalAndStart" class="btn-action">2. Varış & Araç Dışı Yükleme</button>
+                <button id="btnRadioFlatbedFinish" class="btn-action">3. Yükleme Bitiş & PWHQ Yönelim</button>
+                <button id="btnRadioPwhqArrived" class="btn-action">4. PWHQ Varış & İndirme</button>
+                <button id="btnRadioBackToPatrol" class="btn-action">5. Sahaya Katılım & Çağrılara Açık</button>
               </div>
             </div>
 
+            <!-- YÜKLEME SEKMESİ (Sıfırdan Düzenlendi - Kasayı İndir/Kaldır Yok) -->
             <div class="tab-content" id="tab-load" style="display:none;">
               <div class="moto-info-banner">
                 💡 <strong>İpucu:</strong> Motosiklet yükleme prosedürünü görmek için sol taraftan Taşıt Tipini <strong>🏍️ Motosiklet</strong> olarak seçiniz.
@@ -431,13 +434,11 @@
 
               <div class="car-only">
                 <div class="emote-grid">
-                  <button class="btn-emote" data-action="car_bed_lower">1. Kasayı İndir</button>
-                  <button class="btn-emote" data-action="car_winch_hook">2. Vinç Halatını Bağla</button>
-                  <button class="btn-emote" data-action="car_dolly_place">3. Kaydırma Takozlarını Koy</button>
-                  <button class="btn-emote" data-action="car_winch_pull">4. Aracı Kasaya Çek</button>
-                  <button class="btn-emote" data-action="car_straps">5. Spanzetleri Tak</button>
-                  <button class="btn-emote" data-action="car_safety_chain">6. Emniyet Zincirini Bağla</button>
-                  <button class="btn-emote" data-action="car_bed_raise">7. Kasayı Kaldır ve Kilitle</button>
+                  <button class="btn-emote" data-action="car_winch_hook">1. Vinç Kancasını Tak</button>
+                  <button class="btn-emote" data-action="car_dolly_place">2. Kaydırma Takozlarını Koy</button>
+                  <button class="btn-emote" data-action="car_winch_pull">3. Aracı Kasaya Çek</button>
+                  <button class="btn-emote" data-action="car_straps">4. Spanzetleri Bağla</button>
+                  <button class="btn-emote" data-action="car_safety_chain">5. Emniyet Zincirini Bağla</button>
                 </div>
               </div>
 
@@ -445,11 +446,12 @@
                 <div class="emote-grid">
                   <button class="btn-emote" data-action="moto_prep">1. Tekerlek Yuvasını Kontrol Et</button>
                   <button class="btn-emote" data-action="moto_push">2. Motoru Dik Konuma Getir ve İt</button>
-                  <button class="btn-emote" data-action="moto_straps">3. Gergi Kayışı ve Çatal Sabitleyici Tak</button>
+                  <button class="btn-emote" data-action="moto_straps">3. Gergi Kayışı ve Sabitleyici Tak</button>
                 </div>
               </div>
             </div>
 
+            <!-- İNDİRME SEKMESİ (Sıfırdan Düzenlendi) -->
             <div class="tab-content" id="tab-unload" style="display:none;">
               <div class="moto-info-banner">
                 💡 <strong>İpucu:</strong> Motosiklet indirme prosedürünü görmek için sol taraftan Taşıt Tipini <strong>🏍️ Motosiklet</strong> olarak seçiniz.
@@ -457,10 +459,9 @@
 
               <div class="car-only">
                 <div class="emote-grid">
-                  <button class="btn-emote" data-action="car_unload_straps">1. Spanzet/Zincir Sök</button>
-                  <button class="btn-emote" data-action="car_unload_lower">2. Kasayı Eğ/Sıfırla</button>
-                  <button class="btn-emote" data-action="car_unload_winch">3. Vinci Sal & İndir</button>
-                  <button class="btn-emote" data-action="car_unload_finish">4. Kancayı Çıkar/Kapat</button>
+                  <button class="btn-emote" data-action="car_unload_straps">1. Spanzet ve Zinciri Sök</button>
+                  <button class="btn-emote" data-action="car_unload_winch">2. Vinci Sal ve Aracı İndir</button>
+                  <button class="btn-emote" data-action="car_unload_finish">3. Takoz ve Kancayı Çıkar</button>
                 </div>
               </div>
 

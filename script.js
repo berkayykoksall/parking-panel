@@ -124,7 +124,7 @@ let vehicleTypeSelected = null;
 let isOfficialMode = true; 
 let commandPrefix = '/me';
 let htwCommandPrefix = '/me';
-let radioPrefix = '/r1'; // Telsiz komutu ön eki
+let radioPrefix = '/r1';
 
 let sessionStats = { count: 0, fine: 0 };
 let vfineQueueIndex = 0;
@@ -657,10 +657,11 @@ function setupEventListeners() {
 
   // Telsiz Anonsları (/r1 ile başlayan ve baş harfleri küçük metinler)
   const radioButtons = [
-    { id: 'btnRadioDispatch', text: `pwhq otoparkına yönelip çekici talebine yöneliyor, üniteyi çağrılara kapalı gösterin.` },
+    { id: 'btnRadioDispatch', text: `PWHQ otoparkına yönelip çekici talebine yöneliyor, üniteyi çağrılara kapalı gösterin.` },
     { id: 'btnRadioArrivalAndStart', text: `çekici talebi konumuna ulaşıldı, araç dışı bildiriyor, ilgili aracın yükleme işlemlerine başlıyor.` },
-    { id: 'btnRadioFlatbedFinish', text: `araç çekim işlemleri tamamlandı, pwhq otoparkına yönelim sağlıyor.` },
-    { id: 'btnRadioPwhqArrived', text: `pwhq otoparkına varış sağlandı, araç indirme işlemleri için araç dışı.` }
+    { id: 'btnRadioFlatbedFinish', text: `araç çekim işlemleri tamamlandı, PWHQ otoparkına yönelim sağlıyor.` },
+    { id: 'btnRadioPwhqArrived', text: `PWHQ otoparkına varış sağlandı, araç indirme işlemleri için araç dışı.` },
+    { id: 'btnRadioBackToPatrol', text: `araç çekim işlemleri sonrası, tekrardan sahaya katılıyor. çağrılara açık gösterin.` }
   ];
 
   radioButtons.forEach(item => {
@@ -952,7 +953,7 @@ function updateShiftStatsDisplay() {
   if (statFine) statFine.textContent = `$${sessionStats.fine.toLocaleString()}`;
 }
 
-// Emoteler (Rampa indirme/kaldırma kaldırıldı; sadece doğrudan çekme, sabitleme ve indirme)
+// Emote Metinleri
 function getEmoteText(type) {
   const sahaPlate = document.getElementById('sahaPlateInput')?.value.trim().toUpperCase();
   const respPlate = document.getElementById('respPlate')?.value.trim().toUpperCase();
@@ -965,7 +966,7 @@ function getEmoteText(type) {
     case 'envelope_place': return isMoto ? `elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` : `aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfını sileceğin altına sıkıştırıp sabitler.`;
     case 'eldiven': return 'kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
     
-    // Rampa hareketleri çıkartılmış güncel operasyon emote'ları:
+    // Araba Çekici Operasyon Emoteleri
     case 'car_winch_hook': return 'aracın tamponundaki koruma kapağını çıkarır, çekici dolabından aldığı çekme halkasını yuvasına çevirerek kilitler ve vinç kancasını takar.';
     case 'car_dolly_place': return 'çekici bölmesinden kaydırma takozlarını alır, çekim sırasında tekerleklerin zarar görmemesi adına lastiklerin altına yerleştirir.';
     case 'car_winch_pull': return 'uzaktan kumandalı vinç anahtarının düğmesine basarak elektrikli vinç motorunu çalıştırır ve aracı yavaşça platform üzerine çeker.';
