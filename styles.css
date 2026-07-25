@@ -147,6 +147,22 @@ body {
   font-weight: 600;
 }
 
+.warning-badge {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #f59e0b;
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  animation: pulseWarning 1.5s infinite alternate;
+}
+
+@keyframes pulseWarning {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
 .quick-penal-badges-box {
   display: flex;
   gap: 6px;
@@ -339,7 +355,6 @@ input:focus, select:focus, textarea:focus {
   cursor: pointer;
 }
 
-/* Seçilen Kurum Arka Plan Mavi Vurgusu Fix */
 .radio-card.active {
   border-color: var(--primary-color) !important;
   color: #ffffff !important;
@@ -349,26 +364,11 @@ input:focus, select:focus, textarea:focus {
   transform: translateY(-1px);
 }
 
-.input-error {
-  border-color: var(--danger-color) !important;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3) !important;
-  animation: shake 0.25s ease-in-out;
-}
-
-@keyframes shake {
-  0% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  50% { transform: translateX(4px); }
-  75% { transform: translateX(-4px); }
-  100% { transform: translateX(0); }
-}
-
 .sub-section-box { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .sub-section-title { font-size: 0.72rem; font-weight: 700; color: var(--primary-color); letter-spacing: 0.5px; }
 
 .tags-container { display: flex; flex-direction: column; gap: 6px; }
 .tag { background: rgba(0, 242, 254, 0.12); border: 1px solid rgba(0, 242, 254, 0.3); color: var(--primary-color); padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.tag select { background: #080c14; color: #34d399; border: 1px solid #1e293b; padding: 3px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
 
 button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 0.78rem; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
 button:active { transform: scale(0.98); }
@@ -407,3 +407,20 @@ th, td { padding: 10px 12px; border-bottom: 1px solid var(--card-border); }
 th { color: var(--text-muted); font-weight: 600; background: rgba(15, 23, 42, 0.4); }
 
 .toast { position: fixed; bottom: 24px; right: 24px; background: var(--success-color); color: #fff; font-weight: 600; padding: 12px 22px; border-radius: 10px; display: none; font-size: 0.82rem; z-index: 1000; box-shadow: 0 8px 25px rgba(0,0,0,0.4); animation: fadeIn 0.3s ease; }
+
+/* FOOTER TASARIMI */
+.app-footer {
+  text-align: center;
+  padding: 14px;
+  background: var(--card-bg);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+.app-footer span {
+  color: var(--primary-color);
+  font-weight: 600;
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PEB ─ Rapor Paneli</title>
+  <title>PEB ─ 2026 Dispeç Paneli</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏛️</text></svg>">
   <link rel="stylesheet" href="styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
             <circle cx="50" cy="50" r="39" fill="none" stroke="#4facfe" stroke-width="1.5" stroke-dasharray="4 2"/>
             <path d="M50 20 L58 40 L78 42 L62 56 L67 76 L50 64 L33 76 L38 56 L22 42 L42 40 Z" fill="#00f2fe" stroke="#0284c7" stroke-width="1"/>
             <circle cx="50" cy="50" r="8" fill="#111827" stroke="#00f2fe" stroke-width="2"/>
-            <text x="50" y="88" font-family="sans-serif" font-size="7" font-weight="900" text-anchor="middle" fill="#4facfe" letter-spacing="0.5">LOS SANTOS</text>
+            <text x="50" y="88" font-family="sans-serif" font-size="7" font-weight="900" text-anchor="middle" fill="#4facfe" letter-spacing="0.5">LOS ANGELES</text>
           </svg>
         </div>
         <div>
@@ -114,12 +114,15 @@
           </div>
 
           <div class="section-card purple-strip" style="margin-top:8px;">
-            <div class="section-title">🚗 Taşıt & Görev Türü Bilgisi</div>
+            <div class="section-title" style="display:flex; justify-content:space-between; align-items:center;">
+              <span>🚗 Taşıt & Görev Türü Bilgisi</span>
+              <span id="vehicleTypeWarning" class="warning-badge" style="display:none;">⚠️ Taşıt tipi seçilmedi!</span>
+            </div>
             <div class="form-row">
               <div class="form-group">
                 <label>Taşıt Tipi</label>
                 <div class="type-toggle">
-                  <button type="button" id="btnTypeCar" class="toggle-btn active">🚗 Araba</button>
+                  <button type="button" id="btnTypeCar" class="toggle-btn">🚗 Araba</button>
                   <button type="button" id="btnTypeMoto" class="toggle-btn">🏍️ Motosiklet</button>
                 </div>
               </div>
@@ -141,8 +144,8 @@
 
             <div class="form-row" style="margin-top:6px;">
               <div class="form-group">
-                <label>İhlal / Suç Gerekçeleri *</label>
-                <input type="text" id="respReasons" class="validate-req" placeholder="Örn: Hatalı Park / Kolluk Kuvvetlerinden Kaçmak">
+                <label>İhlal / Suç Gerekçeleri * <small style="color:var(--primary-color);">(Yazıldığında otomatik 418. Hatalı Park vb. tamamlar)</small></label>
+                <input type="text" id="respReasons" class="validate-req" placeholder="Örn: Hatalı Park" list="penalCodeDataList">
               </div>
             </div>
 
@@ -209,7 +212,7 @@
         </div>
 
         <!-- MODÜL 2: KAZA RAPORU -->
-        <div class="mod-content" id="mod-accident">
+        <div class="mod-content" id="mod-accident" style="display:none;">
           <div class="section-card blue-strip">
             <div class="section-title">💥 Kaza Tarihi & Saati *</div>
             <input type="datetime-local" id="accidentDateTime">
@@ -413,7 +416,7 @@
               </div>
             </div>
 
-            <div class="tab-content" id="tab-load">
+            <div class="tab-content" id="tab-load" style="display:none;">
               <div class="moto-info-banner">
                 💡 <strong>İpucu:</strong> Motosiklet yükleme prosedürünü görmek için sol taraftan Taşıt Tipini <strong>🏍️ Motosiklet</strong> olarak seçiniz.
               </div>
@@ -439,7 +442,7 @@
               </div>
             </div>
 
-            <div class="tab-content" id="tab-unload">
+            <div class="tab-content" id="tab-unload" style="display:none;">
               <div class="moto-info-banner">
                 💡 <strong>İpucu:</strong> Motosiklet indirme prosedürünü görmek için sol taraftan Taşıt Tipini <strong>🏍️ Motosiklet</strong> olarak seçiniz.
               </div>
@@ -466,7 +469,7 @@
       </section>
     </div>
 
-    <!-- DATALIST -->
+    <!-- DATALIST BÖLÜMÜ -->
     <datalist id="streetDataList">
       <option value="Alta Street"><option value="Power Street"><option value="Adam's Apple Boulevard">
       <option value="San Andreas Avenue"><option value="Integrity Way"><option value="Swiss Street">
@@ -512,6 +515,7 @@
 
     <datalist id="modelDataList">
       <option value="Bati 801"><option value="Pfister Comet S2"><option value="Vapid Stanier"><option value="Bravado Buffalo">
+      <option value="Vapid Dominator"><option value="Karin Sultan RS"><option value="Pegassi Zentorno"><option value="Declasse Granger">
     </datalist>
 
     <!-- GEÇMİŞ KAYITLAR -->
@@ -542,6 +546,12 @@
         </table>
       </div>
     </section>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <p>© 2026 City of Los Santos — Department of Public Works | Designed by <span>berkayykoksal</span></p>
+    </footer>
+
   </div>
 
   <div id="toast" class="toast">Metin Kopyalandı</div>
