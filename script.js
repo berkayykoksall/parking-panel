@@ -1,103 +1,5 @@
 document.addEventListener('contextmenu', event => event.preventDefault());
 
-const STREET_DISTRICT_MAP = {
-  'alta street': 'Pillbox Hill',
-  'alta st': 'Pillbox Hill',
-  'power street': 'Hawick',
-  'adam\'s apple boulevard': 'Pillbox Hill',
-  'san andreas avenue': 'Pillbox Hill',
-  'integrity way': 'Downtown',
-  'swiss street': 'Downtown',
-  'elgin avenue': 'Pillbox Hill',
-  'strawberry avenue': 'Strawberry',
-  'sinner street': 'Strawberry',
-  'little bighorn avenue': 'Strawberry',
-  'adee street': 'Strawberry',
-  'vespucci boulevard': 'Little Seoul',
-  'olympic freeway': 'Strawberry',
-  'del perro freeway': 'Del Perro',
-  'la puerta freeway': 'La Puerta',
-  'west eclipse boulevard': 'Vinewood Hills',
-  'eclipse boulevard': 'Vinewood',
-  'americano way': 'Vinewood Hills',
-  'sam austin drive': 'Vinewood Hills',
-  'cougar avenue': 'Del Perro',
-  'morningwood boulevard': 'Morningwood',
-  'perth street': 'Morningwood',
-  'prosperity street': 'Vespucci',
-  'liberty street': 'Vespucci',
-  'boulevard del perro': 'Del Perro',
-  'north rockford drive': 'Rockford Hills',
-  'marathon avenue': 'Rockford Hills',
-  'industry passage': 'Backlot City',
-  'movie star way': 'Backlot City',
-  'heritage way': 'Rockford Hills',
-  'dorset drive': 'Vinewood Hills',
-  'mad wayne thunder drive': 'Vinewood Hills',
-  'south boulevard del perro': 'Rockford Hills',
-  'rockford drive': 'Rockford Hills',
-  'portola drive': 'Rockford Hills',
-  'eastbourne way': 'Rockford Hills',
-  'abe milton parkway': 'Vinewood',
-  'carcer way': 'Vinewood',
-  'milton road': 'Vinewood Hills',
-  'hawick avenue': 'Hawick',
-  'san vitus boulevard': 'Vinewood',
-  'las lagunas boulevard': 'Vinewood',
-  'laguna place': 'Vinewood',
-  'occupation avenue': 'Vinewood',
-  'clinton avenue': 'Vinewood',
-  'mirror park boulevard': 'Mirror Park',
-  'york street': 'Mirror Park',
-  'tangerine street': 'Mirror Park',
-  'bridge street': 'Mirror Park',
-  'glory way': 'Mirror Park',
-  'popular street': 'La Mesa',
-  'nikola avenue': 'Mirror Park',
-  'west mirror drive': 'Mirror Park',
-  'east mirror drive': 'Mirror Park',
-  'mirror place': 'Mirror Park',
-  'utopia gardens': 'Mirror Park',
-  'innocence boulevard': 'South Los Santos',
-  'davis avenue': 'Davis',
-  'forum drive': 'Davis',
-  'grove street': 'Davis',
-  'covenant avenue': 'Davis',
-  'brougham avenue': 'Davis',
-  'macdonal street': 'South Los Santos',
-  'roy lowenstein boulevard': 'South Los Santos',
-  'jamestown street': 'South Los Santos',
-  'crusade road': 'South Los Santos',
-  'capital boulevard': 'East Los Santos',
-  'elysian fields freeway': 'Port of Los Santos',
-  'el rancho boulevard': 'East Los Santos',
-  'orchardville avenue': 'East Los Santos',
-  'dry dock street': 'Port of Los Santos',
-  'south shambles street': 'Port of Los Santos',
-  'chum. street': 'Port of Los Santos',
-  'hangar way': 'Port of Los Santos',
-  'buccaneer way': 'Port of Los Santos',
-  'magellan avenue': 'Vespucci',
-  'sandcastle way': 'Vespucci',
-  'bay city avenue': 'Vespucci',
-  'conquistador street': 'Vespucci',
-  'cortes street': 'Vespucci',
-  'vitus street': 'Vespucci',
-  'palomino avenue': 'Vespucci',
-  'imagination court': 'Vespucci',
-  'invention court': 'Vespucci',
-  'south rockford drive': 'Vespucci',
-  'aguja street': 'Vespucci',
-  'goma street': 'Vespucci',
-  'tug street': 'Vespucci',
-  'rub street': 'Vespucci',
-  'shank street': 'Little Seoul',
-  'dutch london street': 'Port of Los Santos',
-  'senora way': 'Grand Senora Desert',
-  'spanish avenue': 'West Vinewood',
-  'milton road': 'Vinewood Hills'
-};
-
 const LAPD_PHONETIC = {
   'A': 'Alpha', 'B': 'Boy', 'C': 'Charlie', 'D': 'David', 'E': 'Edward',
   'F': 'Frank', 'G': 'George', 'H': 'Henry', 'I': 'Ida', 'J': 'John',
@@ -108,15 +10,18 @@ const LAPD_PHONETIC = {
   '5': '5', '6': '6', '7': '7', '8': '8', '9': '9'
 };
 
+// 418 Hatalı Park ($1k, $2.5k, $5k) ve Diğer Yasa Maddeleri
 const SAN_ANDREAS_PENAL_CODES = [
-  { code: 'IC 418', name: '418. Hatalı Park', fine: 1000, impound: 1 }, 
+  { code: 'IC 418-1', name: '418. Hatalı Park (1. İhlal)', fine: 1000, impound: 1 }, 
+  { code: 'IC 418-2', name: '418. Hatalı Park (2. İhlal)', fine: 2500, impound: 1 }, 
+  { code: 'IC 418-3', name: '418. Hatalı Park (3. İhlal)', fine: 5000, impound: 1 }, 
   { code: 'IC 407', name: '407. Sigortasız Taşıt Sürüşü', fine: 5000, impound: 1 },
   { code: 'IC 406', name: '406. Kayıtsız Taşıt Sürüşü', fine: 5000, impound: 1 },
   { code: 'IC 115', name: '115. Kolluk Kuvvetlerinden Kaçmak', fine: 5000, impound: 10 },
   { code: 'IC 419', name: '419. Dikkatsiz Sürüş', fine: 2000, impound: 3 },
 ];
 
-let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Bati 801', 'Pfister Comet S2', 'Vapid Stanier', 'Bravado Buffalo'];
+let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['LCC Krust', 'Bati 801', 'Pfister Comet S2', 'Vapid Stanier', 'Bravado Buffalo'];
 let selectedPenalCodes = []; 
 let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isSoundEnabled = true;
@@ -129,8 +34,8 @@ let radioPrefix = '/r1';
 let sessionStats = { count: 0, fine: 0 };
 let vfineQueueIndex = 0;
 
-// Performans İyileştirmesi: Debounce Mantığı (İşlemci Yükünü Azaltır)
-function debounce(func, wait = 100) {
+// Performance Debounce (Kasma Önleyici)
+function debounce(func, wait = 80) {
   let timeout;
   return function (...args) {
     clearTimeout(timeout);
@@ -203,6 +108,7 @@ function resetFormStateCompletely() {
   document.getElementById('partnerName').value = '';
   document.getElementById('partnerBadge').value = '';
   document.getElementById('respPlate').value = '';
+  document.getElementById('respVin').value = '';
   document.getElementById('sahaPlateInput').value = '';
   document.getElementById('respModel').value = '';
   document.getElementById('respColor').value = '';
@@ -213,6 +119,12 @@ function resetFormStateCompletely() {
   document.getElementById('respImpoundDays').value = '10';
   document.getElementById('respDutyType').value = 'Çekici';
   document.getElementById('impoundDaysGroup').style.display = 'none';
+
+  const noPlateCheck = document.getElementById('noPlateCheck');
+  if (noPlateCheck) {
+    noPlateCheck.checked = false;
+    toggleVinMode(false);
+  }
 
   vehicleTypeSelected = null;
   document.getElementById('btnTypeCar')?.classList.remove('active');
@@ -257,7 +169,8 @@ function resetFormStateCompletely() {
   updatePhoneticDisplay('');
 }
 
-function handleStreetInput(streetInputId, regionInputId) {
+// Otomatik bölge tamamlama kaldırıldı, sadece baş harf büyük yapar
+function handleStreetInput(streetInputId) {
   const streetInput = document.getElementById(streetInputId);
   if (streetInput) {
     streetInput.addEventListener('input', (e) => {
@@ -266,12 +179,6 @@ function handleStreetInput(streetInputId, regionInputId) {
         const start = e.target.selectionStart;
         e.target.value = formatted;
         e.target.setSelectionRange(start, start);
-      }
-
-      const val = formatted.toLowerCase().trim();
-      if (STREET_DISTRICT_MAP[val]) {
-        const regionInput = document.getElementById(regionInputId);
-        if (regionInput) regionInput.value = STREET_DISTRICT_MAP[val];
       }
       debouncedUpdateResponder();
       debouncedUpdateAccident();
@@ -284,11 +191,6 @@ window.fillQuickLocation = function(streetName) {
   if (streetInput) {
     const formatted = toTitleCase(streetName);
     streetInput.value = formatted;
-    const cleanKey = formatted.toLowerCase().trim();
-    if (STREET_DISTRICT_MAP[cleanKey]) {
-      const regionInput = document.getElementById('region');
-      if (regionInput) regionInput.value = STREET_DISTRICT_MAP[cleanKey];
-    }
     updateResponderOutput();
     playRadioBeepSound();
   }
@@ -300,15 +202,27 @@ window.fillAccidentLocation = function(streetName, intersectionName) {
   if (accStreet && accIntersection) {
     accStreet.value = toTitleCase(streetName);
     accIntersection.value = toTitleCase(intersectionName);
-    const cleanKey = streetName.toLowerCase().trim();
-    if (STREET_DISTRICT_MAP[cleanKey]) {
-      const accRegion = document.getElementById('accRegion');
-      if (accRegion) accRegion.value = STREET_DISTRICT_MAP[cleanKey];
-    }
     updateAccidentReportOutput();
     playRadioBeepSound();
   }
 };
+
+function toggleVinMode(isPlakasis) {
+  const plateGroup = document.getElementById('plateInputGroup');
+  const vinGroup = document.getElementById('vinInputGroup');
+  const vinNotice = document.getElementById('vinHintNotice');
+
+  if (isPlakasis) {
+    if (plateGroup) plateGroup.style.display = 'none';
+    if (vinGroup) vinGroup.style.display = 'flex';
+    if (vinNotice) vinNotice.style.display = 'block';
+  } else {
+    if (plateGroup) plateGroup.style.display = 'flex';
+    if (vinGroup) vinGroup.style.display = 'none';
+    if (vinNotice) vinNotice.style.display = 'none';
+  }
+  updateResponderOutput();
+}
 
 function setupModuleTabs() {
   const modBtns = document.querySelectorAll('.mod-tab-btn');
@@ -396,8 +310,8 @@ function formatPenalReasonInput(val) {
 }
 
 function setupEventListeners() {
-  handleStreetInput('street', 'region');
-  handleStreetInput('accStreet', 'accRegion');
+  handleStreetInput('street');
+  handleStreetInput('accStreet');
 
   const agencyCards = document.querySelectorAll('#agencyGroup .radio-card');
   agencyCards.forEach(card => {
@@ -409,6 +323,23 @@ function setupEventListeners() {
       updateResponderOutput();
     });
   });
+
+  const noPlateCheck = document.getElementById('noPlateCheck');
+  if (noPlateCheck) {
+    noPlateCheck.addEventListener('change', (e) => {
+      toggleVinMode(e.target.checked);
+    });
+  }
+
+  const noPlateCheckVin = document.getElementById('noPlateCheckVin');
+  if (noPlateCheckVin) {
+    noPlateCheckVin.addEventListener('change', (e) => {
+      if (!e.target.checked) {
+        if (noPlateCheck) noPlateCheck.checked = false;
+        toggleVinMode(false);
+      }
+    });
+  }
 
   const sahaPlateInput = document.getElementById('sahaPlateInput');
   if (sahaPlateInput) {
@@ -464,8 +395,7 @@ function setupEventListeners() {
       const type = targetBtn.getAttribute('data-action');
       const rawEmote = getEmoteText(type);
       if (rawEmote) {
-        const activePrefix = ['htw_check', 'htw_ticket', 'envelope_place', 'eldiven'].includes(type) ? htwCommandPrefix : commandPrefix;
-        copyToClipboard(`${activePrefix} ${rawEmote}`);
+        copyToClipboard(`${rawEmote}`);
       }
     });
   });
@@ -540,6 +470,17 @@ function setupEventListeners() {
     });
   }
 
+  const respVin = document.getElementById('respVin');
+  if (respVin) {
+    respVin.addEventListener('input', (e) => {
+      const start = e.target.selectionStart;
+      const end = e.target.selectionEnd;
+      e.target.value = e.target.value.toUpperCase();
+      e.target.setSelectionRange(start, end);
+      debouncedUpdateResponder();
+    });
+  }
+
   const respDutyType = document.getElementById('respDutyType');
   const impoundDaysGroup = document.getElementById('impoundDaysGroup');
   if (respDutyType && impoundDaysGroup) {
@@ -562,7 +503,6 @@ function setupEventListeners() {
     });
   }
 
-  // Dinleyiciler Performans İçin Debounce İle Dinleniyor
   const responderInputs = document.querySelectorAll('#mod-responder input, #mod-responder select, #mod-responder textarea');
   responderInputs.forEach(el => {
     el.addEventListener('input', () => {
@@ -687,7 +627,7 @@ function setupEventListeners() {
   if (btnCopyVfine) {
     btnCopyVfine.addEventListener('click', () => {
       if (selectedPenalCodes.length === 0) {
-        copyToClipboard(`/vfine 1000 IC 418. Hatalı Park`);
+        copyToClipboard(`/vfine 1000 IC 418-1. Hatalı Park (1. İhlal)`);
         updateSessionStats(1000);
         return;
       }
@@ -705,14 +645,22 @@ function setupEventListeners() {
   const btnCopyTicketText = document.getElementById('btnCopyTicketText');
   if (btnCopyTicketText) {
     btnCopyTicketText.addEventListener('click', () => {
+      const isPlakasis = document.getElementById('noPlateCheck')?.checked;
       const sahaPlate = document.getElementById('sahaPlateInput')?.value.toUpperCase();
       const respPlate = document.getElementById('respPlate')?.value.toUpperCase();
-      const plate = sahaPlate || respPlate || 'PLAKASIZ';
+      const respVin = document.getElementById('respVin')?.value.toUpperCase();
+      
+      let identifier = 'PLAKASIZ';
+      if (isPlakasis && respVin) {
+        identifier = `VIN: ${respVin}`;
+      } else {
+        identifier = sahaPlate || respPlate || 'PLAKASIZ';
+      }
       
       const totalFineNum = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
       const penalNames = selectedPenalCodes.map(p => `${p.name} ($${p.fine.toLocaleString()})`).join(', ') || 'Genel İhlal';
       
-      const summaryText = `[PEB DOSYA ÖZETİ] Plaka: ${plate} | Toplam Ceza: $${totalFineNum.toLocaleString()} | Maddeler: ${penalNames}`;
+      const summaryText = `[PEB DOSYA ÖZETİ] Kimlik: ${identifier} | Toplam Ceza: $${totalFineNum.toLocaleString()} | Maddeler: ${penalNames}`;
       copyToClipboard(summaryText);
     });
   }
@@ -809,6 +757,7 @@ function getPhoneticPlate(plateStr) {
   return plateStr.toUpperCase().split('').map(char => LAPD_PHONETIC[char] || char).join('-');
 }
 
+// Birebir İstenen Çıktı Düzenine Sahip Responder Rapor Motoru
 function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || '---');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || '---');
@@ -829,8 +778,9 @@ function updateResponderOutput() {
   const partnerBadge = document.getElementById('partnerBadge')?.value.trim() || '---';
   const isNoPartner = document.getElementById('noPartnerCheck')?.checked;
 
+  const isPlakasis = document.getElementById('noPlateCheck')?.checked;
   const plate = document.getElementById('respPlate')?.value.trim().toUpperCase() || '---';
-  const phoneticPlate = getPhoneticPlate(plate);
+  const vinNum = document.getElementById('respVin')?.value.trim().toUpperCase() || '---';
   const model = document.getElementById('respModel')?.value.trim() || '---';
   
   let vehicleType = 'taşıt';
@@ -845,7 +795,7 @@ function updateResponderOutput() {
   
   let reasons = selectedPenalCodes.length > 0 
     ? selectedPenalCodes.map(p => p.name).join(' ve ') 
-    : (formattedReason || '418. Hatalı Park');
+    : (formattedReason || '418. Hatalı Park (1. İhlal)');
 
   let rawHQ = document.getElementById('respImpoundHQ')?.value.trim() || 'PWHQ';
   let cleanHQ = rawHQ.replace(/otoparkına|otoparkina|otoparka|otoparkı/gi, '').trim();
@@ -856,6 +806,15 @@ function updateResponderOutput() {
     partnerSentence = ` Ekip partnerim ${partnerBadge} seri numaralı ${partnerTitle} ${partnerName} ile birlikte bölgeye ulaşılarak talep doğrulanmıştır.`;
   }
 
+  // Plakalı / Plakasız (VIN) Tanımlaması
+  let vehicleIdentifierStr = "";
+  if (isPlakasis) {
+    vehicleIdentifierStr = `${model} model ve ${vinNum} şasi numaralı ${vehicleType}`;
+  } else {
+    const phoneticPlate = getPhoneticPlate(plate);
+    vehicleIdentifierStr = `${model} model ve ${phoneticPlate} plakalı ${vehicleType}`;
+  }
+
   let text = "";
   const outputArea = document.getElementById('respReportOutput');
 
@@ -863,23 +822,23 @@ function updateResponderOutput() {
     let persStr = ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.`;
 
     if (dutyType === 'El Koyma (İmpound)') {
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${model} model ve ${phoneticPlate} plakalı ${vehicleType} ${reasons} ihlali nedeniyle yasal işlem kapsamında ${impoundDays} gün süreyle muhafaza altına alınmış olup, ${formattedHQ} çekilmiştir.`;
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${vehicleIdentifierStr} ${reasons} ihlali nedeniyle yasal işlem kapsamında ${impoundDays} gün süreyle muhafaza altına alınmış olup, ${formattedHQ} çekilmiştir.`;
     } else if (dutyType === 'Hizmet Durdurma') {
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} İlgili mevzuat ve ${reasons} ihlali gereğince ${phoneticPlate} plakalı ${vehicleType}'ın hizmeti durdurulmuştur.`;
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} İlgili mevzuat ve ${reasons} ihlali gereğince ${vehicleIdentifierStr}'ın hizmeti durdurulmuştur.`;
     } else if (dutyType === 'Bakım') {
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${model} model ve ${phoneticPlate} plakalı ${vehicleType} üzerinde gerekli teknik bakım ve onarım işlemleri gerçekleştirilmiştir.`;
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${vehicleIdentifierStr} üzerinde gerekli teknik bakım ve onarım işlemleri gerçekleştirilmiştir.`;
     } else {
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${model} model ve ${phoneticPlate} plakalı ${vehicleType} ${reasons} ihlali nedeniyle ${formattedHQ} çekilmiştir.`;
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${vehicleIdentifierStr} ${reasons} ihlali nedeniyle ${formattedHQ} çekilmiştir.`;
     }
   } else {
     if (dutyType === 'El Koyma (İmpound)') {
-      text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${phoneticPlate} plakalı ${model} ${vehicleType}, ${reasons} sebebiyle ${impoundDays} gün süreyle ${formattedHQ} el konuldu.`;
+      text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${vehicleIdentifierStr}, ${reasons} sebebiyle ${impoundDays} gün süreyle ${formattedHQ} el konuldu.`;
     } else if (dutyType === 'Hizmet Durdurma') {
-      text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${phoneticPlate} plakalı ${vehicleType}, ${reasons} sebebiyle hizmetten men edildi.`;
+      text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${vehicleIdentifierStr}, ${reasons} sebebiyle hizmetten men edildi.`;
     } else if (dutyType === 'Bakım') {
-      text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${phoneticPlate} plakalı ${vehicleType} bakıma alındı.`;
+      text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${vehicleIdentifierStr} bakıma alındı.`;
     } else {
-      text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${phoneticPlate} plakalı ${model} ${vehicleType}, ${reasons} nedeniyle ${formattedHQ} çekildi.`;
+      text = `${street} (${region}) - ${agency} çağrısı (${responderCode}). ${vehicleIdentifierStr}, ${reasons} nedeniyle ${formattedHQ} çekildi.`;
     }
   }
   
@@ -953,6 +912,7 @@ function updateShiftStatsDisplay() {
   if (statFine) statFine.textContent = `$${sessionStats.fine.toLocaleString()}`;
 }
 
+// Birebir İstenen Özel Operasyon Emoteleri
 function getEmoteText(type) {
   const sahaPlate = document.getElementById('sahaPlateInput')?.value.trim().toUpperCase();
   const respPlate = document.getElementById('respPlate')?.value.trim().toUpperCase();
@@ -960,36 +920,68 @@ function getEmoteText(type) {
   
   const isMoto = vehicleTypeSelected === 'moto';
   switch(type) {
-    case 'htw_check': return `belindeki kılıftan HTW el terminalini çıkarır, ekranını aktif ederek ${plate} plakalı taşıta ait geçmiş ceza kayıtlarını veritabanından sorgular.`;
-    case 'htw_ticket': return `HTW cihazı üzerindeki entegre termal yazıcıdan çıkan ceza makbuzunu ve dökümü dikkatlice koparır, sarı ceza zarfının içerisine yerleştirip ağzını kapatır.`;
-    case 'envelope_place': return isMoto ? `elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` : `aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfını sileceğin altına sıkıştırıp sabitler.`;
-    case 'eldiven': return 'kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
+    case 'htw_check': 
+      return `/me belindeki kılıftan HTW el terminalini çıkarır, ekranını aktif ederek ${plate} plakalı taşıta ait geçmiş ceza kayıtlarını veritabanından sorgular.`;
+    case 'htw_ticket': 
+      return `/me HTW cihazı üzerindeki entegre termal yazıcıdan çıkan ceza makbuzunu ve dökümü dikkatlice koparır, sarı ceza zarfının içerisine yerleştirip ağzını kapatır.`;
+    case 'envelope_place': 
+      return isMoto 
+        ? `/me elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` 
+        : `/me aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfını sileceğin altına sıkıştırıp sabitler.`;
+    case 'eldiven': 
+      return '/me kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
     
-    case 'car_winch_hook': return 'aracın tamponundaki koruma kapağını çıkarır, çekici dolabından aldığı çekme halkasını yuvasına çevirerek kilitler ve vinç kancasını takar.';
-    case 'car_dolly_place': return 'çekici bölmesinden kaydırma takozlarını alır, çekim sırasında tekerleklerin zarar görmemesi adına lastiklerin altına yerleştirir.';
-    case 'car_winch_pull': return 'uzaktan kumandalı vinç anahtarının düğmesine basarak elektrikli vinç motorunu çalıştırır ve aracı yavaşça platform üzerine çeker.';
-    case 'car_straps': return 'çekici dolabından gergi kayışlarını alır, aracın tekerleklerine dolayarak spanzet mekanizmasıyla sıkıca gerer ve aracı sabitler.';
-    case 'car_safety_chain': return 'çelik emniyet zincirlerini aracın aks kısmına bağlayarak taşıma sırasındaki olası kaymaları önlemek adına kilitler.';
-    case 'car_unload_straps': return 'aracın lastiklerindeki spanzetlerin mekanizmasını gevşeterek söker ve alt emniyet zincirlerini boşa çıkarır.';
-    case 'car_unload_winch': return 'vinç motorunu ters yönde çalıştırıp çelik halatı salarak aracın platform üzerinden zemine yavaşça inmesini sağlar.';
-    case 'car_unload_finish': return 'lastik altındaki kaydırma takozlarını ve vinç kancasını çıkarıp yerlerine koyduktan sonra sürücü kabinine geçer.';
+    // Motosiklet Yükleme (Tam Liste)
+    case 'moto_load_full': 
+      return `/me motorun ön kısmına doğru eğilir.
+/me ön tekerin hizasını kontrol ederek çekme noktalarını inceler.
+/me gidonun düz konumda olduğundan emin olur.
+/me motoru dik konumda tutmak için yan sehpayı kapatır.
+/me çekicinin arka kısmına yürüyerek çekme motorunun yanına gelir.
+/me çelik çekme kancasını eline alır, kancayı motorun ön sabitleme noktasından geçirir.
+/me kaydırma rampasını çekici platformuna yerleştirir.
+/me çekme motorunu çalıştırır, motoru yavaş ve kontrollü şekilde platforma doğru çeker.
+/me motor platforma çıktığında ön tekeri sabitleme yuvasına oturtur.
+/me ön teker için gergi kayışlarını çapraz şekilde bağlar.
+/me arka şase kısmına gergi kayışlarını yerleştirir.
+/me kayışları sıkarak motorun dik ve sabit durduğunu kontrol eder.
+/me gidon ve süspansiyon boşluğunu son kez kontrol eder.
+/do Motor çekiciye güvenli ve dengeli şekilde sabitlenmiştir.`;
     
-    case 'moto_prep': return 'çekicinin arka kısmındaki tekerlek yuvası aparatının takılı ve kilitli olduğunu kontrol eder.';
-    case 'moto_push': return 'motosikleti gidonundan tutarak dik konuma getirir ve platformdaki tekerlek yuvasına oturtur.';
-    case 'moto_straps': return 'çatal sabitleyici ile gergi kayışlarını motorun her iki yanına bağlayıp spanzetle sıkarak devrilmesini önler.';
-    case 'moto_unload_straps': return 'motosikletin her iki yanındaki gergi kayışları ve çatal sabitleyiciyi sökerek çekici dolabına koyar.';
-    case 'moto_unload_chock': return 'ön tekerleği sıkıştıran tekerlek yuvası aparatının kilit mekanizmasını boşa çıkarır.';
-    case 'moto_unload_push': return 'motosikleti gidonundan tutarak dengeler, dikkatli bir şekilde geri iterek zemine indirir ve yan ayağını açar.';
+    // Araba Yükleme (Tam Liste)
+    case 'car_load_full': 
+      return `/me aracın ön/arka tamponuna doğru eğilir.
+/me baş parmağıyla çekme halkası kapağına bastırarak kapağı çıkarır.
+/me çekme halkasını yuvasına yerleştirip saat yönünde çevirerek sabitler.
+/me çekicinin arka kısmına yürüyerek çekme motorunun yanına gelir.
+/me çelik çekme kancasını eline alır, kancayı araca takılı olan çekme halkasından geçirir.
+/me kaydırma takozlarını alır, aracın ön tekerleklerinin altına kaydırma takozlarını yerleştirir.
+/me takozların sağlam oturduğunu kontrol eder.
+/me çekme motorunu çalıştırır, aracı yavaşça çekici platformuna doğru çeker.
+/me aracın her bir tekerleğine gergi kayışlarını yerleştirir.
+/me kayışları sıkarak aracın sabitlendiğinden emin olur.
+/do Araç çekiciye güvenli şekilde sabitlenmiştir.`;
+
+    // İmpound / İndirme Emotesi
+    case 'impound_unload_full': 
+      return `/me aracın tekerleklerindeki gergi kayışlarını gevşetir.
+/me kayışları dikkatlice söker.
+/me çekme motorunun kumandasını eline alır.
+/me aracı yavaşça çekici platformundan aşağı indirir.`;
+
     default: return '';
   }
 }
 
 function saveResponderRecord() {
+  const isPlakasis = document.getElementById('noPlateCheck')?.checked;
   const plate = document.getElementById('respPlate')?.value.toUpperCase() || 'PLAKASIZ';
+  const vin = document.getElementById('respVin')?.value.toUpperCase();
   const model = document.getElementById('respModel')?.value || 'Bilinmiyor';
+  
   const record = {
     id: Date.now(),
-    plate: plate,
+    plate: isPlakasis ? `VIN: ${vin}` : plate,
     model: model,
     duty: 'Responder Çağrısı',
     agency: document.querySelector('input[name="agency"]:checked')?.value || 'LSPD',

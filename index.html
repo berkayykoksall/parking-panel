@@ -77,11 +77,11 @@
             <div class="form-row" style="margin-top:6px;">
               <div class="form-group">
                 <label id="agencyPersonLabel">Çağrıyı Yapan Personel *</label>
-                <input type="text" id="respAgencyPersonName" class="validate-req" placeholder="Örn: John Doe">
+                <input type="text" id="respAgencyPersonName" class="validate-req" placeholder="Örn: Micheal Hollenbeck">
               </div>
               <div class="form-group">
                 <label>Personel Seri Numarası *</label>
-                <input type="text" id="respAgencyPersonBadge" class="validate-req" placeholder="Örn: 12345">
+                <input type="text" id="respAgencyPersonBadge" class="validate-req" placeholder="Örn: 56959">
               </div>
             </div>
           </div>
@@ -143,24 +143,35 @@
 
             <div class="form-row" style="margin-top:6px;">
               <div class="form-group">
-                <label>İhlal / Suç Gerekçeleri * <small style="color:var(--primary-color);">(Yazıldığında otomatik 418. Hatalı Park vb. tamamlar)</small></label>
+                <label>İhlal / Suç Gerekçeleri *</label>
                 <input type="text" id="respReasons" class="validate-req" placeholder="Örn: Hatalı Park" list="penalCodeDataList">
               </div>
             </div>
 
             <div class="form-row" style="margin-top:6px;">
-              <div class="form-group">
+              <div class="form-group" id="plateInputGroup">
                 <label>Plaka * <span style="font-size:0.7rem; color:var(--primary-color);"><input type="checkbox" id="noPlateCheck"> Plakasız</span></label>
                 <input type="text" id="respPlate" class="validate-req" placeholder="Örn: UCR711">
               </div>
+              
+              <!-- DİNAMİK VIN ALANI -->
+              <div class="form-group" id="vinInputGroup" style="display:none;">
+                <label style="color:#f59e0b;">VIN / Şasi Numarası * <span style="font-size:0.7rem; color:var(--primary-color);"><input type="checkbox" id="noPlateCheckVin" checked> Plakasız</span></label>
+                <input type="text" id="respVin" placeholder="Örn: 3TASW6FKF1FNVCJY" style="border-color:#f59e0b;">
+              </div>
+
               <div class="form-group">
                 <label>Marka / Model</label>
-                <input type="text" id="respModel" placeholder="Örn: Bati 801" list="modelDataList">
+                <input type="text" id="respModel" placeholder="Örn: LCC Krust" list="modelDataList">
               </div>
               <div class="form-group">
                 <label>Renk</label>
                 <input type="text" id="respColor" placeholder="Örn: Gri">
               </div>
+            </div>
+            
+            <div id="vinHintNotice" class="moto-info-banner" style="display:none; margin-top:6px; background:rgba(245, 158, 11, 0.1); border-color:rgba(245, 158, 11, 0.3); color:#fcd34d;">
+              💡 <strong>Bilgi:</strong> Kayıtsız araçlarda VIN numarasına <code>/copyvin</code> komutunu kullanarak ulaşabilirsiniz.
             </div>
           </div>
 
@@ -168,20 +179,20 @@
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <div class="section-title">📍 Konum ve Otopark Bilgisi</div>
               <div class="quick-location-pills">
-                <span class="quick-loc-pill" onclick="fillQuickLocation('alta street')">📍 Alta St</span>
-                <span class="quick-loc-pill" onclick="fillQuickLocation('elgin avenue')">📍 Elgin Ave</span>
-                <span class="quick-loc-pill" onclick="fillQuickLocation('milton road')">📍 Milton Rd</span>
-                <span class="quick-loc-pill" onclick="fillQuickLocation('spanish avenue')">📍 Spanish Ave</span>
+                <span class="quick-loc-pill" onclick="fillQuickLocation('Alta Street')">📍 Alta St</span>
+                <span class="quick-loc-pill" onclick="fillQuickLocation('Elgin Avenue')">📍 Elgin Ave</span>
+                <span class="quick-loc-pill" onclick="fillQuickLocation('Milton Road')">📍 Milton Rd</span>
+                <span class="quick-loc-pill" onclick="fillQuickLocation('Spanish Avenue')">📍 Spanish Ave</span>
               </div>
             </div>
             <div class="form-row" style="margin-top:4px;">
               <div class="form-group">
                 <label>Cadde / Sokak *</label>
-                <input type="text" id="street" class="validate-req" placeholder="Örn: Spanish Avenue" list="streetDataList">
+                <input type="text" id="street" class="validate-req" placeholder="Örn: Alta Street" list="streetDataList">
               </div>
               <div class="form-group">
                 <label>Bölge *</label>
-                <input type="text" id="region" class="validate-req" placeholder="Örn: West Vinewood" list="regionDataList">
+                <input type="text" id="region" class="validate-req" placeholder="Örn: Hawick" list="regionDataList">
               </div>
               <div class="form-group">
                 <label>Çağrı Kodu *</label>
@@ -366,10 +377,13 @@
             <button class="btn-emote" data-action="eldiven">🧤 Eldivenleri Tak</button>
           </div>
 
+          <!-- 418 KADEMELİ CEZA BUTONLARI ($1.000 / $2.500 / $5.000) -->
           <div class="quick-penal-badges-box">
-            <span class="quick-badge-pill" onclick="addQuickPenal('406. Kayıtsız Taşıt Sürüşü')"><span class="dot red"></span> 406. Kayıtsız Taşıt</span>
-            <span class="quick-badge-pill" onclick="addQuickPenal('407. Sigortasız Taşıt Sürüşü')"><span class="dot red"></span> 407. Sigortasız Taşıt</span>                        
-            <span class="quick-badge-pill" onclick="addQuickPenal('418. Hatalı Park')"><span class="dot grey"></span> 418. Hatalı Park</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('418-1. Hatalı Park (1. İhlal)')"><span class="dot grey"></span> 418-1 ($1k)</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('418-2. Hatalı Park (2. İhlal)')"><span class="dot grey"></span> 418-2 ($2.5k)</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('418-3. Hatalı Park (3. İhlal)')"><span class="dot grey"></span> 418-3 ($5k)</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('406. Kayıtsız Taşıt Sürüşü')"><span class="dot red"></span> 406. Kayıtsız</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('407. Sigortasız Taşıt Sürüşü')"><span class="dot red"></span> 407. Sigortasız</span>
           </div>
 
           <div class="input-with-btn" style="margin-top: 4px;">
@@ -410,11 +424,11 @@
           <div class="tabs-header">
             <button class="tab-btn active" data-tab="tab-radio">📻 Telsiz</button>
             <button class="tab-btn" data-tab="tab-load">📥 Yükleme</button>
-            <button class="tab-btn" data-tab="tab-unload">📤 İndirme</button>
+            <button class="tab-btn" data-tab="tab-unload">📤 İndirme / İmpound</button>
           </div>
 
           <div class="tabs-body">
-            <!-- TELSİZ SEKMESİ (5 Butonlu Yapı) -->
+            <!-- TELSİZ SEKMESİ -->
             <div class="tab-content active" id="tab-radio">
               <div class="action-buttons" id="radioBtnGroup">
                 <button id="btnRadioDispatch" class="btn-action">1. PWHQ Yönelim & Çağrılara Kapalı</button>
@@ -427,49 +441,23 @@
 
             <!-- YÜKLEME SEKMESİ -->
             <div class="tab-content" id="tab-load" style="display:none;">
-              <div class="moto-info-banner">
-                💡 <strong>İpucu:</strong> Motosiklet yükleme prosedürünü görmek için sol taraftan Taşıt Tipini <strong>🏍️ Motosiklet</strong> olarak seçiniz.
-              </div>
-
               <div class="car-only">
                 <div class="emote-grid">
-                  <button class="btn-emote" data-action="car_winch_hook">1. Vinç Kancasını Tak</button>
-                  <button class="btn-emote" data-action="car_dolly_place">2. Kaydırma Takozlarını Koy</button>
-                  <button class="btn-emote" data-action="car_winch_pull">3. Aracı Kasaya Çek</button>
-                  <button class="btn-emote" data-action="car_straps">4. Spanzetleri Bağla</button>
-                  <button class="btn-emote" data-action="car_safety_chain">5. Emniyet Zincirini Bağla</button>
+                  <button class="btn-emote" data-action="car_load_full">🚗 Araba Yükleme Emotesi</button>
                 </div>
               </div>
 
               <div class="moto-only" style="display:none;">
                 <div class="emote-grid">
-                  <button class="btn-emote" data-action="moto_prep">1. Tekerlek Yuvasını Kontrol Et</button>
-                  <button class="btn-emote" data-action="moto_push">2. Motoru Dik Konuma Getir ve İt</button>
-                  <button class="btn-emote" data-action="moto_straps">3. Gergi Kayışı ve Sabitleyici Tak</button>
+                  <button class="btn-emote" data-action="moto_load_full">🏍️ Motosiklet Yükleme Emotesi</button>
                 </div>
               </div>
             </div>
 
             <!-- İNDİRME SEKMESİ -->
             <div class="tab-content" id="tab-unload" style="display:none;">
-              <div class="moto-info-banner">
-                💡 <strong>İpucu:</strong> Motosiklet indirme prosedürünü görmek için sol taraftan Taşıt Tipini <strong>🏍️ Motosiklet</strong> olarak seçiniz.
-              </div>
-
-              <div class="car-only">
-                <div class="emote-grid">
-                  <button class="btn-emote" data-action="car_unload_straps">1. Spanzet ve Zinciri Sök</button>
-                  <button class="btn-emote" data-action="car_unload_winch">2. Vinci Sal ve Aracı İndir</button>
-                  <button class="btn-emote" data-action="car_unload_finish">3. Takoz ve Kancayı Çıkar</button>
-                </div>
-              </div>
-
-              <div class="moto-only" style="display:none;">
-                <div class="emote-grid">
-                  <button class="btn-emote" data-action="moto_unload_straps">1. Kayışları ve Sabitleyiciyi Sök</button>
-                  <button class="btn-emote" data-action="moto_unload_chock">2. Aparat Kilidini Aç</button>
-                  <button class="btn-emote" data-action="moto_unload_push">3. Motoru İndir ve Ayağı Aç</button>
-                </div>
+              <div class="emote-grid">
+                <button class="btn-emote" data-action="impound_unload_full">📦 İmpound / İndirme Emotesi</button>
               </div>
             </div>
           </div>
@@ -514,15 +502,15 @@
     </datalist>
 
     <datalist id="regionDataList">
-      <option value="Pillbox Hill"><option value="Downtown"><option value="Rockford Hills">
+      <option value="Hawick"><option value="Pillbox Hill"><option value="Downtown"><option value="Rockford Hills">
       <option value="Backlot City"><option value="Vinewood"><option value="Vespucci">
       <option value="Little Seoul"><option value="South Los Santos"><option value="Port of Los Santos">
       <option value="East Los Santos"><option value="Mirror Park"><option value="Grand Senora Desert">
-      <option value="Hawick"><option value="Vinewood Hills"><option value="Del Perro"><option value="Davis">
+      <option value="Vinewood Hills"><option value="Del Perro"><option value="Davis">
     </datalist>
 
     <datalist id="modelDataList">
-      <option value="Bati 801"><option value="Pfister Comet S2"><option value="Vapid Stanier"><option value="Bravado Buffalo">
+      <option value="LCC Krust"><option value="Bati 801"><option value="Pfister Comet S2"><option value="Vapid Stanier"><option value="Bravado Buffalo">
       <option value="Vapid Dominator"><option value="Karin Sultan RS"><option value="Pegassi Zentorno"><option value="Declasse Granger">
     </datalist>
 
@@ -541,7 +529,7 @@
         <table id="recordsTable">
           <thead>
             <tr>
-              <th>Plaka</th>
+              <th>Plaka / VIN</th>
               <th>Marka / Model</th>
               <th>Görev / Tür</th>
               <th>Kurum</th>
