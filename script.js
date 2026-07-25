@@ -127,7 +127,7 @@ const SAN_ANDREAS_PENAL_CODES = [
 
 let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Pfister Comet S2 Cabrio', 'Vapid Stanier', 'Bravado Buffalo'];
 let selectedViolations = [];
-let selectedPenalCodes = []; // { code, name, fine, impound, tier }
+let selectedPenalCodes = []; 
 let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isSoundEnabled = true;
 let isMotorcycle = false;
@@ -564,7 +564,7 @@ function setupEventListeners() {
     }
   });
 
-  // /vfine İstenen Format: /vfine PARA IC KANUN BAŞLIĞI ($ işaretsiz)
+  // /vfine İstenen Format: /vfine 1000 IC 418. Hatalı Park ($ işaretsiz)
   const btnCopyVfine = document.getElementById('btnCopyVfine');
   if (btnCopyVfine) {
     btnCopyVfine.addEventListener('click', () => {
@@ -578,7 +578,7 @@ function setupEventListeners() {
     });
   }
 
-  // "Not Kopyala" yerine: 📋 Dosya/Rapor Özeti Kopyala
+  // 📋 Dosya/Rapor Özeti Kopyala Butonu
   const btnCopyTicketText = document.getElementById('btnCopyTicketText');
   if (btnCopyTicketText) {
     btnCopyTicketText.addEventListener('click', () => {
@@ -623,13 +623,11 @@ function calculateFinesAndImpound() {
 
 window.addQuickPenal = function(nameVal) {
   if (!nameVal) return;
-  // Temel ismi yakala (Örn: "IC 418. Hatalı Park")
   let cleanName = nameVal.split('(')[0].trim();
   const foundBase = SAN_ANDREAS_PENAL_CODES.find(p => cleanName.toLowerCase().includes(p.code.toLowerCase()));
   
   const baseObj = foundBase || { code: 'IC-CUSTOM', name: cleanName, fine: 1000, impound: 1 };
   
-  // Aynı kod zaten eklendiyse ekleme
   if (selectedPenalCodes.some(p => p.name === baseObj.name)) return;
 
   const newPenalItem = {
@@ -646,7 +644,6 @@ window.addQuickPenal = function(nameVal) {
   playRadioBeepSound();
 };
 
-// Tek Tuşla İhlal Derecesi (1. İhlal, 2. İhlal vb.) Değiştirme Fonksiyonu
 window.updatePenalTier = function(code, tierVal) {
   const item = selectedPenalCodes.find(p => p.code === code);
   if (!item) return;
@@ -654,12 +651,11 @@ window.updatePenalTier = function(code, tierVal) {
   tierVal = parseInt(tierVal);
   item.tier = tierVal;
 
-  // Dereceye göre örnek fiyatlandırma çarpanı (1. İhlal: $1000, 2. İhlal: $2500, 3.+ İhlal: $5000 vb.)
   let baseFine = 1000;
   if (item.code === 'IC 407' || item.code === 'IC 406') baseFine = 5000;
 
   if (tierVal === 1) item.fine = baseFine;
-  else if (tierVal === 2) item.fine = baseFine * 2.5;
+  else if (tierVal === 2) item.fine = baseFine * 2.5; // Örn: 2500
   else item.fine = baseFine * 5;
 
   renderPenalCodeTags();
