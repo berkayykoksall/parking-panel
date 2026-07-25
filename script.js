@@ -147,15 +147,11 @@ function playRadioBeepSound() {
 }
 
 function startLiveClock() {
+  const clockEl = document.getElementById('liveClockText');
   function updateClock() {
     const now = new Date();
-    const hours = now.getHours();
-    if (hours >= 0 && hours < 6) {
-      document.body.classList.add('dimmer-mode');
-    }
     const dateStr = now.toLocaleDateString('tr-TR');
     const timeStr = now.toLocaleTimeString('tr-TR', { hour12: false });
-    const clockEl = document.getElementById('liveClockText');
     if (clockEl) clockEl.textContent = `${dateStr} — ${timeStr}`;
   }
   setInterval(updateClock, 1000);
@@ -655,13 +651,13 @@ function setupEventListeners() {
     });
   }
 
-  // Telsiz Anonsları (/r1 ile başlayan ve baş harfleri küçük metinler)
+  // Telsiz Anonsları (/r1 ile başlayan metinler)
   const radioButtons = [
-    { id: 'btnRadioDispatch', text: `PWHQ otoparkına yönelip çekici talebine yöneliyor. Üniteyi çağrılara kapalı gösterin.` },
-    { id: 'btnRadioArrivalAndStart', text: `çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. İlgili aracın yükleme işlemlerine başlıyor.` },
-    { id: 'btnRadioFlatbedFinish', text: `araç çekim işlemleri tamamlandı. PWHQ otoparkına yönelim sağlıyor.` },
-    { id: 'btnRadioPwhqArrived', text: `PWHQ otoparkına varış sağlandı. Araç indirme işlemleri için araç dışı.` },
-    { id: 'btnRadioBackToPatrol', text: `araç çekim işlemleri sonrası tekrardan sahaya katılıyor. Çağrılara açık gösterin.` }
+    { id: 'btnRadioDispatch', text: `PWHQ otoparkına yönelip çekici talebine yöneliyor, üniteyi çağrılara kapalı gösterin.` },
+    { id: 'btnRadioArrivalAndStart', text: `çekici talebi konumuna ulaşıldı, araç dışı bildiriyor, ilgili aracın yükleme işlemlerine başlıyor.` },
+    { id: 'btnRadioFlatbedFinish', text: `araç çekim işlemleri tamamlandı, PWHQ otoparkına yönelim sağlıyor.` },
+    { id: 'btnRadioPwhqArrived', text: `PWHQ otoparkına varış sağlandı, araç indirme işlemleri için araç dışı.` },
+    { id: 'btnRadioBackToPatrol', text: `araç çekim işlemleri sonrası, tekrardan sahaya katılıyor. çağrılara açık gösterin.` }
   ];
 
   radioButtons.forEach(item => {
@@ -723,14 +719,6 @@ function setupEventListeners() {
     soundToggleBtn.addEventListener('click', () => {
       isSoundEnabled = !isSoundEnabled;
       soundToggleBtn.textContent = isSoundEnabled ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
-      playRadioBeepSound();
-    });
-  }
-
-  const dimmerToggleBtn = document.getElementById('dimmerToggleBtn');
-  if (dimmerToggleBtn) {
-    dimmerToggleBtn.addEventListener('click', () => {
-      document.body.classList.toggle('dimmer-mode');
       playRadioBeepSound();
     });
   }
@@ -953,7 +941,6 @@ function updateShiftStatsDisplay() {
   if (statFine) statFine.textContent = `$${sessionStats.fine.toLocaleString()}`;
 }
 
-// Emote Metinleri
 function getEmoteText(type) {
   const sahaPlate = document.getElementById('sahaPlateInput')?.value.trim().toUpperCase();
   const respPlate = document.getElementById('respPlate')?.value.trim().toUpperCase();
