@@ -279,7 +279,7 @@ window.fillAccidentLocation = function(streetName, intersectionName) {
   }
 };
 
-// 2. Kaza Raporu Sekmesinin Çalışmama Sorununun Çözümü (Sağlamlaştırılmış Tab Geçiş Mantığı)
+// 1. Kaza Raporu Sekmesi ve Sekme Geçişlerinin Onarımı
 function setupModuleTabs() {
   const modBtns = document.querySelectorAll('.mod-tab-btn');
   modBtns.forEach(btn => {
@@ -462,7 +462,7 @@ function setupEventListeners() {
     });
   }
 
-  // 1. Çıktı Üretiminin Durması Sorununun Çözümü (Tüm Input/Select Olaylarını Canlı Dinleme)
+  // 2. Çıktı Üretmeme Sorununun Kesin Çözümü (Tüm Alanlar İçin Event Dinleyicileri)
   const responderInputs = document.querySelectorAll('#mod-responder input, #mod-responder select, #mod-responder textarea');
   responderInputs.forEach(el => {
     el.addEventListener('input', () => {
@@ -826,6 +826,7 @@ function getPhoneticPlate(plateStr) {
   return plateStr.toUpperCase().split('').map(char => LAPD_PHONETIC[char] || char).join('-');
 }
 
+// 4. Görev Türüne Göre Değişken Çıktılar & Otopark / Plaka Kuralları Düzeltilmiş Motoru
 function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || '---');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || '---');
@@ -892,6 +893,15 @@ function updateResponderOutput() {
   }
   updatePhoneticDisplay(plate);
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const respOut = document.getElementById('respReportOutput');
+  if (respOut) {
+    respOut.addEventListener('input', () => {
+      respOut.dataset.manualEdited = "true";
+    });
+  }
+});
 
 function updateAccidentReportOutput() {
   const street = toTitleCase(document.getElementById('accStreet')?.value.trim() || '');
@@ -1043,7 +1053,7 @@ function renderRecordsTable(filterQuery = '') {
       <td>${rec.region}</td>
       <td><small>${rec.report.substring(0, 45)}...</small></td>
       <td>
-        <button onclick="copyToClipboard('${rec.report.replace(/'/g, "\'")}')" class="btn-secondary" style="padding:3px 7px;" title="Kopyala">📋</button>
+        <button onclick="copyToClipboard('${rec.report.replace(/'/g, "\\'")}')" class="btn-secondary" style="padding:3px 7px;" title="Kopyala">📋</button>
         <button onclick="deleteRecord(${rec.id})" class="btn-secondary" style="padding:3px 7px; background:#dc2626;" title="Sil">🗑️</button>
       </td>
     `;
