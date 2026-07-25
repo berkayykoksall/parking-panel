@@ -137,7 +137,7 @@
               </div>
               <div class="form-group" id="impoundDaysGroup" style="display:none;">
                 <label>El Konulma Süresi (Gün) *</label>
-                <input type="number" id="respImpoundDays" value="10" min="1" max="90">
+                <input type="number" id="respImpoundDays" value="1" min="1" max="90">
               </div>
             </div>
 
@@ -170,8 +170,9 @@
               </div>
             </div>
             
-            <div id="vinHintNotice" class="moto-info-banner" style="display:none; margin-top:6px; background:rgba(245, 158, 11, 0.1); border-color:rgba(245, 158, 11, 0.3); color:#fcd34d;">
-              💡 <strong>Bilgi:</strong> Kayıtsız araçlarda VIN numarasına <code>/copy vin</code> komutunu kullanarak ulaşabilirsiniz.
+            <div id="vinHintNotice" class="moto-info-banner" style="display:none; margin-top:6px; background:rgba(245, 158, 11, 0.1); border:1px solid rgba(245, 158, 11, 0.3); color:#fcd34d;">
+              💡 <strong>Bilgi:</strong> Kayıtsız araçlarda VIN numarasını almak için
+              <kbd>/copy vin</kbd> komutunu kullanın.
             </div>
           </div>
 
@@ -378,15 +379,15 @@
 
           <!-- DOĞRUDAN EXACT MADDELERLE ÇAĞIRAN BUTONLAR -->
           <div class="quick-penal-badges-box">
-            <span class="quick-badge-pill" onclick="addQuickPenal('418-1')"><span class="dot grey"></span> 418. Hatalı Park - 1. ($1000)</span>
-            <span class="quick-badge-pill" onclick="addQuickPenal('418-2')"><span class="dot grey"></span> 418. Hatalı Park - 2. ($2500)</span>
-            <span class="quick-badge-pill" onclick="addQuickPenal('418-3')"><span class="dot grey"></span> 418. Hatalı Park - 3. ($5000)</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('418-1')"><span class="dot grey"></span> 418. Hatalı Park ($1000)</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('418-2')"><span class="dot grey"></span> 418. Hatalı Park ($2500)</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('418-3')"><span class="dot grey"></span> 418. Hatalı Park ($5000)</span>
             <span class="quick-badge-pill" onclick="addQuickPenal('406')"><span class="dot red"></span> 406. Kayıtsız Taşıt</span>
             <span class="quick-badge-pill" onclick="addQuickPenal('407')"><span class="dot red"></span> 407. Sigortasız Taşıt</span>
           </div>
 
           <div class="input-with-btn" style="margin-top: 4px;">
-            <input type="text" id="penalCodeSearchInput" placeholder="Madde Kodu / Adı Ara..." list="penalCodeDataList">
+            <input type="text" id="penalCodeSearchInput" placeholder="Ceza Kodu / Adı Ara..." list="penalCodeDataList">
             <datalist id="penalCodeDataList"></datalist>
             <button type="button" id="addPenalCodeBtn" class="btn-success">+</button>
           </div>
