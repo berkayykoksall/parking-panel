@@ -104,11 +104,11 @@
               </div>
               <div class="form-group">
                 <label>Partner Adı Soyadı</label>
-                <input type="text" id="partnerName" placeholder="Örn: Claire Hawthorne">
+                <input type="text" id="partnerName" placeholder="Örn: Claire Hawthorne" value="Claire Hawthorne">
               </div>
               <div class="form-group">
                 <label>Partner Seri / Rozet No</label>
-                <input type="text" id="partnerBadge" placeholder="Örn: 39131">
+                <input type="text" id="partnerBadge" placeholder="Örn: 39131" value="39131">
               </div>
             </div>
           </div>
@@ -119,8 +119,8 @@
               <div class="form-group">
                 <label>Taşıt Tipi</label>
                 <div class="type-toggle">
-                  <button type="button" id="btnTypeCar" class="toggle-btn active">🚗 Araba</button>
-                  <button type="button" id="btnTypeMoto" class="toggle-btn">🏍️ Motosiklet</button>
+                  <button type="button" id="btnTypeCar" class="toggle-btn">🚗 Araba</button>
+                  <button type="button" id="btnTypeMoto" class="toggle-btn active">🏍️ Motosiklet</button>
                 </div>
               </div>
               <div class="form-group">
@@ -133,17 +133,15 @@
                   <option value="Diğer">Diğer</option>
                 </select>
               </div>
-              <!-- İmpound Gün Sayısı Inputu -->
               <div class="form-group" id="impoundDaysGroup" style="display:none;">
                 <label>Muhafaza Süresi (Gün) *</label>
                 <input type="number" id="respImpoundDays" value="10" min="1" max="90">
               </div>
             </div>
 
-            <!-- Suç ve Gerekçe Seçimi / Bağlantısı -->
             <div class="form-row" style="margin-top:6px;">
               <div class="form-group">
-                <label>İhlal / Suç Gerekçeleri (Seçilenler otomatik işlenir) *</label>
+                <label>İhlal / Suç Gerekçeleri *</label>
                 <input type="text" id="respReasons" class="validate-req" placeholder="Örn: 115. Kolluk Kuvvetlerinden Kaçmak ve 419. Dikkatsiz Sürüş" value="115. Kolluk Kuvvetlerinden Kaçmak ve 419. Dikkatsiz Sürüş">
               </div>
             </div>
@@ -151,15 +149,15 @@
             <div class="form-row" style="margin-top:6px;">
               <div class="form-group">
                 <label>Plaka * <span style="font-size:0.7rem; color:#3b82f6;"><input type="checkbox" id="noPlateCheck"> Plakasız</span></label>
-                <input type="text" id="respPlate" class="validate-req" placeholder="Örn: UCR711">
+                <input type="text" id="respPlate" class="validate-req" placeholder="Örn: UCR711" value="UCR711">
               </div>
               <div class="form-group">
                 <label>Marka / Model</label>
-                <input type="text" id="respModel" placeholder="Örn: Bati 801" list="modelDataList">
+                <input type="text" id="respModel" placeholder="Örn: Bati 801" list="modelDataList" value="Bati 801">
               </div>
               <div class="form-group">
                 <label>Renk</label>
-                <input type="text" id="respColor" placeholder="Örn: gri">
+                <input type="text" id="respColor" placeholder="Örn: Gri" value="Gri">
               </div>
             </div>
           </div>
@@ -177,11 +175,11 @@
             <div class="form-row" style="margin-top:4px;">
               <div class="form-group">
                 <label>Cadde / Sokak *</label>
-                <input type="text" id="street" class="validate-req" placeholder="Örn: Milton Road" list="streetDataList">
+                <input type="text" id="street" class="validate-req" placeholder="Örn: Spanish Avenue" list="streetDataList" value="Spanish Avenue">
               </div>
               <div class="form-group">
                 <label>Bölge *</label>
-                <input type="text" id="region" class="validate-req" placeholder="Örn: Vinewood Hills" list="regionDataList">
+                <input type="text" id="region" class="validate-req" placeholder="Örn: West Vinewood" list="regionDataList" value="West Vinewood">
               </div>
               <div class="form-group">
                 <label>Çağrı Kodu *</label>
@@ -193,7 +191,7 @@
               </div>
               <div class="form-group">
                 <label>Teslim Edilecek Otopark *</label>
-                <input type="text" id="respImpoundHQ" class="validate-req" value="PWHQ otoparkına">
+                <input type="text" id="respImpoundHQ" class="validate-req" value="PWHQ" placeholder="Örn: PWHQ veya Mission Row">
               </div>
             </div>
           </div>

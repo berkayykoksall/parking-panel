@@ -301,7 +301,7 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 
-/* 1. TALEP EDEN KURUM: Modern Geçişli Aktif Efekt (Active State & Hover) */
+/* Talep Eden Kurum: Geçişli Mavi Arka Plan (Active State & Hover) */
 .radio-box-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
 .radio-card {
   background: #090d16;
@@ -333,7 +333,7 @@ input:focus, select:focus, textarea:focus {
   transform: translateY(-1px);
 }
 
-/* 4. FORM VALİDASYONU: Hatalı Alan Kırmızı Çerçeve ve Hafif Titreme */
+/* Form Validasyonu: Hatalı Alan Kırmızı Çerçeve ve Titreme */
 .input-error {
   border-color: var(--danger-color) !important;
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25) !important;

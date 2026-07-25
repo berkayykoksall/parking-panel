@@ -98,12 +98,13 @@ const STREET_DISTRICT_MAP = {
 };
 
 const LAPD_PHONETIC = {
-  'A': 'Adam', 'B': 'Boy', 'C': 'Charles', 'D': 'David', 'E': 'Edward',
+  'A': 'Alpha', 'B': 'Boy', 'C': 'Charlie', 'D': 'David', 'E': 'Edward',
   'F': 'Frank', 'G': 'George', 'H': 'Henry', 'I': 'Ida', 'J': 'John',
   'K': 'King', 'L': 'Lincoln', 'M': 'Mary', 'N': 'Nora', 'O': 'Ocean',
-  'P': 'Paul', 'Q': 'Queen', 'R': 'Robert', 'S': 'Sam', 'T': 'Tom',
-  'U': 'Union', 'V': 'Victor', 'W': 'William', 'X': 'X-Ray', 'Y': 'Young',
-  'Z': 'Zebra', '0': '0', '1': '1', '2': '2', '3': '3', '4': '4'
+  'P': 'Paul', 'Q': 'Queen', 'R': 'Romeo', 'S': 'Sam', 'T': 'Tom',
+  'U': 'Uniform', 'V': 'Victor', 'W': 'William', 'X': 'X-Ray', 'Y': 'Young',
+  'Z': 'Zebra', '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+  '5': '5', '6': '6', '7': '7', '8': '8', '9': '9'
 };
 
 const SAN_ANDREAS_PENAL_CODES = [
@@ -118,8 +119,8 @@ let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Ba
 let selectedPenalCodes = []; 
 let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isSoundEnabled = true;
-let isMotorcycle = false;
-let isOfficialMode = true; // true = Resmi, false = Kısa
+let isMotorcycle = true; // Varsayılan motosiklet
+let isOfficialMode = true; 
 let commandPrefix = '/me';
 let htwCommandPrefix = '/me';
 
@@ -177,7 +178,6 @@ document.addEventListener('DOMContentLoaded', () => {
   setupModuleTabs();
   setupTabs();
   
-  // Varsayılan ceza maddesi ataması (Örn: 115 ve 419 örnek talebe uygun başlangıç)
   addQuickPenal('115. Kolluk Kuvvetlerinden Kaçmak');
   addQuickPenal('419. Dikkatsiz Sürüş');
 
@@ -300,7 +300,7 @@ function setupEventListeners() {
   handleStreetInput('street', 'region');
   handleStreetInput('accStreet', 'accRegion');
 
-  // Kurum Seçimi Aktif/Mavi Renk Düzeltmesi Kesin Çözüm
+  // Talep Eden Kurum Seçimi ve Animasyonlu Aktif Kutucuk Efekti
   const agencyCards = document.querySelectorAll('#agencyGroup .radio-card');
   agencyCards.forEach(card => {
     card.addEventListener('click', () => {
@@ -359,7 +359,7 @@ function setupEventListeners() {
       const start = e.target.selectionStart;
       const end = e.target.selectionEnd;
       e.target.value = e.target.value.toUpperCase();
-      e.target.setSelectionRange(start, end);
+      e.target.setSelectionRange(start, start);
       updateResponderOutput();
     });
   }
@@ -400,6 +400,15 @@ function setupEventListeners() {
     });
   }
 
+  const noPartnerCheck = document.getElementById('noPartnerCheck');
+  const partnerFieldsBox = document.getElementById('partnerFieldsBox');
+  if (noPartnerCheck && partnerFieldsBox) {
+    noPartnerCheck.addEventListener('change', (e) => {
+      partnerFieldsBox.style.display = e.target.checked ? 'none' : 'flex';
+      updateResponderOutput();
+    });
+  }
+
   document.querySelectorAll('#mod-responder input, #mod-responder select').forEach(el => {
     el.addEventListener('input', () => {
       removeErrorStyle(el);
@@ -416,7 +425,7 @@ function setupEventListeners() {
     el.addEventListener('change', updateAccidentReportOutput);
   });
 
-  // 4. Form Validasyonu ile Rapor Kopyalama Kontrolü
+  // Form Validasyonlu Butonlar
   const copyRespReportBtn = document.getElementById('copyRespReportBtn');
   if (copyRespReportBtn) {
     copyRespReportBtn.addEventListener('click', () => {
@@ -438,18 +447,20 @@ function setupEventListeners() {
   if (resetRespFormBtn) {
     resetRespFormBtn.addEventListener('click', () => {
       document.querySelectorAll('.validate-req').forEach(el => removeErrorStyle(el));
-      document.getElementById('respPlate').value = '';
-      document.getElementById('respModel').value = '';
-      document.getElementById('respColor').value = '';
-      document.getElementById('street').value = '';
-      document.getElementById('region').value = '';
-      document.getElementById('partnerName').value = '';
-      document.getElementById('partnerBadge').value = '';
-      document.getElementById('respDutyType').value = 'Çekici';
-      document.getElementById('respReasons').value = '';
-      document.getElementById('respAgencyPersonName').value = '';
-      document.getElementById('respAgencyPersonBadge').value = '';
-      document.getElementById('impoundDaysGroup').style.display = 'none';
+      document.getElementById('respPlate').value = 'UCR711';
+      document.getElementById('respModel').value = 'Bati 801';
+      document.getElementById('respColor').value = 'Gri';
+      document.getElementById('street').value = 'Spanish Avenue';
+      document.getElementById('region').value = 'West Vinewood';
+      document.getElementById('partnerName').value = 'Claire Hawthorne';
+      document.getElementById('partnerBadge').value = '39131';
+      document.getElementById('respDutyType').value = 'El Koyma (İmpound)';
+      document.getElementById('impoundDaysGroup').style.display = 'flex';
+      document.getElementById('respImpoundDays').value = '10';
+      document.getElementById('respReasons').value = '115. Kolluk Kuvvetlerinden Kaçmak ve 419. Dikkatsiz Sürüş';
+      document.getElementById('respAgencyPersonName').value = 'Evelyn Spencer';
+      document.getElementById('respAgencyPersonBadge').value = '32190';
+      document.getElementById('respImpoundHQ').value = 'PWHQ';
       updateResponderOutput();
       playRadioBeepSound();
     });
@@ -617,7 +628,6 @@ function setupEventListeners() {
   });
 }
 
-// 4. Form Validasyonu Kontrol Fonksiyonu
 function validateResponderForm() {
   const reqInputs = document.querySelectorAll('#mod-responder .validate-req');
   let isValid = true;
@@ -661,7 +671,6 @@ function calculateFinesAndImpound() {
   const calcImpoundDisplay = document.getElementById('calcImpoundDisplay');
   if (calcImpoundDisplay) calcImpoundDisplay.textContent = `${totalImpoundDays} Gün`;
 
-  // Otomatik olarak gerekçeler inputuna da seçilen ceza maddelerini yansıtalım
   const reasonsInput = document.getElementById('respReasons');
   if (reasonsInput && selectedPenalCodes.length > 0) {
     reasonsInput.value = selectedPenalCodes.map(p => p.name).join(' ve ');
@@ -747,6 +756,12 @@ window.removePenalCodeTag = function(code) {
   calculateFinesAndImpound();
 };
 
+// Fonetik Plaka Dönüşüm Fonksiyonu (NATO Alfabesi)
+function getPhoneticPlate(plateStr) {
+  if (!plateStr || plateStr.toUpperCase() === 'PLAKASIZ') return 'Plakasız';
+  return plateStr.toUpperCase().split('').map(char => LAPD_PHONETIC[char] || char).join('-');
+}
+
 function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || 'Spanish Avenue');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || 'West Vinewood');
@@ -756,41 +771,48 @@ function updateResponderOutput() {
   const personName = document.getElementById('respAgencyPersonName')?.value.trim() || 'Evelyn Spencer';
   const personBadge = document.getElementById('respAgencyPersonBadge')?.value.trim() || '32190';
   
-  // 2. Dinamik Unvan Ataması (LSSD -> Deputy, LSPD -> Officer)
+  // 2. Dinamik Unvan Ataması
   let rankTitle = 'Officer';
   if (agency === 'LSSD') rankTitle = 'Deputy';
   else if (agency === 'LSPD') rankTitle = 'Officer';
   else if (agency === 'LSFD') rankTitle = 'Firefighter';
   else rankTitle = 'Yetkili';
 
-  const partnerTitle = document.getElementById('partnerTitle')?.value || 'Junior Parking Officer';
+  const partnerTitle = document.getElementById('partnerTitle')?.value || 'Parking Officer';
   const partnerName = document.getElementById('partnerName')?.value.trim() || 'Claire Hawthorne';
   const partnerBadge = document.getElementById('partnerBadge')?.value.trim() || '39131';
   const isNoPartner = document.getElementById('noPartnerCheck')?.checked;
 
   const plate = document.getElementById('respPlate')?.value.trim().toUpperCase() || 'UCR711';
+  const phoneticPlate = getPhoneticPlate(plate); // 6. Fonetik Plaka Dönüşümü
   const model = document.getElementById('respModel')?.value.trim() || 'Bati 801';
-  const color = document.getElementById('respColor')?.value.trim() || 'gri';
+  const color = document.getElementById('respColor')?.value.trim() || 'Gri';
   const vehicleType = isMotorcycle ? 'motorsiklet' : 'araç';
   
   const dutyType = document.getElementById('respDutyType')?.value || 'Çekici';
   const impoundDays = document.getElementById('respImpoundDays')?.value || '10';
   const reasons = document.getElementById('respReasons')?.value.trim() || '115. Kolluk Kuvvetlerinden Kaçmak ve 419. Dikkatsiz Sürüş';
-  const impoundHQ = document.getElementById('respImpoundHQ')?.value.trim() || 'PWHQ otoparkına';
+  
+  // 5. Otopark Alanı Mantığı ve Otomatik "otoparkına" Eki
+  let rawHQ = document.getElementById('respImpoundHQ')?.value.trim() || 'PWHQ';
+  let formattedHQ = rawHQ.toLowerCase().includes('otopark') ? rawHQ : `${rawHQ} otoparkına`;
+
+  // 6. Partner Koşullu Mantık (If/Else) & İstediğin Kusursuz Yazım Kuralları
+  let partnerSentence = "";
+  if (!isNoPartner && partnerName) {
+    partnerSentence = ` Ekip partnerim ${partnerBadge} seri numaralı ${partnerTitle} ${partnerName} ile birlikte bölgeye ulaşılarak talep doğrulanmıştır.`;
+  }
 
   let text = "";
   if (isOfficialMode) {
-    // 3. İstediğin Tam Format (Örnek: Responder / Impound yapıları)
     if (dutyType === 'El Koyma (İmpound)') {
-      let partnerIntikali = (!isNoPartner && partnerName) ? ` Ekip partnerim ${partnerBadge} seri numaralı ${partnerTitle} ${partnerName} ile birlikte bölgeye intikal edilmiştir.` : '';
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır. Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.${partnerIntikali} Araç, ${reasons} suçları tespit edildiğinden yasal işlem kapsamında ${impoundDays} gün süreyle muhafaza altına alınmış olup, ${plate} plakalı ${vehicleType} ${impoundHQ} çekilmiştir.`;
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır. Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.${partnerSentence} Araç, ${reasons} suçları tespit edildiğinden yasal işlem kapsamında ${impoundDays} gün süreyle muhafaza altına alınmış olup, ${phoneticPlate} plakalı araç ${formattedHQ} çekilmiştir.`;
     } else {
-      let partnerTemas = (!isNoPartner && partnerName) ? ` Bölgede bulunan ${partnerBadge} seri numaralı ${partnerTitle} ${partnerName} ile temas kurularak talep doğrulanmıştır.` : ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.`;
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${partnerTemas} ${color} renk ${model} model ve ${plate} plakalı ${vehicleType} trafik kazası sonrası kullanılmaz hale gelmiştir ve ${impoundHQ} çekilmiştir.`;
+      let contactStr = (!isNoPartner && partnerName) ? ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.${partnerSentence}` : ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.`;
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${contactStr} ${color} renk ${model} model ve ${phoneticPlate} plakalı ${vehicleType} trafik kazası sonrası kullanılmaz hale gelmiştir ve ${formattedHQ} çekilmiştir.`;
     }
   } else {
-    // Kısa Mod
-    text = `${street}, ${region} bölgesi (${agency}): ${responderCode} ile yanıtlandı. ${plate} (${model}) - ${dutyType} (${impoundDays} gün) -> ${impoundHQ} nakledildi.`;
+    text = `${street}, ${region} bölgesi (${agency}): ${responderCode} ile yanıtlandı. ${phoneticPlate} (${model}) - ${dutyType} -> ${formattedHQ} nakledildi.`;
   }
   
   const respOut = document.getElementById('respReportOutput');
@@ -837,11 +859,11 @@ function updateAccidentReportOutput() {
 function updatePhoneticDisplay(plateStr) {
   const display = document.getElementById('phoneticPlateDisplay');
   if (!display) return;
-  if (!plateStr || plateStr === 'PLAKASIZ') {
+  if (!plateStr || plateStr.toUpperCase() === 'PLAKASIZ') {
     display.textContent = 'PLAKASIZ';
     return;
   }
-  const phonetic = plateStr.split('').map(char => LAPD_PHONETIC[char] || char).join(', ');
+  const phonetic = getPhoneticPlate(plateStr);
   display.textContent = phonetic;
 }
 
