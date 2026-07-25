@@ -109,11 +109,11 @@ const LAPD_PHONETIC = {
 };
 
 const SAN_ANDREAS_PENAL_CODES = [
-  { code: 'IC 418', name: 'IC 418. Hatalı Park', fine: 1000, impound: 1 }, 
+  { code: 'IC 115', name: '115. Kolluk Kuvvetlerinden Kaçmak', fine: 5000, impound: 10 },
+  { code: 'IC 419', name: '419. Dikkatsiz Sürüş', fine: 2000, impound: 3 },
+  { code: 'IC 418', name: 'IC 418. Hatalı Park', fine: 1000, impound: 1 },
   { code: 'IC 407', name: 'IC 407. Sigortasız Taşıt Sürüşü', fine: 5000, impound: 1 },
-  { code: 'IC 406', name: 'IC 406. Kayıtsız Taşıt Sürüşü', fine: 5000, impound: 1 },
-  { code: 'IC 115', name: 'IC 115. Kolluk Kuvvetlerinden Kaçmak', fine: 5000, impound: 10 },
-  { code: 'IC 419', name: 'IC 419. Dikkatsiz Sürüş', fine: 2000, impound: 3 },
+  { code: 'IC 406', name: 'IC 406. Kayıtsız Taşıt Sürüşü', fine: 5000, impound: 1 }
 ];
 
 let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Bati 801', 'Pfister Comet S2', 'Vapid Stanier', 'Bravado Buffalo'];
@@ -279,7 +279,6 @@ window.fillAccidentLocation = function(streetName, intersectionName) {
   }
 };
 
-// 1. Kaza Raporu Sekmesi ve Sekme Geçişlerinin Onarımı
 function setupModuleTabs() {
   const modBtns = document.querySelectorAll('.mod-tab-btn');
   modBtns.forEach(btn => {
@@ -462,7 +461,6 @@ function setupEventListeners() {
     });
   }
 
-  // 2. Çıktı Üretmeme Sorununun Kesin Çözümü (Tüm Alanlar İçin Event Dinleyicileri)
   const responderInputs = document.querySelectorAll('#mod-responder input, #mod-responder select, #mod-responder textarea');
   responderInputs.forEach(el => {
     el.addEventListener('input', () => {
@@ -826,7 +824,7 @@ function getPhoneticPlate(plateStr) {
   return plateStr.toUpperCase().split('').map(char => LAPD_PHONETIC[char] || char).join('-');
 }
 
-// 4. Görev Türüne Göre Değişken Çıktılar & Otopark / Plaka Kuralları Düzeltilmiş Motoru
+// 10. Görev Türü "Hizmet Durdurma" Seçildiğinde Araç İçin Doğru ve Profesyonel Metin Şablonu
 function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || '---');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || '---');
@@ -872,21 +870,21 @@ function updateResponderOutput() {
   if (isOfficialMode) {
     let persStr = (personName && personBadge) ? ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.` : '';
     
-    if (dutyType === 'El Koyma (El Koyma)') {
-  text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} Araç, ${reasons} suçları tespit edildiğinden yasal işlem kapsamında ${impoundDays} gün süreyle muhafaza altına alınmış olup, ${phoneticPlate} plakalı araç ${formattedHQ} çekilmiştir.`;
-} else if (dutyType === 'Hizmet Durdurma') {
-  text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${phoneticPlate} plakalı aracın trafikten men edilmesine karar verilmiş olup, gerekli yasal işlemler uygulanmıştır.`;
-} else if (dutyType === 'Bakım') {
-  text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${phoneticPlate} plakalı araç üzerinde gerekli teknik inceleme ve bakım işlemleri gerçekleştirilmiştir.`;
-} else if (dutyType === 'Diğer') {
-  text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${phoneticPlate} plakalı araç hakkında ilgili mevzuat kapsamında gerekli kontrol ve yasal işlemler tamamlanmıştır.`;
+    if (dutyType === 'El Koyma (İmpound)') {
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} Araç, ${reasons} suçları tespit edildiğinden yasal işlem kapsamında ${impoundDays} gün süreyle muhafaza altına alınmış olup, ${phoneticPlate} plakalı araç ${formattedHQ} çekilmiştir.`;
+    } else if (dutyType === 'Hizmet Durdurma') {
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} İlgili mevzuat ve ${reasons} gereğince ${phoneticPlate} plakalı aracın hizmeti durdurulmuştur.`;
+    } else if (dutyType === 'Bakım') {
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${color} renk ${model} model ve ${phoneticPlate} plakalı ${vehicleType} üzerinde gerekli teknik bakım ve onarım işlemleri koordine edilmiştir.`;
+    } else if (dutyType === 'Diğer') {
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} İlgili idari talep doğrultusunda ${phoneticPlate} plakalı ${vehicleType} hakkında gerekli operasyonel denetim ve işlem tesis edilmiştir.`;
     } else {
       // Çekici (Otopark)
       let vehDesc = `${color ? color + ' renk ' : ''}${model ? model + ' model ve ' : ''}${phoneticPlate} plakalı ${vehicleType}`;
       text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${vehDesc} ${reasons} nedeniyle ${formattedHQ} çekilmiştir.`;
     }
   } else {
-    text = `${street}, ${region} bölgesi (${agency}): ${responderCode} ile yanıtlandı. İşlem türü: ${dutyType}.`;
+    text = `${street}, ${region} bölgesi (${agency}): ${responderCode} ile yanıtlandı. ${phoneticPlate} (${model}) - ${dutyType}.`;
   }
   
   if (outputArea && (!outputArea.dataset.manualEdited || outputArea.value === '')) {
@@ -894,15 +892,6 @@ function updateResponderOutput() {
   }
   updatePhoneticDisplay(plate);
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-  const respOut = document.getElementById('respReportOutput');
-  if (respOut) {
-    respOut.addEventListener('input', () => {
-      respOut.dataset.manualEdited = "true";
-    });
-  }
-});
 
 function updateAccidentReportOutput() {
   const street = toTitleCase(document.getElementById('accStreet')?.value.trim() || '');
@@ -924,22 +913,18 @@ function updateAccidentReportOutput() {
   const locationStr = intersection ? `${street} / ${intersection} (${region})` : `${street}, ${region}`;
 
   const vehicle1Str = `${v1Dir} yönünde seyir halinde olan ${v1Plate ? `${v1Plate} plakalı ` : ''}${v1Model || 'taşıt'}`;
+  const vehicle2Str = (v2Plate || v2Model)
+    ? `${v2Dir} yönünde nizami şeridinde seyreden ${v2Plate ? `${v2Plate} plakalı ` : ''}${v2Model || 'taşıt'}`
+    : `${v2Dir} yönünde nizami şeridinde seyreden taşıt`;
 
-const vehicle2Str = (v2Plate || v2Model)
-  ? `${v2Dir} yönünde nizami şeridinde seyreden ${v2Plate ? `${v2Plate} plakalı ` : ''}${v2Model || 'taşıt'}`
-  : `${v2Dir} yönünde nizami şeridinde seyreden taşıt`;
-
-let text = "";
-
-if (isOfficialMode) {
-  text = `${locationStr} konumunda meydana gelen kazada; ${vehicle1Str} ${v1Behavior} sebebiyle şerit ihlali yapmıştır. İhlal neticesinde, ${vehicle2Str} ile kaçınılmaz temas gerçekleşmiş ve maddi hasarlı trafik kazası meydana gelmiştir.\n\n`;
-
-  text += `Olay mahallinde yapılan incelemelerde; ${vehicle2Str} üzerinde ${victimDamage}, ${vehicle1Str} üzerinde ise ${faultyDamage} tespit edilmiştir.\n\n`;
-
-  text += `Olay mahallinde gerekli emniyet tedbirleri alınmış, tarafların beyanları doğrultusunda trafik kaza tespit tutanağı düzenlenerek işlemler tamamlanmıştır.`;
-} else {
-  text = `${locationStr} bölgesinde ${vehicle1Str} ${v1Behavior} yapması sonucu ${vehicle2Str} ile maddi hasarlı trafik kazası meydana gelmiştir. Yapılan incelemelerde ${vehicle2Str} üzerinde ${victimDamage}, ${vehicle1Str} üzerinde ise ${faultyDamage} tespit edilmiş olup olay yerinde gerekli güvenlik önlemleri alınarak trafik kaza tespit tutanağı düzenlenmiştir.`;
-}
+  let text = "";
+  if (isOfficialMode) {
+    text = `${locationStr} konumunda meydana gelen kazada; ${vehicle1Str} ${v1Behavior} sebebiyle şerit ihlali yapmıştır. İhlal neticesinde, ${vehicle2Str} ile kaçınılmaz temas gerçekleşmiş ve maddi hasarlı trafik kazası meydana gelmiştir.\n\n`;
+    text += `Olay mahallinde yapılan incelemelerde; ${vehicle2Str} üzerinde ${victimDamage}, ${vehicle1Str} üzerinde ise ${faultyDamage} tespit edilmiştir.\n\n`;
+    text += `Olay mahallinde gerekli emniyet tedbirleri alınmış, tarafların beyanları doğrultusunda trafik kaza tespit tutanağı düzenlenerek işlemler tamamlanmıştır.`;
+  } else {
+    text = `${locationStr} bölgesinde ${vehicle1Str} ${v1Behavior} yapması sonucu ${vehicle2Str} ile maddi hasarlı trafik kazası meydana gelmiştir. Yapılan incelemelerde ${vehicle2Str} üzerinde ${victimDamage}, ${vehicle1Str} üzerinde ise ${faultyDamage} tespit edilmiş olup olay yerinde gerekli güvenlik önlemleri alınarak trafik kaza tespit tutanağı düzenlenmiştir.`;
+  }
 
   const accOut = document.getElementById('accReportOutput');
   if (accOut && (!accOut.dataset.manualEdited || accOut.value === '')) {
