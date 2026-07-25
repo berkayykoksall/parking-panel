@@ -301,11 +301,11 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 
-/* FIX: Seçim Yapılan Kurum Kutusu Mavi Olma Sorunu Çözüldü */
+/* Kurum Seçimi Aktif/Mavi Renk Düzeltmesi Kesin Çözüm */
 .radio-box-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 6px; }
-.radio-card { background: #090d16; border: 1px solid var(--card-border); padding: 7px 10px; border-radius: 6px; font-size: 0.73rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.15s; }
+.radio-card { background: #090d16; border: 1px solid var(--card-border); padding: 8px 10px; border-radius: 6px; font-size: 0.73rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.15s; color: var(--text-main); }
 .radio-card input { accent-color: var(--primary-color); }
-.radio-card.active { border-color: var(--primary-color); background: rgba(59, 130, 246, 0.12); color: #60a5fa; font-weight: 600; }
+.radio-card.active { border-color: var(--primary-color) !important; background: rgba(59, 130, 246, 0.18) !important; color: #60a5fa !important; font-weight: 600; }
 
 .sub-section-box { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .sub-section-title { font-size: 0.72rem; font-weight: 700; color: #60a5fa; letter-spacing: 0.5px; }

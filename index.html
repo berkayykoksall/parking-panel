@@ -29,12 +29,11 @@
         </div>
       </div>
       <div class="header-right">
-        <!-- VARDİYA İSTATİSTİKLERİ PANELLİ -->
         <div class="shift-stats-pill" title="Bu oturumdaki performansın">
           📊 İşlem: <span id="statCount">0</span> | Ceza: <span id="statFine">$0</span>
         </div>
         <button id="soundToggleBtn" class="btn-secondary">🔊 Ses: Açık</button>
-        <button id="dimmerToggleBtn" class="btn-secondary">🌌 Karanlık</button>
+        <button id="dimmerToggleBtn" class="btn-secondary">🌌 Karanlık Mod</button>
         <div class="live-clock-pill">
           🕒 <span id="liveClockText">00.00.2026 — 00:00:00</span>
         </div>
@@ -76,16 +75,23 @@
                 </div>
               </div>
             </div>
+            <!-- Kuruma Özel Personel Bilgisi (Örn: LSSD için Deputy) -->
+            <div class="form-row" style="margin-top:6px;">
+              <div class="form-group">
+                <label id="agencyPersonLabel">Çağrıyı Yapan Personel Unvanı / Adı & Sicili *</label>
+                <input type="text" id="respAgencyPerson" placeholder="Örn: Deputy John Doe (Seri: 4185)">
+              </div>
+            </div>
           </div>
 
           <div class="section-card green-strip" style="margin-top:8px;">
             <div class="section-title" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-              <span>👮 Ekip Partner Bilgisi</span>
-              <span style="font-size:0.73rem; color:#3b82f6;"><input type="checkbox" id="noPartnerCheck"> Partner Yok</span>
+              <span>👮 Ekip Üyesi (Partner) Bilgisi</span>
+              <span style="font-size:0.73rem; color:#3b82f6;"><input type="checkbox" id="noPartnerCheck"> Ekip Üyesi Yok</span>
             </div>
             <div class="form-row">
               <div class="form-group">
-                <label>Partner Rütbesi</label>
+                <label>Personel Rütbesi</label>
                 <select id="partnerTitle">
                   <option value="">-- Seçiniz --</option>
                   <option value="Junior PE Officer">Junior PE Officer</option>
@@ -95,11 +101,11 @@
                 </select>
               </div>
               <div class="form-group">
-                <label>Partner Ad Soyad</label>
-                <input type="text" id="partnerName" placeholder="Örn: John Doe">
+                <label>Ad Soyad</label>
+                <input type="text" id="partnerName" placeholder="Örn: Jane Doe">
               </div>
               <div class="form-group">
-                <label>Partner Rozet No</label>
+                <label>Rozet No</label>
                 <input type="text" id="partnerBadge" placeholder="Örn: 12345">
               </div>
             </div>
@@ -125,12 +131,21 @@
                   <option value="Diğer">Diğer</option>
                 </select>
               </div>
+              <!-- İmpound Gün Seçimi (Başlangıçta gizli, El Koyma seçilince açılır) -->
               <div class="form-group" id="impoundDaysGroup" style="display:none;">
                 <label>El Koyma Süresi (Gün) *</label>
-                <input type="number" id="respImpoundDays" value="1" min="1" max="90">
+                <input type="number" id="respImpoundDays" value="3" min="1" max="90">
               </div>
             </div>
-            <div class="form-row" style="margin-top:4px;">
+
+            <div class="form-row" style="margin-top:6px;">
+              <div class="form-group">
+                <label>Hangi Gerekçe / Suçtan Çekildi? *</label>
+                <input type="text" id="respReason" placeholder="Örn: Hatalı Park / Kanuni Takip / Kazaya Karışma" value="Hatalı Park ihlali">
+              </div>
+            </div>
+
+            <div class="form-row" style="margin-top:6px;">
               <div class="form-group">
                 <label>Plaka * <span style="font-size:0.7rem; color:#3b82f6;"><input type="checkbox" id="noPlateCheck"> Plakasız</span></label>
                 <input type="text" id="respPlate" placeholder="Örn: UCR711">
@@ -178,7 +193,7 @@
 
           <div class="form-group" style="margin-top:8px;">
             <label>Oluşturulan Responder Rapor Metni</label>
-            <textarea id="respReportOutput" rows="3" readonly style="color:#60a5fa;"></textarea>
+            <textarea id="respReportOutput" rows="4" readonly style="color:#60a5fa;"></textarea>
           </div>
 
           <div class="btn-group" style="margin-top:10px;">
@@ -457,28 +472,28 @@
       <option value="Sam Austin Drive"><option value="Cougar Avenue"><option value="Morningwood Boulevard">
       <option value="Perth Street"><option value="Prosperity Street"><option value="Liberty Street">
       <option value="Boulevard Del Perro"><option value="North Rockford Drive"><option value="Marathon Avenue">
-      <option value="Industry Passage"><option value="Movie Star Way"><option value="Heritage Way">
-      <option value="Dorset Drive"><option value="Mad Wayne Thunder Drive"><option value="South Boulevard Del Perro">
-      <option value="Rockford Drive"><option value="Portola Drive"><option value="Eastbourne Way">
-      <option value="Abe Milton Parkway"><option value="Carcer Way"><option value="Milton Road">
-      <option value="Hawick Avenue"><option value="San Vitus Boulevard"><option value="Las Lagunas Boulevard">
-      <option value="Laguna Place"><option value="Occupation Avenue"><option value="Clinton Avenue">
-      <option value="Mirror Park Boulevard"><option value="York Street"><option value="Tangerine Street">
-      <option value="Bridge Street"><option value="Glory Way"><option value="Popular Street">
-      <option value="Nikola Avenue"><option value="West Mirror Drive"><option value="East Mirror Drive">
-      <option value="Mirror Place"><option value="Utopia Gardens"><option value="Innocence Boulevard">
-      <option value="Davis Avenue"><option value="Forum Drive"><option value="Grove Street">
-      <option value="Covenant Avenue"><option value="Brougham Avenue"><option value="Macdonal Street">
-      <option value="Roy Lowenstein Boulevard"><option value="Jamestown Street"><option value="Crusade Road">
-      <option value="Capital Boulevard"><option value="Elysian Fields Freeway"><option value="El Rancho Boulevard">
-      <option value="Orchardville Avenue"><option value="Dry Dock Street"><option value="South Shambles Street">
-      <option value="Chum. Street"><option value="Hanger Way"><option value="Buccaneer Way">
-      <option value="Magellan Avenue"><option value="Sandcastle Way"><option value="Bay City Avenue">
-      <option value="Conquistador Street"><option value="Cortes Street"><option value="Vitus Street">
-      <option value="Palomino Avenue"><option value="Imagination Court"><option value="Invention Court">
-      <option value="South Rockford Drive"><option value="Aguja Street"><option value="Goma Street">
-      <option value="Tug Street"><option value="Rub Street"><option value="Shank Street"><option value="Dutch London Street">
-      <option value="Senora Way">
+      <option value="Industry Passage"><option value="Backlot City"><option value="Movie Star Way">
+      <option value="Heritage Way"><option value="Dorset Drive"><option value="Mad Wayne Thunder Drive">
+      <option value="South Boulevard Del Perro"><option value="Rockford Drive"><option value="Portola Drive">
+      <option value="Eastbourne Way"><option value="Abe Milton Parkway"><option value="Carcer Way">
+      <option value="Milton Road"><option value="Hawick Avenue"><option value="San Vitus Boulevard">
+      <option value="Las Lagunas Boulevard"><option value="Laguna Place"><option value="Occupation Avenue">
+      <option value="Clinton Avenue"><option value="Mirror Park Boulevard"><option value="York Street">
+      <option value="Tangerine Street"><option value="Bridge Street"><option value="Glory Way">
+      <option value="Popular Street"><option value="Nikola Avenue"><option value="West Mirror Drive">
+      <option value="East Mirror Drive"><option value="Mirror Place"><option value="Utopia Gardens">
+      <option value="Innocence Boulevard"><option value="Davis Avenue"><option value="Forum Drive">
+      <option value="Grove Street"><option value="Covenant Avenue"><option value="Brougham Avenue">
+      <option value="Macdonal Street"><option value="Roy Lowenstein Boulevard"><option value="Jamestown Street">
+      <option value="Crusade Road"><option value="Capital Boulevard"><option value="Elysian Fields Freeway">
+      <option value="El Rancho Boulevard"><option value="Orchardville Avenue"><option value="Dry Dock Street">
+      <option value="South Shambles Street"><option value="Chum. Street"><option value="Hanger Way">
+      <option value="Buccaneer Way"><option value="Magellan Avenue"><option value="Sandcastle Way">
+      <option value="Bay City Avenue"><option value="Conquistador Street"><option value="Cortes Street">
+      <option value="Vitus Street"><option value="Palomino Avenue"><option value="Imagination Court">
+      <option value="Invention Court"><option value="South Rockford Drive"><option value="Aguja Street">
+      <option value="Goma Street"><option value="Tug Street"><option value="Rub Street">
+      <option value="Shank Street"><option value="Dutch London Street"><option value="Senora Way">
     </datalist>
 
     <datalist id="regionDataList">
