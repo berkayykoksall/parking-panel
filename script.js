@@ -4,7 +4,7 @@ const STREET_DISTRICT_MAP = {
   'alta street': 'Pillbox Hill',
   'alta st': 'Pillbox Hill',
   'power street': 'Hawick',
-  'adam's apple boulevard': 'Pillbox Hill',
+  'adam\'s apple boulevard': 'Pillbox Hill',
   'san andreas avenue': 'Pillbox Hill',
   'integrity way': 'Downtown',
   'swiss street': 'Downtown',
@@ -168,8 +168,6 @@ function toTitleCase(str) {
 
 document.addEventListener('DOMContentLoaded', () => {
   startLiveClock();
-
-  // 2. Form Sıfırlama ve Başlangıç Durumu (F5 / Refresh sonrası %100 boş ve temiz)
   resetFormStateCompletely();
 
   setupEventListeners();
@@ -193,7 +191,6 @@ function resetFormStateCompletely() {
   const accDtInput = document.getElementById('accidentDateTime');
   if (accDtInput) accDtInput.value = now.toISOString().slice(0, 16);
 
-  // Hardcode değerler kaldırıldı, form tamamen boş geliyor
   document.getElementById('respAgencyPersonName').value = '';
   document.getElementById('respAgencyPersonBadge').value = '';
   document.getElementById('partnerName').value = '';
@@ -220,6 +217,12 @@ function resetFormStateCompletely() {
     lssdCard.checked = true;
     lssdCard.closest('.radio-card').classList.add('active');
     updateAgencyPersonLabel('LSSD');
+  }
+
+  const respOut = document.getElementById('respReportOutput');
+  if (respOut) {
+    respOut.value = '';
+    delete respOut.dataset.manualEdited;
   }
 }
 
@@ -276,17 +279,25 @@ window.fillAccidentLocation = function(streetName, intersectionName) {
   }
 };
 
+// 2. Kaza Raporu Sekmesinin Çalışmama Sorununun Çözümü (Sağlamlaştırılmış Tab Geçiş Mantığı)
 function setupModuleTabs() {
   const modBtns = document.querySelectorAll('.mod-tab-btn');
   modBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
       modBtns.forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.mod-content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.mod-content').forEach(c => {
+        c.classList.remove('active');
+        c.style.display = 'none';
+      });
 
       btn.classList.add('active');
       const targetId = btn.getAttribute('data-mod');
       const targetEl = document.getElementById(targetId);
-      if (targetEl) targetEl.classList.add('active');
+      if (targetEl) {
+        targetEl.style.display = 'block';
+        targetEl.classList.add('active');
+      }
       playRadioBeepSound();
     });
   });
@@ -295,14 +306,21 @@ function setupModuleTabs() {
 function setupTabs() {
   const tabBtns = document.querySelectorAll('.tab-btn');
   tabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
       tabBtns.forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => {
+        c.classList.remove('active');
+        c.style.display = 'none';
+      });
 
       btn.classList.add('active');
       const tabId = btn.getAttribute('data-tab');
       const targetContent = document.getElementById(tabId);
-      if (targetContent) targetContent.classList.add('active');
+      if (targetContent) {
+        targetContent.style.display = 'block';
+        targetContent.classList.add('active');
+      }
       playRadioBeepSound();
     });
   });
@@ -444,28 +462,39 @@ function setupEventListeners() {
     });
   }
 
-  document.querySelectorAll('#mod-responder input, #mod-responder select').forEach(el => {
+  // 1. Çıktı Üretiminin Durması Sorununun Çözümü (Tüm Input/Select Olaylarını Canlı Dinleme)
+  const responderInputs = document.querySelectorAll('#mod-responder input, #mod-responder select, #mod-responder textarea');
+  responderInputs.forEach(el => {
     el.addEventListener('input', () => {
       removeErrorStyle(el);
-      updateResponderOutput();
+      if (el.id === 'respReportOutput') {
+        el.dataset.manualEdited = "true";
+      } else {
+        updateResponderOutput();
+      }
     });
     el.addEventListener('change', () => {
       removeErrorStyle(el);
-      updateResponderOutput();
+      if (el.id !== 'respReportOutput') {
+        updateResponderOutput();
+      }
     });
   });
 
-  // Düzenlenebilir textarea alanı canlı reaktif güncelleme
-  const respReportOutput = document.getElementById('respReportOutput');
-  if (respReportOutput) {
-    respReportOutput.addEventListener('input', (e) => {
-      // Kullanıcı manuel değişiklik yapabilir, akışı kesmeyiz
+  const accidentInputs = document.querySelectorAll('#mod-accident input, #mod-accident textarea, #mod-accident select');
+  accidentInputs.forEach(el => {
+    el.addEventListener('input', () => {
+      if (el.id === 'accReportOutput') {
+        el.dataset.manualEdited = "true";
+      } else {
+        updateAccidentReportOutput();
+      }
     });
-  }
-
-  document.querySelectorAll('#mod-accident input, #mod-accident textarea, #mod-accident select').forEach(el => {
-    el.addEventListener('input', updateAccidentReportOutput);
-    el.addEventListener('change', updateAccidentReportOutput);
+    el.addEventListener('change', () => {
+      if (el.id !== 'accReportOutput') {
+        updateAccidentReportOutput();
+      }
+    });
   });
 
   const copyRespReportBtn = document.getElementById('copyRespReportBtn');
@@ -521,6 +550,11 @@ function setupEventListeners() {
       document.getElementById('accVictimDamage').value = '';
       document.getElementById('accFaultyDamage').value = '';
       document.getElementById('accDetails').value = '';
+      const accOut = document.getElementById('accReportOutput');
+      if (accOut) {
+        accOut.value = '';
+        delete accOut.dataset.manualEdited;
+      }
       updateAccidentReportOutput();
       playRadioBeepSound();
     });
@@ -727,6 +761,7 @@ window.addQuickPenal = function(nameVal) {
   vfineQueueIndex = 0;
   renderPenalCodeTags();
   calculateFinesAndImpound();
+  updateResponderOutput();
   playRadioBeepSound();
 };
 
@@ -746,6 +781,7 @@ window.updatePenalTier = function(code, tierVal) {
 
   renderPenalCodeTags();
   calculateFinesAndImpound();
+  updateResponderOutput();
   playRadioBeepSound();
 };
 
@@ -782,15 +818,14 @@ window.removePenalCodeTag = function(code) {
   vfineQueueIndex = 0;
   renderPenalCodeTags();
   calculateFinesAndImpound();
+  updateResponderOutput();
 };
 
-// Fonetik Plaka Dönüşümü (NATO Alfabesi)
 function getPhoneticPlate(plateStr) {
   if (!plateStr || plateStr.toUpperCase() === 'PLAKASIZ') return 'Plakasız';
   return plateStr.toUpperCase().split('').map(char => LAPD_PHONETIC[char] || char).join('-');
 }
 
-// 8. Görev Türüne Göre Dinamik Çıktı Motoru
 function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || '---');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || '---');
@@ -832,9 +867,7 @@ function updateResponderOutput() {
 
   let text = "";
   const outputArea = document.getElementById('respReportOutput');
-  // Eğer kullanıcı textarea üzerinde manuel değişiklik yaptıysa ve içerik boş değilse sıfırdan override etmeyelim, aksi halde reaktif olarak üretelim.
-  // Ancak metin hiç üretilmemişse veya boşsa güncelleyelim.
-  
+
   if (isOfficialMode) {
     if (dutyType === 'El Koyma (İmpound)') {
       let persStr = (personName && personBadge) ? ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.` : '';
@@ -846,7 +879,6 @@ function updateResponderOutput() {
       let persStr = (personName && personBadge) ? ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.` : '';
       text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} İlgili mevzuat ve ${reasons} gerekçesiyle ${phoneticPlate} plakalı ${vehicleType} seferden alıkonulmuştur.`;
     } else {
-      // Çekici ve Diğer
       let persStr = (personName && personBadge) ? ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.` : '';
       let vehDesc = `${color ? color + ' renk ' : ''}${model ? model + ' model ve ' : ''}${phoneticPlate} plakalı ${vehicleType}`;
       text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${vehDesc} ${reasons} nedeniyle ${formattedHQ} çekilmiştir.`;
@@ -860,16 +892,6 @@ function updateResponderOutput() {
   }
   updatePhoneticDisplay(plate);
 }
-
-// Kullanıcı textarea üzerinde manuel düzenleme yaptığında flag atayalım
-document.addEventListener('DOMContentLoaded', () => {
-  const respOut = document.getElementById('respReportOutput');
-  if (respOut) {
-    respOut.addEventListener('input', () => {
-      respOut.dataset.manualEdited = "true";
-    });
-  }
-});
 
 function updateAccidentReportOutput() {
   const street = toTitleCase(document.getElementById('accStreet')?.value.trim() || '');

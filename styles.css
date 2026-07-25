@@ -3,8 +3,8 @@
   --card-bg: rgba(15, 23, 42, 0.75);
   --card-border: rgba(255, 255, 255, 0.08);
   --input-bg: rgba(9, 13, 22, 0.65);
-  --primary-color: #00f2fe; /* Neon Cyan */
-  --secondary-color: #4facfe; /* Electric Blue */
+  --primary-color: #00f2fe; 
+  --secondary-color: #4facfe; 
   --text-main: #f1f5f9;
   --text-muted: #94a3b8;
   --success-color: #10b981;
@@ -94,7 +94,6 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Glassmorphism Header */
 .app-header {
   display: flex;
   justify-content: space-between;
@@ -258,7 +257,6 @@ body {
 .grid-layout { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; }
 @media (max-width: 1150px) { .grid-layout { grid-template-columns: 1fr; } }
 
-/* Modern Glassmorphism Card Style */
 .card { 
   background: var(--card-bg);
   backdrop-filter: blur(14px);
@@ -313,7 +311,6 @@ input:focus, select:focus, textarea:focus {
   background: rgba(12, 17, 29, 0.95);
 }
 
-/* Talep Eden Kurum: Animasyonlu Geçişli Aktif Efekt */
 .radio-box-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 6px; }
 .radio-card {
   background: rgba(8, 12, 20, 0.6);
@@ -346,7 +343,6 @@ input:focus, select:focus, textarea:focus {
   transform: translateY(-1px);
 }
 
-/* Form Validasyonu: Hatalı Alan Kırmızı Çerçeve ve Titreme */
 .input-error {
   border-color: var(--danger-color) !important;
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3) !important;
