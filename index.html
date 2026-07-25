@@ -439,31 +439,50 @@
               </div>
             </div>
 
-            <!-- YÜKLEME SEKMESİ -->
+            <!-- YÜKLEME SEKMESİ (ADIM ADIM) -->
             <div class="tab-content" id="tab-load" style="display:none;">
+              <!-- ARABA YÜKLEME ADIMLARI -->
               <div class="car-only">
+                <!-- ÇEKİM YÖNÜ SEÇİMİ -->
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; background:var(--input-bg); padding:8px 10px; border-radius:8px; border:1px solid var(--card-border);">
+                  <span style="font-size:0.73rem; color:var(--text-muted); font-weight:600;">🎯 Çekim Yönü:</span>
+                  <div class="type-toggle" style="display:flex; gap:4px;">
+                    <button type="button" id="btnPullFront" class="prefix-btn active" onclick="setPullDirection('front')">Önden Çekim</button>
+                    <button type="button" id="btnPullRear" class="prefix-btn" onclick="setPullDirection('rear')">Arkadan Çekim</button>
+                  </div>
+                </div>
+
                 <div class="emote-grid">
-                  <button class="btn-emote" data-action="car_load_full">🚗 Araba Yükleme Emotesi</button>
+                  <button class="btn-emote" data-action="car_step_1">1. Eldivenleri Tak</button>
+                  <button class="btn-emote" data-action="car_step_2">2. Çekme Halkasını Tak</button>
+                  <button class="btn-emote" data-action="car_step_3">3. Vinç Kancası & Takozları Bağla</button>
+                  <button class="btn-emote" data-action="car_step_4">4. Platforma Çek</button>
+                  <button class="btn-emote" data-action="car_step_5">5. Spanzetle Sabitle (/do)</button>
                 </div>
               </div>
 
+              <!-- MOTOSİKLET YÜKLEME ADIMLARI -->
               <div class="moto-only" style="display:none;">
                 <div class="emote-grid">
-                  <button class="btn-emote" data-action="moto_load_full">🏍️ Motosiklet Yükleme Emotesi</button>
+                  <button class="btn-emote" data-action="moto_step_1">1. Eldivenleri Tak</button>
+                  <button class="btn-emote" data-action="moto_step_2">2. Ön Kontrol & Sehpa</button>
+                  <button class="btn-emote" data-action="moto_step_3">3. Kanca & Rampa Hazırlığı</button>
+                  <button class="btn-emote" data-action="moto_step_4">4. Platforma Çek & Yuvaya Oturt</button>
+                  <button class="btn-emote" data-action="moto_step_5">5. Gergi Kayışları & Sabitle (/do)</button>
                 </div>
               </div>
             </div>
 
-            <!-- İNDİRME SEKMESİ -->
+            <!-- İNDİRME / İMPOUND SEKMESİ (ADIM ADIM) -->
             <div class="tab-content" id="tab-unload" style="display:none;">
               <div class="emote-grid">
-                <button class="btn-emote" data-action="impound_unload_full">📦 İmpound / İndirme Emotesi</button>
+                <button class="btn-emote" data-action="unload_step_1">1. Eldivenleri Tak</button>
+                <button class="btn-emote" data-action="unload_step_2">2. Gergi Kayışlarını Sök</button>
+                <button class="btn-emote" data-action="unload_step_3">3. Platformdan Aşağı İndir</button>
               </div>
             </div>
           </div>
         </div>
-      </section>
-    </div>
 
     <!-- DATALIST BÖLÜMÜ -->
     <datalist id="streetDataList">
