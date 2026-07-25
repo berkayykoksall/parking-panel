@@ -361,7 +361,6 @@ function setupEventListeners() {
       const radioInput = card.querySelector('input[type="radio"]');
       if (radioInput) {
         radioInput.checked = true;
-        updateAgencyPersonLabel(radioInput.value);
       }
       updateResponderOutput();
     });
@@ -686,40 +685,7 @@ function setupEventListeners() {
       if (btnCopyVfine) btnCopyVfine.click();
     }
   });
-}
-
-function validateResponderForm() {
-  const reqInputs = document.querySelectorAll('#mod-responder .validate-req');
-  let isValid = true;
-
-  reqInputs.forEach(input => {
-    if (!input.value || !input.value.trim()) {
-      isValid = false;
-      input.classList.add('input-error');
-    } else {
-      input.classList.remove('input-error');
-    }
-  });
-
-  if (!isValid) {
-    alert('Lütfen kırmızı çerçeveyle belirtilen zorunlu alanları eksiksiz doldurun!');
-  }
-  return isValid;
-}
-
-function removeErrorStyle(el) {
-  if (el.classList.contains('input-error')) {
-    el.classList.remove('input-error');
-  }
-}
-
-function updateAgencyPersonLabel(agencyName) {
-  const labelEl = document.getElementById('agencyPersonLabel');
-  if (!labelEl) return;
-  if (agencyName === 'LSSD') labelEl.textContent = "Çağrıyı Yapan Personel (Örn: Evelyn Spencer) *";
-  else if (agencyName === 'LSPD') labelEl.textContent = "Çağrıyı Yapan Personel (Örn: Nicholas Hong) *";
-  else labelEl.textContent = "Çağrıyı Yapan Personel Adı Soyadı *";
-}
+};
 
 function calculateFinesAndImpound() {
   let totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
