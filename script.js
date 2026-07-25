@@ -169,7 +169,7 @@ function toTitleCase(str) {
 document.addEventListener('DOMContentLoaded', () => {
   startLiveClock();
 
-  // 2. Form Sıfırlama ve Başlangıç Durumu (State Yönetimi: F5 / Refresh sonrasi tamamen boş gelir)
+  // 2. Form Sıfırlama ve Başlangıç Durumu (F5 / Refresh sonrası tamamen boş ve temiz state)
   resetFormStateCompletely();
 
   setupEventListeners();
@@ -193,7 +193,7 @@ function resetFormStateCompletely() {
   const accDtInput = document.getElementById('accidentDateTime');
   if (accDtInput) accDtInput.value = now.toISOString().slice(0, 16);
 
-  // Inputları tamamen temizle
+  // Tüm form alanlarını temizle (Hardcode değer bırakılmadı)
   document.getElementById('respAgencyPersonName').value = '';
   document.getElementById('respAgencyPersonBadge').value = '';
   document.getElementById('partnerName').value = '';
@@ -213,7 +213,6 @@ function resetFormStateCompletely() {
   renderPenalCodeTags();
   calculateFinesAndImpound();
 
-  // Kurum seçimini sıfırla (varsayılan ilk veya LSSD)
   const agencyCards = document.querySelectorAll('#agencyGroup .radio-card');
   agencyCards.forEach(c => c.classList.remove('active'));
   const lssdCard = document.querySelector('#agencyGroup input[value="LSSD"]');
@@ -784,8 +783,8 @@ function getPhoneticPlate(plateStr) {
 }
 
 function updateResponderOutput() {
-  const street = toTitleCase(document.getElementById('street')?.value.trim() || '');
-  const region = toTitleCase(document.getElementById('region')?.value.trim() || '');
+  const street = toTitleCase(document.getElementById('street')?.value.trim() || 'Cadde belirtilmedi');
+  const region = toTitleCase(document.getElementById('region')?.value.trim() || 'Bölge belirtilmedi');
   const agency = document.querySelector('input[name="agency"]:checked')?.value || 'LSSD';
   const responderCode = document.getElementById('responderCode')?.value || 'E56';
 
@@ -807,17 +806,18 @@ function updateResponderOutput() {
   const phoneticPlate = getPhoneticPlate(plate);
   const model = document.getElementById('respModel')?.value.trim() || '';
   const color = document.getElementById('respColor')?.value.trim() || '';
-  const vehicleType = isMotorcycle ? 'motorsiklet' : 'araç';
+  const vehicleType = isMotorcycle ? 'motosiklet' : 'araç';
   
   const dutyType = document.getElementById('respDutyType')?.value || 'Çekici';
   const impoundDays = document.getElementById('respImpoundDays')?.value || '10';
   const reasons = document.getElementById('respReasons')?.value.trim() || '';
   
-  // Otopark Alanı Mantığı: Otomatik "otoparkına" eki
+  // 3. Otopark Ek Eki Düzeltmesi (Asla "PWHQ çekilmiştir" gibi bozuk Türkçe olmaz, doğru ekle tamamlanır)
   let rawHQ = document.getElementById('respImpoundHQ')?.value.trim() || 'PWHQ';
-  let formattedHQ = rawHQ.toLowerCase().includes('otopark') ? rawHQ : `${rawHQ} otoparkına`;
+  let cleanHQ = rawHQ.replace(/otoparkına|otoparkina|otoparka/gi, '').trim();
+  let formattedHQ = cleanHQ ? `${cleanHQ} otoparkına` : 'PWHQ otoparkına';
 
-  // Partner Koşullu Mantığı (If/Else)
+  // 3. Partner Koşullu Mantığı (If/Else)
   let partnerSentence = "";
   if (!isNoPartner && partnerName && partnerBadge) {
     partnerSentence = ` Ekip partnerim ${partnerBadge} seri numaralı ${partnerTitle} ${partnerName} ile birlikte bölgeye ulaşılarak talep doğrulanmıştır.`;
