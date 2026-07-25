@@ -62,7 +62,7 @@
             <div class="form-row">
               <div class="form-group">
                 <label>Kayıt Tarihi & Saat *</label>
-                <input type="datetime-local" id="respDateTime">
+                <input type="datetime-local" id="respDateTime" class="validate-req">
               </div>
               <div class="form-group">
                 <label>Talep Eden Kurum *</label>
@@ -75,38 +75,40 @@
                 </div>
               </div>
             </div>
-            <!-- Kuruma Özel Personel Bilgisi (Örn: LSSD için Deputy) -->
             <div class="form-row" style="margin-top:6px;">
               <div class="form-group">
-                <label id="agencyPersonLabel">Çağrıyı Yapan Personel Unvanı / Adı & Sicili *</label>
-                <input type="text" id="respAgencyPerson" placeholder="Örn: Deputy John Doe (Seri: 4185)">
+                <label id="agencyPersonLabel">Çağrıyı Yapan Personel Adı Soyadı *</label>
+                <input type="text" id="respAgencyPersonName" class="validate-req" placeholder="Örn: Evelyn Spencer">
+              </div>
+              <div class="form-group">
+                <label>Personel Seri / Rozet No *</label>
+                <input type="text" id="respAgencyPersonBadge" class="validate-req" placeholder="Örn: 32190">
               </div>
             </div>
           </div>
 
           <div class="section-card green-strip" style="margin-top:8px;">
             <div class="section-title" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-              <span>👮 Ekip Üyesi (Partner) Bilgisi</span>
-              <span style="font-size:0.73rem; color:#3b82f6;"><input type="checkbox" id="noPartnerCheck"> Ekip Üyesi Yok</span>
+              <span>👮 Ekip Partneri (İntikal Eden) Bilgisi</span>
+              <span style="font-size:0.73rem; color:#3b82f6;"><input type="checkbox" id="noPartnerCheck"> Partner Yok</span>
             </div>
-            <div class="form-row">
+            <div class="form-row" id="partnerFieldsBox">
               <div class="form-group">
-                <label>Personel Rütbesi</label>
+                <label>Partner Rütbesi</label>
                 <select id="partnerTitle">
-                  <option value="">-- Seçiniz --</option>
-                  <option value="Junior PE Officer">Junior PE Officer</option>
-                  <option value="PE Officer">PE Officer</option>
-                  <option value="Senior PE Officer">Senior PE Officer</option>
-                  <option value="PE Sergeant">PE Sergeant</option>
+                  <option value="Junior Parking Officer">Junior Parking Officer</option>
+                  <option value="Parking Officer" selected>Parking Officer</option>
+                  <option value="Senior Parking Officer">Senior Parking Officer</option>
+                  <option value="Parking Sergeant">Parking Sergeant</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>Ad Soyad</label>
-                <input type="text" id="partnerName" placeholder="Örn: Jane Doe">
+                <label>Partner Adı Soyadı</label>
+                <input type="text" id="partnerName" placeholder="Örn: Claire Hawthorne">
               </div>
               <div class="form-group">
-                <label>Rozet No</label>
-                <input type="text" id="partnerBadge" placeholder="Örn: 12345">
+                <label>Partner Seri / Rozet No</label>
+                <input type="text" id="partnerBadge" placeholder="Örn: 39131">
               </div>
             </div>
           </div>
@@ -131,62 +133,67 @@
                   <option value="Diğer">Diğer</option>
                 </select>
               </div>
-              <!-- İmpound Gün Seçimi (Başlangıçta gizli, El Koyma seçilince açılır) -->
+              <!-- İmpound Gün Sayısı Inputu -->
               <div class="form-group" id="impoundDaysGroup" style="display:none;">
-                <label>El Koyma Süresi (Gün) *</label>
-                <input type="number" id="respImpoundDays" value="3" min="1" max="90">
+                <label>Muhafaza Süresi (Gün) *</label>
+                <input type="number" id="respImpoundDays" value="10" min="1" max="90">
               </div>
             </div>
 
+            <!-- Suç ve Gerekçe Seçimi / Bağlantısı -->
             <div class="form-row" style="margin-top:6px;">
               <div class="form-group">
-                <label>Hangi Gerekçe / Suçtan Çekildi? *</label>
-                <input type="text" id="respReason" placeholder="Örn: Hatalı Park / Kanuni Takip / Kazaya Karışma" value="Hatalı Park ihlali">
+                <label>İhlal / Suç Gerekçeleri (Seçilenler otomatik işlenir) *</label>
+                <input type="text" id="respReasons" class="validate-req" placeholder="Örn: 115. Kolluk Kuvvetlerinden Kaçmak ve 419. Dikkatsiz Sürüş" value="115. Kolluk Kuvvetlerinden Kaçmak ve 419. Dikkatsiz Sürüş">
               </div>
             </div>
 
             <div class="form-row" style="margin-top:6px;">
               <div class="form-group">
                 <label>Plaka * <span style="font-size:0.7rem; color:#3b82f6;"><input type="checkbox" id="noPlateCheck"> Plakasız</span></label>
-                <input type="text" id="respPlate" placeholder="Örn: UCR711">
+                <input type="text" id="respPlate" class="validate-req" placeholder="Örn: UCR711">
               </div>
               <div class="form-group">
                 <label>Marka / Model</label>
-                <input type="text" id="respModel" placeholder="Örn: Pfister Comet S2" list="modelDataList">
+                <input type="text" id="respModel" placeholder="Örn: Bati 801" list="modelDataList">
               </div>
               <div class="form-group">
                 <label>Renk</label>
-                <input type="text" id="respColor" placeholder="Örn: Kırmızı">
+                <input type="text" id="respColor" placeholder="Örn: gri">
               </div>
             </div>
           </div>
 
           <div class="section-card brown-strip" style="margin-top:8px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <div class="section-title">📍 Konum ve Responder Kodu</div>
+              <div class="section-title">📍 Konum ve Otopark Bilgisi</div>
               <div class="quick-location-pills">
                 <span class="quick-loc-pill" onclick="fillQuickLocation('alta street')">📍 Alta St</span>
                 <span class="quick-loc-pill" onclick="fillQuickLocation('elgin avenue')">📍 Elgin Ave</span>
-                <span class="quick-loc-pill" onclick="fillQuickLocation('grove street')">📍 Grove St</span>
-                <span class="quick-loc-pill" onclick="fillQuickLocation('boulevard del perro')">📍 Del Perro</span>
+                <span class="quick-loc-pill" onclick="fillQuickLocation('milton road')">📍 Milton Rd</span>
+                <span class="quick-loc-pill" onclick="fillQuickLocation('spanish avenue')">📍 Spanish Ave</span>
               </div>
             </div>
             <div class="form-row" style="margin-top:4px;">
               <div class="form-group">
                 <label>Cadde / Sokak *</label>
-                <input type="text" id="street" placeholder="Örn: Alta Street" list="streetDataList">
+                <input type="text" id="street" class="validate-req" placeholder="Örn: Milton Road" list="streetDataList">
               </div>
               <div class="form-group">
-                <label>Bölge * (Otomatik Dolacaktır)</label>
-                <input type="text" id="region" placeholder="Örn: Pillbox Hill" list="regionDataList">
+                <label>Bölge *</label>
+                <input type="text" id="region" class="validate-req" placeholder="Örn: Vinewood Hills" list="regionDataList">
               </div>
               <div class="form-group">
-                <label>Çağrı / Ekip Kodu *</label>
+                <label>Çağrı Kodu *</label>
                 <select id="responderCode">
-                  <option value="E56" selected>E56 (Varsayılan)</option>
+                  <option value="E56" selected>E56</option>
                   <option value="E21">E21</option>
                   <option value="E54">E54</option>
                 </select>
+              </div>
+              <div class="form-group">
+                <label>Teslim Edilecek Otopark *</label>
+                <input type="text" id="respImpoundHQ" class="validate-req" value="PWHQ otoparkına">
               </div>
             </div>
           </div>
@@ -352,9 +359,9 @@
           </div>
 
           <div class="quick-penal-badges-box">
-            <span class="quick-badge-pill" onclick="addQuickPenal('IC 418. Hatalı Park')"><span class="dot red"></span> 418 Park</span>
-            <span class="quick-badge-pill" onclick="addQuickPenal('IC 407. Sigortasız Taşıt Sürüşü')"><span class="dot blue"></span> 407 Sigortasız</span>
-            <span class="quick-badge-pill" onclick="addQuickPenal('IC 406. Kayıtsız Taşıt Sürüşü')"><span class="dot grey"></span> 406 Kayıtsız</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('115. Kolluk Kuvvetlerinden Kaçmak')"><span class="dot red"></span> 115 Kaçma</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('419. Dikkatsiz Sürüş')"><span class="dot blue"></span> 419 Dikkatsiz</span>
+            <span class="quick-badge-pill" onclick="addQuickPenal('IC 418. Hatalı Park')"><span class="dot grey"></span> 418 Park</span>
           </div>
 
           <div class="input-with-btn" style="margin-top: 4px;">
@@ -372,7 +379,7 @@
             </div>
             <div class="sum-divider"></div>
             <div class="sum-item">
-              <span class="sum-label">Impound Süresi</span>
+              <span class="sum-label">Muhafaza Süresi</span>
               <span class="sum-val blue" id="calcImpoundDisplay">0 Gün</span>
             </div>
           </div>
@@ -494,6 +501,7 @@
       <option value="Invention Court"><option value="South Rockford Drive"><option value="Aguja Street">
       <option value="Goma Street"><option value="Tug Street"><option value="Rub Street">
       <option value="Shank Street"><option value="Dutch London Street"><option value="Senora Way">
+      <option value="Spanish Avenue">
     </datalist>
 
     <datalist id="regionDataList">
@@ -504,7 +512,9 @@
       <option value="Hawick"><option value="Vinewood Hills"><option value="Del Perro"><option value="Davis">
     </datalist>
 
-    <datalist id="modelDataList"></datalist>
+    <datalist id="modelDataList">
+      <option value="Bati 801"><option value="Pfister Comet S2"><option value="Vapid Stanier"><option value="Bravado Buffalo">
+    </datalist>
 
     <!-- GEÇMİŞ KAYITLAR -->
     <section class="card bottom-panel">

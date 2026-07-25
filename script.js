@@ -107,17 +107,19 @@ const LAPD_PHONETIC = {
 };
 
 const SAN_ANDREAS_PENAL_CODES = [
+  { code: 'IC 115', name: '115. Kolluk Kuvvetlerinden Kaçmak', fine: 5000, impound: 10 },
+  { code: 'IC 419', name: '419. Dikkatsiz Sürüş', fine: 2000, impound: 3 },
   { code: 'IC 418', name: 'IC 418. Hatalı Park', fine: 1000, impound: 1 },
   { code: 'IC 407', name: 'IC 407. Sigortasız Taşıt Sürüşü', fine: 5000, impound: 1 },
   { code: 'IC 406', name: 'IC 406. Kayıtsız Taşıt Sürüşü', fine: 5000, impound: 1 }
 ];
 
-let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Pfister Comet S2 Cabrio', 'Vapid Stanier', 'Bravado Buffalo'];
+let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Bati 801', 'Pfister Comet S2', 'Vapid Stanier', 'Bravado Buffalo'];
 let selectedPenalCodes = []; 
 let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isSoundEnabled = true;
 let isMotorcycle = false;
-let isOfficialMode = true; 
+let isOfficialMode = true; // true = Resmi, false = Kısa
 let commandPrefix = '/me';
 let htwCommandPrefix = '/me';
 
@@ -174,6 +176,11 @@ document.addEventListener('DOMContentLoaded', () => {
   setupEventListeners();
   setupModuleTabs();
   setupTabs();
+  
+  // Varsayılan ceza maddesi ataması (Örn: 115 ve 419 örnek talebe uygun başlangıç)
+  addQuickPenal('115. Kolluk Kuvvetlerinden Kaçmak');
+  addQuickPenal('419. Dikkatsiz Sürüş');
+
   updateResponderOutput();
   updateAccidentReportOutput();
   renderRecordsTable();
@@ -293,7 +300,7 @@ function setupEventListeners() {
   handleStreetInput('street', 'region');
   handleStreetInput('accStreet', 'accRegion');
 
-  // Kurum Seçimi Kutucuk Etkileşimi Düzeltildi
+  // Kurum Seçimi Aktif/Mavi Renk Düzeltmesi Kesin Çözüm
   const agencyCards = document.querySelectorAll('#agencyGroup .radio-card');
   agencyCards.forEach(card => {
     card.addEventListener('click', () => {
@@ -358,13 +365,13 @@ function setupEventListeners() {
   }
 
   const respDutyType = document.getElementById('respDutyType');
-  const impoundGroup = document.getElementById('impoundDaysGroup');
-  if (respDutyType && impoundGroup) {
+  const impoundDaysGroup = document.getElementById('impoundDaysGroup');
+  if (respDutyType && impoundDaysGroup) {
     respDutyType.addEventListener('change', (e) => {
       if (e.target.value === 'El Koyma (İmpound)') {
-        impoundGroup.style.display = 'flex';
+        impoundDaysGroup.style.display = 'flex';
       } else {
-        impoundGroup.style.display = 'none';
+        impoundDaysGroup.style.display = 'none';
       }
       updateResponderOutput();
     });
@@ -394,8 +401,14 @@ function setupEventListeners() {
   }
 
   document.querySelectorAll('#mod-responder input, #mod-responder select').forEach(el => {
-    el.addEventListener('input', updateResponderOutput);
-    el.addEventListener('change', updateResponderOutput);
+    el.addEventListener('input', () => {
+      removeErrorStyle(el);
+      updateResponderOutput();
+    });
+    el.addEventListener('change', () => {
+      removeErrorStyle(el);
+      updateResponderOutput();
+    });
   });
 
   document.querySelectorAll('#mod-accident input, #mod-accident textarea, #mod-accident select').forEach(el => {
@@ -403,20 +416,28 @@ function setupEventListeners() {
     el.addEventListener('change', updateAccidentReportOutput);
   });
 
+  // 4. Form Validasyonu ile Rapor Kopyalama Kontrolü
   const copyRespReportBtn = document.getElementById('copyRespReportBtn');
   if (copyRespReportBtn) {
     copyRespReportBtn.addEventListener('click', () => {
+      if (!validateResponderForm()) return;
       const text = document.getElementById('respReportOutput')?.value;
       if (text) copyToClipboard(text);
     });
   }
 
   const saveRespRecordBtn = document.getElementById('saveRespRecordBtn');
-  if (saveRespRecordBtn) saveRespRecordBtn.addEventListener('click', saveResponderRecord);
+  if (saveRespRecordBtn) {
+    saveRespRecordBtn.addEventListener('click', () => {
+      if (!validateResponderForm()) return;
+      saveResponderRecord();
+    });
+  }
 
   const resetRespFormBtn = document.getElementById('resetRespFormBtn');
   if (resetRespFormBtn) {
     resetRespFormBtn.addEventListener('click', () => {
+      document.querySelectorAll('.validate-req').forEach(el => removeErrorStyle(el));
       document.getElementById('respPlate').value = '';
       document.getElementById('respModel').value = '';
       document.getElementById('respColor').value = '';
@@ -425,8 +446,9 @@ function setupEventListeners() {
       document.getElementById('partnerName').value = '';
       document.getElementById('partnerBadge').value = '';
       document.getElementById('respDutyType').value = 'Çekici';
-      document.getElementById('respReason').value = 'Hatalı Park ihlali';
-      document.getElementById('respAgencyPerson').value = '';
+      document.getElementById('respReasons').value = '';
+      document.getElementById('respAgencyPersonName').value = '';
+      document.getElementById('respAgencyPersonBadge').value = '';
       document.getElementById('impoundDaysGroup').style.display = 'none';
       updateResponderOutput();
       playRadioBeepSound();
@@ -442,7 +464,9 @@ function setupEventListeners() {
   }
 
   const saveAccRecordBtn = document.getElementById('saveAccRecordBtn');
-  if (saveAccRecordBtn) saveAccRecordBtn.addEventListener('click', saveAccidentRecord);
+  if (saveAccRecordBtn) {
+    saveAccRecordBtn.addEventListener('click', saveAccidentRecord);
+  }
 
   const resetAccFormBtn = document.getElementById('resetAccFormBtn');
   if (resetAccFormBtn) {
@@ -593,12 +617,38 @@ function setupEventListeners() {
   });
 }
 
+// 4. Form Validasyonu Kontrol Fonksiyonu
+function validateResponderForm() {
+  const reqInputs = document.querySelectorAll('#mod-responder .validate-req');
+  let isValid = true;
+
+  reqInputs.forEach(input => {
+    if (!input.value || !input.value.trim()) {
+      isValid = false;
+      input.classList.add('input-error');
+    } else {
+      input.classList.remove('input-error');
+    }
+  });
+
+  if (!isValid) {
+    alert('Lütfen kırmızı çerçeveyle belirtilen zorunlu alanları eksiksiz doldurun!');
+  }
+  return isValid;
+}
+
+function removeErrorStyle(el) {
+  if (el.classList.contains('input-error')) {
+    el.classList.remove('input-error');
+  }
+}
+
 function updateAgencyPersonLabel(agencyName) {
   const labelEl = document.getElementById('agencyPersonLabel');
   if (!labelEl) return;
-  if (agencyName === 'LSSD') labelEl.textContent = "Çağrıyı Yapan Personel (Örn: Deputy John Doe - Seri: 4185)";
-  else if (agencyName === 'LSPD') labelEl.textContent = "Çağrıyı Yapan Personel (Örn: Officer John Doe - Badge: 4185)";
-  else labelEl.textContent = "Çağrıyı Yapan Personel / Birim Yetkilisi";
+  if (agencyName === 'LSSD') labelEl.textContent = "Çağrıyı Yapan Personel (Örn: Evelyn Spencer) *";
+  else if (agencyName === 'LSPD') labelEl.textContent = "Çağrıyı Yapan Personel (Örn: Nicholas Hong) *";
+  else labelEl.textContent = "Çağrıyı Yapan Personel Adı Soyadı *";
 }
 
 function calculateFinesAndImpound() {
@@ -610,12 +660,19 @@ function calculateFinesAndImpound() {
 
   const calcImpoundDisplay = document.getElementById('calcImpoundDisplay');
   if (calcImpoundDisplay) calcImpoundDisplay.textContent = `${totalImpoundDays} Gün`;
+
+  // Otomatik olarak gerekçeler inputuna da seçilen ceza maddelerini yansıtalım
+  const reasonsInput = document.getElementById('respReasons');
+  if (reasonsInput && selectedPenalCodes.length > 0) {
+    reasonsInput.value = selectedPenalCodes.map(p => p.name).join(' ve ');
+    updateResponderOutput();
+  }
 }
 
 window.addQuickPenal = function(nameVal) {
   if (!nameVal) return;
   let cleanName = nameVal.split('(')[0].trim();
-  const foundBase = SAN_ANDREAS_PENAL_CODES.find(p => cleanName.toLowerCase().includes(p.code.toLowerCase()));
+  const foundBase = SAN_ANDREAS_PENAL_CODES.find(p => cleanName.toLowerCase().includes(p.code.toLowerCase()) || p.name.toLowerCase().includes(cleanName.toLowerCase()));
   
   const baseObj = foundBase || { code: 'IC-CUSTOM', name: cleanName, fine: 1000, impound: 1 };
   
@@ -691,51 +748,49 @@ window.removePenalCodeTag = function(code) {
 };
 
 function updateResponderOutput() {
-  const street = toTitleCase(document.getElementById('street')?.value.trim() || '');
-  const region = toTitleCase(document.getElementById('region')?.value.trim() || '');
+  const street = toTitleCase(document.getElementById('street')?.value.trim() || 'Spanish Avenue');
+  const region = toTitleCase(document.getElementById('region')?.value.trim() || 'West Vinewood');
   const agency = document.querySelector('input[name="agency"]:checked')?.value || 'LSSD';
   const responderCode = document.getElementById('responderCode')?.value || 'E56';
 
-  const agencyPerson = document.getElementById('respAgencyPerson')?.value.trim() || '';
-  const partnerName = document.getElementById('partnerName')?.value.trim() || '';
-  const partnerBadge = document.getElementById('partnerBadge')?.value.trim() || '';
-  const partnerTitle = document.getElementById('partnerTitle')?.value || '';
+  const personName = document.getElementById('respAgencyPersonName')?.value.trim() || 'Evelyn Spencer';
+  const personBadge = document.getElementById('respAgencyPersonBadge')?.value.trim() || '32190';
+  
+  // 2. Dinamik Unvan Ataması (LSSD -> Deputy, LSPD -> Officer)
+  let rankTitle = 'Officer';
+  if (agency === 'LSSD') rankTitle = 'Deputy';
+  else if (agency === 'LSPD') rankTitle = 'Officer';
+  else if (agency === 'LSFD') rankTitle = 'Firefighter';
+  else rankTitle = 'Yetkili';
+
+  const partnerTitle = document.getElementById('partnerTitle')?.value || 'Junior Parking Officer';
+  const partnerName = document.getElementById('partnerName')?.value.trim() || 'Claire Hawthorne';
+  const partnerBadge = document.getElementById('partnerBadge')?.value.trim() || '39131';
   const isNoPartner = document.getElementById('noPartnerCheck')?.checked;
 
-  const plate = document.getElementById('respPlate')?.value.trim().toUpperCase() || 'PLAKASIZ';
-  const model = document.getElementById('respModel')?.value.trim() || '';
-  const color = document.getElementById('respColor')?.value.trim() || '';
-  const vehicleType = isMotorcycle ? 'motosiklet' : 'araç';
+  const plate = document.getElementById('respPlate')?.value.trim().toUpperCase() || 'UCR711';
+  const model = document.getElementById('respModel')?.value.trim() || 'Bati 801';
+  const color = document.getElementById('respColor')?.value.trim() || 'gri';
+  const vehicleType = isMotorcycle ? 'motorsiklet' : 'araç';
   
   const dutyType = document.getElementById('respDutyType')?.value || 'Çekici';
-  const impoundDays = document.getElementById('respImpoundDays')?.value || '3';
-  const reason = document.getElementById('respReason')?.value.trim() || 'Hatalı Park ihlali';
-
-  // Kurumu arayan kişi / birim ifadesi
-  let agencyPersonStr = agencyPerson ? ` ${agency} bünyesinden ${agencyPerson}` : ` ${agency} birimi`;
-
-  // Ekip üyesi (partner) bilgisi
-  let partnerStr = (!isNoPartner && partnerName) ? ` Operasyona ekip üyesi olarak ${partnerTitle ? partnerTitle + ' ' : ''}${partnerName}${partnerBadge ? ' (' + partnerBadge + ')' : ''} eşlik etmiştir.` : '';
-  
-  let locStr = street && region ? `${street}, ${region} bölgesi için` : `${street || region || 'Bölge'} için`;
-  let vehStr = `${color ? `${color} renk ` : ''}${model ? `${model} model ` : ''}${plate} plakalı ${vehicleType}`;
-
-  let actionDesc = `(${reason}) nedeniyle PWHQ otoparkına çekilmiştir`;
-  if (dutyType === 'El Koyma (İmpound)') {
-    actionDesc = `(${reason}) nedeniyle ${impoundDays} gün süreyle el konulmuştur ve PWHQ otoparkına kaldırılmıştır`;
-  } else if (dutyType === 'Bakım') {
-    actionDesc = `(${reason}) nedeniyle bakım birimine nakledilmiştir`;
-  } else if (dutyType === 'Hizmet Durdurma') {
-    actionDesc = `(${reason}) nedeniyle seferden alıkonulmuştur`;
-  } else if (dutyType === 'Diğer') {
-    actionDesc = `(${reason}) nedeniyle sevk edilmiştir`;
-  }
+  const impoundDays = document.getElementById('respImpoundDays')?.value || '10';
+  const reasons = document.getElementById('respReasons')?.value.trim() || '115. Kolluk Kuvvetlerinden Kaçmak ve 419. Dikkatsiz Sürüş';
+  const impoundHQ = document.getElementById('respImpoundHQ')?.value.trim() || 'PWHQ otoparkına';
 
   let text = "";
   if (isOfficialMode) {
-    text = `${street} adresinde, ${region} bölgesi için${agencyPersonStr} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${partnerStr} ${vehStr} ${actionDesc}.`;
+    // 3. İstediğin Tam Format (Örnek: Responder / Impound yapıları)
+    if (dutyType === 'El Koyma (İmpound)') {
+      let partnerIntikali = (!isNoPartner && partnerName) ? ` Ekip partnerim ${partnerBadge} seri numaralı ${partnerTitle} ${partnerName} ile birlikte bölgeye intikal edilmiştir.` : '';
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır. Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.${partnerIntikali} Araç, ${reasons} suçları tespit edildiğinden yasal işlem kapsamında ${impoundDays} gün süreyle muhafaza altına alınmış olup, ${plate} plakalı ${vehicleType} ${impoundHQ} çekilmiştir.`;
+    } else {
+      let partnerTemas = (!isNoPartner && partnerName) ? ` Bölgede bulunan ${partnerBadge} seri numaralı ${partnerTitle} ${partnerName} ile temas kurularak talep doğrulanmıştır.` : ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.`;
+      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${partnerTemas} ${color} renk ${model} model ve ${plate} plakalı ${vehicleType} trafik kazası sonrası kullanılmaz hale gelmiştir ve ${impoundHQ} çekilmiştir.`;
+    }
   } else {
-    text = `${locStr}${agencyPersonStr} çağrısı ${responderCode} ile yanıtlandı.${partnerStr} ${vehStr} ${actionDesc}.`;
+    // Kısa Mod
+    text = `${street}, ${region} bölgesi (${agency}): ${responderCode} ile yanıtlandı. ${plate} (${model}) - ${dutyType} (${impoundDays} gün) -> ${impoundHQ} nakledildi.`;
   }
   
   const respOut = document.getElementById('respReportOutput');
