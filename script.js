@@ -94,7 +94,8 @@ const STREET_DISTRICT_MAP = {
   'shank street': 'Little Seoul',
   'dutch london street': 'Port of Los Santos',
   'senora way': 'Grand Senora Desert',
-  'spanish avenue': 'West Vinewood'
+  'spanish avenue': 'West Vinewood',
+  'milton road': 'Vinewood Hills'
 };
 
 const LAPD_PHONETIC = {
@@ -108,18 +109,18 @@ const LAPD_PHONETIC = {
 };
 
 const SAN_ANDREAS_PENAL_CODES = [
-  { code: 'IC 115', name: '115. Kolluk Kuvvetlerinden Kaçmak', fine: 5000, impound: 10 },
-  { code: 'IC 419', name: '419. Dikkatsiz Sürüş', fine: 2000, impound: 3 },
-  { code: 'IC 418', name: 'IC 418. Hatalı Park', fine: 1000, impound: 1 },
+  { code: 'IC 418', name: 'IC 418. Hatalı Park', fine: 1000, impound: 1 }, 
   { code: 'IC 407', name: 'IC 407. Sigortasız Taşıt Sürüşü', fine: 5000, impound: 1 },
-  { code: 'IC 406', name: 'IC 406. Kayıtsız Taşıt Sürüşü', fine: 5000, impound: 1 }
+  { code: 'IC 406', name: 'IC 406. Kayıtsız Taşıt Sürüşü', fine: 5000, impound: 1 },
+  { code: 'IC 115', name: 'IC 115. Kolluk Kuvvetlerinden Kaçmak', fine: 5000, impound: 10 },
+  { code: 'IC 419', name: 'IC 419. Dikkatsiz Sürüş', fine: 2000, impound: 3 },
 ];
 
 let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['Bati 801', 'Pfister Comet S2', 'Vapid Stanier', 'Bravado Buffalo'];
 let selectedPenalCodes = []; 
 let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isSoundEnabled = true;
-let isMotorcycle = true; 
+let isMotorcycle = false; 
 let isOfficialMode = true; 
 let commandPrefix = '/me';
 let htwCommandPrefix = '/me';
@@ -175,8 +176,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderDataLists();
   renderPenalCodeDatalist();
   
-  updateResponderOutput();
-  updateAccidentReportOutput();
   renderRecordsTable();
   updateShiftStatsDisplay();
 });
@@ -225,10 +224,10 @@ function resetFormStateCompletely() {
 
   const agencyCards = document.querySelectorAll('#agencyGroup .radio-card');
   agencyCards.forEach(c => c.classList.remove('active'));
-  const lssdCard = document.querySelector('#agencyGroup input[value="LSSD"]');
-  if (lssdCard) {
-    lssdCard.checked = true;
-    lssdCard.closest('.radio-card').classList.add('active');
+  const lspdCard = document.querySelector('#agencyGroup input[value="LSPD"]');
+  if (lspdCard) {
+    lspdCard.checked = true;
+    lspdCard.closest('.radio-card').classList.add('active');
   }
 
   const respOut = document.getElementById('respReportOutput');
@@ -296,13 +295,16 @@ window.fillAccidentLocation = function(streetName, intersectionName) {
   }
 };
 
+// Sekme Geçiş Mantığı (Kaza Raporu Geçişi Kesin Çözüldü)
 function setupModuleTabs() {
   const modBtns = document.querySelectorAll('.mod-tab-btn');
   modBtns.forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       modBtns.forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.mod-content').forEach(c => {
+      
+      const allContents = document.querySelectorAll('.mod-content');
+      allContents.forEach(c => {
         c.classList.remove('active');
         c.style.display = 'none';
       });
@@ -370,6 +372,7 @@ function setupEventListeners() {
   handleStreetInput('street', 'region');
   handleStreetInput('accStreet', 'accRegion');
 
+  // Kurum Butonlarına Tıklandığında Arka Plan Mavi Vurgusu (Active State)
   const agencyCards = document.querySelectorAll('#agencyGroup .radio-card');
   agencyCards.forEach(card => {
     card.addEventListener('click', () => {
@@ -477,6 +480,7 @@ function setupEventListeners() {
     });
   }
 
+  // Anlık Dinleyici Event'leri
   const responderInputs = document.querySelectorAll('#mod-responder input, #mod-responder select, #mod-responder textarea');
   responderInputs.forEach(el => {
     el.addEventListener('input', () => {
@@ -509,7 +513,7 @@ function setupEventListeners() {
     });
   });
 
-  // Tek tıkla otomatik kopyalama
+  // Tek Tıkla Otomatik Kopyalama
   const respReportOutput = document.getElementById('respReportOutput');
   if (respReportOutput) {
     respReportOutput.addEventListener('click', () => {
@@ -547,7 +551,6 @@ function setupEventListeners() {
   if (resetRespFormBtn) {
     resetRespFormBtn.addEventListener('click', () => {
       resetFormStateCompletely();
-      updateResponderOutput();
       playRadioBeepSound();
     });
   }
@@ -569,7 +572,6 @@ function setupEventListeners() {
   if (resetAccFormBtn) {
     resetAccFormBtn.addEventListener('click', () => {
       resetFormStateCompletely();
-      updateAccidentReportOutput();
       playRadioBeepSound();
     });
   }
@@ -589,7 +591,7 @@ function setupEventListeners() {
       penalCodeSearchInput.value = '';
     });
   }
-};
+}
 
 function calculateFinesAndImpound() {
   let totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
@@ -664,37 +666,30 @@ function getPhoneticPlate(plateStr) {
   return plateStr.toUpperCase().split('').map(char => LAPD_PHONETIC[char] || char).join('-');
 }
 
-// Dinamik ve Hatasız Responder Çıktı Motoru
+// Tam Reaktif ve Dinamik Çıktı Motoru
 function updateResponderOutput() {
-  const street = toTitleCase(document.getElementById('street')?.value.trim() || '---');
-  const region = toTitleCase(document.getElementById('region')?.value.trim() || '---');
-  const agency = document.querySelector('input[name="agency"]:checked')?.value || 'LSSD';
+  const street = toTitleCase(document.getElementById('street')?.value.trim() || '');
+  const region = toTitleCase(document.getElementById('region')?.value.trim() || '');
+  const agency = document.querySelector('input[name="agency"]:checked')?.value || 'LSPD';
   const responderCode = document.getElementById('responderCode')?.value || 'E56';
 
-  const personName = document.getElementById('respAgencyPersonName')?.value.trim() || '---';
-  const personBadge = document.getElementById('respAgencyPersonBadge')?.value.trim() || '---';
-  
-  let rankTitle = 'Officer';
-  if (agency === 'LSSD') rankTitle = 'Deputy';
-  else if (agency === 'LSPD') rankTitle = 'Officer';
-  else if (agency === 'LSFD') rankTitle = 'Firefighter';
-  else rankTitle = 'Yetkili';
+  const personName = document.getElementById('respAgencyPersonName')?.value.trim() || '';
+  const personBadge = document.getElementById('respAgencyPersonBadge')?.value.trim() || '';
 
   const partnerTitle = document.getElementById('partnerTitle')?.value || 'Parking Officer';
   const partnerName = document.getElementById('partnerName')?.value.trim() || '';
   const partnerBadge = document.getElementById('partnerBadge')?.value.trim() || '';
   const isNoPartner = document.getElementById('noPartnerCheck')?.checked;
 
-  const plate = document.getElementById('respPlate')?.value.trim().toUpperCase() || '---';
+  const plate = document.getElementById('respPlate')?.value.trim().toUpperCase() || '';
   const phoneticPlate = getPhoneticPlate(plate);
-  const model = document.getElementById('respModel')?.value.trim() || '---';
+  const model = document.getElementById('respModel')?.value.trim() || '';
   const color = document.getElementById('respColor')?.value.trim() || '';
   const vehicleType = isMotorcycle ? 'motosiklet' : 'araç';
   
   const dutyType = document.getElementById('respDutyType')?.value || 'Çekici';
   const impoundDays = document.getElementById('respImpoundDays')?.value || '10';
   
-  // Seçili suçları öncelikli al, yoksa manuel inputu oku
   let reasons = selectedPenalCodes.length > 0 
     ? selectedPenalCodes.map(p => p.name).join(' ve ') 
     : (document.getElementById('respReasons')?.value.trim() || 'Genel İhlal');
@@ -708,70 +703,88 @@ function updateResponderOutput() {
     partnerSentence = ` Ekip partnerim ${partnerBadge} seri numaralı ${partnerTitle} ${partnerName} ile birlikte bölgeye ulaşılarak talep doğrulanmıştır.`;
   }
 
-  let text = "";
   const outputArea = document.getElementById('respReportOutput');
 
+  // Sayfa açılışında veri yoksa çıktıyı temiz tut
+  if (!street && !region && !plate && !personName) {
+    if (outputArea && !outputArea.dataset.manualEdited) {
+      outputArea.value = '';
+    }
+    updatePhoneticDisplay('');
+    return;
+  }
+
+  let text = "";
   if (isOfficialMode) {
-    let persStr = (personName !== '---' && personBadge !== '---') ? ` Bölgede bulunan ${personBadge} seri numaralı ${rankTitle} ${personName} ile temas kurularak talep doğrulanmıştır.` : '';
-    
+    let persStr = (personName && personBadge) ? ` Bölgede bulunan ${personBadge} seri numaralı ${personName} ile temas kurularak talep doğrulanmıştır.` : '';
+    let locStr = (street || region) ? `${street}${street && region ? ', ' : ''}${region} bölgesi için ` : '';
+
     if (dutyType === 'El Koyma (İmpound)') {
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} Araç, ${reasons} suçları tespit edildiğinden yasal işlem kapsamında ${impoundDays} gün süreyle muhafaza altına alınmış olup, ${phoneticPlate} plakalı araç ${formattedHQ} çekilmiştir.`;
+      text = `${locStr}${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} Araç, ${reasons} suçları tespit edildiğinden yasal işlem kapsamında ${impoundDays} gün süreyle muhafaza altına alınmış olup, ${phoneticPlate} plakalı araç ${formattedHQ} çekilmiştir.`;
     } else if (dutyType === 'Hizmet Durdurma') {
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} İlgili mevzuat ve ${reasons} gereğince ${phoneticPlate} plakalı aracın hizmeti durdurulmuştur.`;
+      text = `${locStr}${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} İlgili mevzuat ve ${reasons} gereğince ${phoneticPlate} plakalı aracın hizmeti durdurulmuştur.`;
     } else if (dutyType === 'Bakım') {
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${color ? color + ' renk ' : ''}${model ? model + ' model ve ' : ''}${phoneticPlate} plakalı ${vehicleType} üzerinde gerekli teknik bakım ve onarım işlemleri koordine edilmiştir.`;
+      text = `${locStr}${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${color ? color + ' renk ' : ''}${model ? model + ' model ve ' : ''}${phoneticPlate} plakalı ${vehicleType} üzerinde gerekli teknik bakım ve onarım işlemleri koordine edilmiştir.`;
     } else if (dutyType === 'Diğer') {
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} İlgili idari talep doğrultusunda ${phoneticPlate} plakalı ${vehicleType} hakkında gerekli operasyonel denetim ve işlem tesis edilmiştir.`;
+      text = `${locStr}${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} İlgili idari talep doğrultusunda ${phoneticPlate} plakalı ${vehicleType} hakkında gerekli operasyonel denetim ve işlem tesis edilmiştir.`;
     } else {
-      // Çekici (Otopark)
+      // Çekici
       let vehDesc = `${color ? color + ' renk ' : ''}${model ? model + ' model ve ' : ''}${phoneticPlate} plakalı ${vehicleType}`;
-      text = `${street}, ${region} bölgesi için ${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${vehDesc} ${reasons} nedeniyle ${formattedHQ} çekilmiştir.`;
+      text = `${locStr}${agency} tarafından iletilen Responder çağrısı ${responderCode} olarak yanıtlanmıştır.${persStr}${partnerSentence} ${vehDesc} ${reasons} nedeniyle ${formattedHQ} çekilmiştir.`;
     }
   } else {
-    text = `${street}, ${region} bölgesi (${agency}): ${responderCode} ile yanıtlandı. ${phoneticPlate} (${model}) - ${dutyType}.`;
+    text = `${street}, ${region} (${agency}): ${responderCode} ile yanıtlandı. ${phoneticPlate} (${model}) - ${dutyType}.`;
   }
   
-  if (outputArea && (!outputArea.dataset.manualEdited || outputArea.value === '')) {
+  if (outputArea && !outputArea.dataset.manualEdited) {
     outputArea.value = text;
   }
   updatePhoneticDisplay(plate);
 }
 
 function updateAccidentReportOutput() {
-  const street = toTitleCase(document.getElementById('accStreet')?.value.trim() || '---');
+  const street = toTitleCase(document.getElementById('accStreet')?.value.trim() || '');
   const intersection = toTitleCase(document.getElementById('accIntersection')?.value.trim() || '');
-  const region = toTitleCase(document.getElementById('accRegion')?.value.trim() || '---');
+  const region = toTitleCase(document.getElementById('accRegion')?.value.trim() || '');
 
-  const v1Plate = document.getElementById('acc1Plate')?.value.trim().toUpperCase() || '---';
-  const v1Model = document.getElementById('acc1ModelColor')?.value.trim() || 'Taşıt';
+  const v1Plate = document.getElementById('acc1Plate')?.value.trim().toUpperCase() || '';
+  const v1Model = document.getElementById('acc1ModelColor')?.value.trim() || '';
   const v1Dir = document.getElementById('acc1Direction')?.value || 'Kuzeydoğu';
-  const v1Behavior = document.getElementById('acc1ViolationBehavior')?.value.trim() || 'şerit ihlali';
+  const v1Behavior = document.getElementById('acc1ViolationBehavior')?.value.trim() || '';
 
   const v2Plate = document.getElementById('acc2Plate')?.value.trim().toUpperCase() || '';
   const v2Model = document.getElementById('acc2ModelColor')?.value.trim() || '';
   const v2Dir = document.getElementById('acc2Direction')?.value || 'Güney';
 
-  const victimDamage = document.getElementById('accVictimDamage')?.value.trim() || 'hasar';
-  const faultyDamage = document.getElementById('accFaultyDamage')?.value.trim() || 'hasar';
+  const victimDamage = document.getElementById('accVictimDamage')?.value.trim() || '';
+  const faultyDamage = document.getElementById('accFaultyDamage')?.value.trim() || '';
 
-  const locationStr = intersection ? `${street} / ${intersection} (${region})` : `${street}, ${region}`;
+  const accOut = document.getElementById('accReportOutput');
 
-  const vehicle1Str = `${v1Dir} yönünde seyir halinde olan ${v1Plate !== '---' ? `${v1Plate} plakalı ` : ''}${v1Model}`;
+  if (!street && !region && !v1Plate && !v1Model) {
+    if (accOut && !accOut.dataset.manualEdited) {
+      accOut.value = '';
+    }
+    return;
+  }
+
+  const locationStr = intersection ? `${street} / ${intersection} (${region})` : `${street}${region ? ', ' + region : ''}`;
+
+  const vehicle1Str = `${v1Dir} yönünde seyir halinde olan ${v1Plate ? `${v1Plate} plakalı ` : ''}${v1Model || 'taşıt'}`;
   const vehicle2Str = (v2Plate || v2Model)
-    ? `${v2Dir} yönünde nizami şeridinde seyreden ${v2Plate ? `${v2Plate} plakalı ` : ''}${v2Model}`
+    ? `${v2Dir} yönünde nizami şeridinde seyreden ${v2Plate ? `${v2Plate} plakalı ` : ''}${v2Model || 'taşıt'}`
     : `${v2Dir} yönünde nizami şeridinde seyreden taşıt`;
 
   let text = "";
   if (isOfficialMode) {
-    text = `${locationStr} konumunda meydana gelen kazada; ${vehicle1Str} ${v1Behavior} sebebiyle şerit ihlali yapmıştır. İhlal neticesinde, ${vehicle2Str} ile kaçınılmaz temas gerçekleşmiş ve maddi hasarlı trafik kazası meydana gelmiştir.\n\n`;
-    text += `Olay mahallinde yapılan incelemelerde; ${vehicle2Str} üzerinde ${victimDamage}, ${vehicle1Str} üzerinde ise ${faultyDamage} tespit edilmiştir.\n\n`;
+    text = `${locationStr} konumunda meydana gelen kazada; ${vehicle1Str} ${v1Behavior || 'şerit ihlali'} sebebiyle şerit ihlali yapmıştır. İhlal neticesinde, ${vehicle2Str} ile kaçınılamaz temas gerçekleşmiş ve maddi hasarlı trafik kazası meydana gelmiştir.\n\n`;
+    text += `Olay mahallinde yapılan incelemelerde; ${vehicle2Str} üzerinde ${victimDamage || 'hasar'}, ${vehicle1Str} üzerinde ise ${faultyDamage || 'hasar'} tespit edilmiştir.\n\n`;
     text += `Olay mahallinde gerekli emniyet tedbirleri alınmış, tarafların beyanları doğrultusunda trafik kaza tespit tutanağı düzenlenerek işlemler tamamlanmıştır.`;
   } else {
-    text = `${locationStr} bölgesinde ${vehicle1Str} ${v1Behavior} yapması sonucu ${vehicle2Str} ile maddi hasarlı trafik kazası meydana gelmiştir. Yapılan incelemelerde ${vehicle2Str} üzerinde ${victimDamage}, ${vehicle1Str} üzerinde ise ${faultyDamage} tespit edilmiş olup olay yerinde gerekli güvenlik önlemleri alınarak trafik kaza tespit tutanağı düzenlenmiştir.`;
+    text = `${locationStr} bölgesinde ${vehicle1Str} ${v1Behavior || 'şerit ihlali'} yapması sonucu ${vehicle2Str} ile maddi hasarlı trafik kazası meydana gelmiştir. Yapılan incelemelerde ${vehicle2Str} üzerinde ${victimDamage || 'hasar'}, ${vehicle1Str} üzerinde ise ${faultyDamage || 'hasar'} tespit edilmiş olup olay yerinde gerekli güvenlik önlemleri alınarak trafik kaza tespit tutanağı düzenlenmiştir.`;
   }
 
-  const accOut = document.getElementById('accReportOutput');
-  if (accOut && (!accOut.dataset.manualEdited || accOut.value === '')) {
+  if (accOut && !accOut.dataset.manualEdited) {
     accOut.value = text;
   }
 }
@@ -779,7 +792,7 @@ function updateAccidentReportOutput() {
 function updatePhoneticDisplay(plateStr) {
   const display = document.getElementById('phoneticPlateDisplay');
   if (!display) return;
-  if (!plateStr || plateStr.toUpperCase() === 'PLAKASIZ' || plateStr === '---') {
+  if (!plateStr || plateStr.toUpperCase() === 'PLAKASIZ') {
     display.textContent = '---';
     return;
   }
@@ -802,7 +815,7 @@ function saveResponderRecord() {
     plate: plate,
     model: model,
     duty: 'Responder Çağrısı',
-    agency: document.querySelector('input[name="agency"]:checked')?.value || 'LSSD',
+    agency: document.querySelector('input[name="agency"]:checked')?.value || 'LSPD',
     region: document.getElementById('region')?.value || '',
     report: document.getElementById('respReportOutput')?.value || ''
   };

@@ -20,7 +20,7 @@
             <circle cx="50" cy="50" r="39" fill="none" stroke="#4facfe" stroke-width="1.5" stroke-dasharray="4 2"/>
             <path d="M50 20 L58 40 L78 42 L62 56 L67 76 L50 64 L33 76 L38 56 L22 42 L42 40 Z" fill="#00f2fe" stroke="#0284c7" stroke-width="1"/>
             <circle cx="50" cy="50" r="8" fill="#111827" stroke="#00f2fe" stroke-width="2"/>
-            <text x="50" y="88" font-family="sans-serif" font-size="7" font-weight="900" text-anchor="middle" fill="#4facfe" letter-spacing="0.5">LOS ANGELES</text>
+            <text x="50" y="88" font-family="sans-serif" font-size="7" font-weight="900" text-anchor="middle" fill="#4facfe" letter-spacing="0.5">LOS SANTOS</text>
           </svg>
         </div>
         <div>
@@ -67,8 +67,8 @@
               <div class="form-group">
                 <label>Talep Eden Kurum *</label>
                 <div class="radio-box-group" id="agencyGroup">
-                  <label class="radio-card"><input type="radio" name="agency" value="LSPD"> LSPD</label>
-                  <label class="radio-card active"><input type="radio" name="agency" value="LSSD" checked> LSSD</label>
+                  <label class="radio-card active"><input type="radio" name="agency" value="LSPD" checked> LSPD</label>
+                  <label class="radio-card"><input type="radio" name="agency" value="LSSD"> LSSD</label>
                   <label class="radio-card"><input type="radio" name="agency" value="LSFD"> LSFD</label>
                   <label class="radio-card"><input type="radio" name="agency" value="PHMC"> PHMC</label>
                   <label class="radio-card"><input type="radio" name="agency" value="Diğer"> Diğer</label>
@@ -119,8 +119,8 @@
               <div class="form-group">
                 <label>Taşıt Tipi</label>
                 <div class="type-toggle">
-                  <button type="button" id="btnTypeCar" class="toggle-btn">🚗 Araba</button>
-                  <button type="button" id="btnTypeMoto" class="toggle-btn active">🏍️ Motosiklet</button>
+                  <button type="button" id="btnTypeCar" class="toggle-btn active">🚗 Araba</button>
+                  <button type="button" id="btnTypeMoto" class="toggle-btn">🏍️ Motosiklet</button>
                 </div>
               </div>
               <div class="form-group">
@@ -209,7 +209,7 @@
         </div>
 
         <!-- MODÜL 2: KAZA RAPORU -->
-        <div class="mod-content" id="mod-accident" style="display:none;">
+        <div class="mod-content" id="mod-accident">
           <div class="section-card blue-strip">
             <div class="section-title">💥 Kaza Tarihi & Saati *</div>
             <input type="datetime-local" id="accidentDateTime">
@@ -413,7 +413,7 @@
               </div>
             </div>
 
-            <div class="tab-content" id="tab-load" style="display:none;">
+            <div class="tab-content" id="tab-load">
               <div class="moto-info-banner">
                 💡 <strong>İpucu:</strong> Motosiklet yükleme prosedürünü görmek için sol taraftan Taşıt Tipini <strong>🏍️ Motosiklet</strong> olarak seçiniz.
               </div>
@@ -439,7 +439,7 @@
               </div>
             </div>
 
-            <div class="tab-content" id="tab-unload" style="display:none;">
+            <div class="tab-content" id="tab-unload">
               <div class="moto-info-banner">
                 💡 <strong>İpucu:</strong> Motosiklet indirme prosedürünü görmek için sol taraftan Taşıt Tipini <strong>🏍️ Motosiklet</strong> olarak seçiniz.
               </div>
