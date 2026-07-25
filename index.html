@@ -57,7 +57,7 @@
         <!-- MODÜL 1: RESPONDER / GÖREV RAPORU -->
         <div class="mod-content active" id="mod-responder">
           <div class="section-card blue-strip">
-            <div class="section-title">👤 Genel & Çağrı Bilgileri</div>
+            <div class="section-title">👤 Genel & Talep Bilgileri</div>
             <div class="form-row">
               <div class="form-group">
                 <label>Kayıt Tarihi & Saat *</label>
@@ -76,19 +76,19 @@
             </div>
             <div class="form-row" style="margin-top:6px;">
               <div class="form-group">
-                <label id="agencyPersonLabel">Çağrıyı Yapan Personel *</label>
-                <input type="text" id="respAgencyPersonName" class="validate-req" placeholder="Örn: Micheal Hollenbeck">
+                <label id="agencyPersonLabel">Talebi Gerçekleştiren Personel *</label>
+                <input type="text" id="respAgencyPersonName" class="validate-req" placeholder="Örn: John Doe">
               </div>
               <div class="form-group">
                 <label>Personel Seri Numarası *</label>
-                <input type="text" id="respAgencyPersonBadge" class="validate-req" placeholder="Örn: 56959">
+                <input type="text" id="respAgencyPersonBadge" class="validate-req" placeholder="Örn: 313169">
               </div>
             </div>
           </div>
 
           <div class="section-card green-strip" style="margin-top:8px;">
             <div class="section-title" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-              <span>👮 Ekip Partneri Bilgisi</span>
+              <span>👮 Ekip Partneri</span>
               <span style="font-size:0.73rem; color:var(--primary-color);"><input type="checkbox" id="noPartnerCheck"> Partner Yok</span>
             </div>
             <div class="form-row" id="partnerFieldsBox">
@@ -103,11 +103,11 @@
               </div>
               <div class="form-group">
                 <label>Partner Adı Soyadı</label>
-                <input type="text" id="partnerName" placeholder="Örn: Claire Hawthorne">
+                <input type="text" id="partnerName" placeholder="Örn: John Doe">
               </div>
               <div class="form-group">
-                <label>Partner Seri / Rozet No</label>
-                <input type="text" id="partnerBadge" placeholder="Örn: 39131">
+                <label>Partner Rozet Numarası</label>
+                <input type="text" id="partnerBadge" placeholder="Örn: 316931">
               </div>
             </div>
           </div>
@@ -136,14 +136,14 @@
                 </select>
               </div>
               <div class="form-group" id="impoundDaysGroup" style="display:none;">
-                <label>Muhafaza Süresi (Gün) *</label>
+                <label>El Konulma Süresi (Gün) *</label>
                 <input type="number" id="respImpoundDays" value="10" min="1" max="90">
               </div>
             </div>
 
             <div class="form-row" style="margin-top:6px;">
               <div class="form-group">
-                <label>İhlal / Suç Gerekçeleri *</label>
+                <label>İhlal Maddeleri *</label>
                 <input type="text" id="respReasons" class="validate-req" placeholder="Örn: Hatalı Park" list="penalCodeDataList">
               </div>
             </div>
@@ -165,7 +165,7 @@
                 <input type="text" id="respModel" placeholder="Örn: LCC Krust" list="modelDataList">
               </div>
               <div class="form-group">
-                <label>Renk</label>
+                <label>Araç Rengi</label>
                 <input type="text" id="respColor" placeholder="Örn: Siyah">
               </div>
             </div>
@@ -197,7 +197,7 @@
               <div class="form-group">
                 <label>Çağrı Kodu *</label>
                 <select id="responderCode">
-                  <option value="E56" selected>E56</option>
+                  <option value="E56">E56</option>
                   <option value="E21">E21</option>
                   <option value="E54">E54</option>
                 </select>
@@ -311,7 +311,7 @@
           </div>
 
           <div class="section-card yellow-strip" style="margin-top:8px;">
-            <div class="section-title">🛠️ Hasar Bölgeleri ve Deformasyon Tespiti</div>
+            <div class="section-title">🛠️ Hasar Bölgeleri ve Tespiti</div>
             <div class="form-row">
               <div class="form-group">
                 <label>Mağdur Araç Hasarı *</label>
@@ -325,8 +325,8 @@
           </div>
 
           <div class="section-card green-strip" style="margin-top:8px;">
-            <div class="section-title">📝 Ek İnceleme ve Polis/Tutanak Notları</div>
-            <textarea id="accDetails" rows="2" placeholder="Örn: Bölgeye trafik polisi çağrılarak tutanak tutulmuştur..."></textarea>
+            <div class="section-title">📝 Ek İnceleme ve Tutanak Notları</div>
+            <textarea id="accDetails" rows="2" placeholder="Örn: Bölgeye Supverisor çağrılarak tutanak tutulmuştur."></textarea>
           </div>
 
           <div class="form-group" style="margin-top:8px;">
