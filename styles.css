@@ -1,11 +1,11 @@
 :root {
-  --bg-color: #0b0f19;
-  --card-bg: rgba(15, 23, 42, 0.85);
+  --bg-color: #0d111d;
+  --card-bg: #161e2e;
   --card-border: rgba(255, 255, 255, 0.08);
-  --input-bg: rgba(9, 13, 22, 0.75);
-  --primary-color: #00f2fe; 
-  --secondary-color: #4facfe; 
-  --text-main: #f1f5f9;
+  --input-bg: #0f172a;
+  --primary-color: #3b82f6; 
+  --secondary-color: #2563eb; 
+  --text-main: #f8fafc;
   --text-muted: #94a3b8;
   --success-color: #10b981;
   --danger-color: #ef4444;
@@ -25,7 +25,6 @@ input, textarea, select {
 
 body {
   background-color: var(--bg-color);
-  background-image: radial-gradient(circle at 50% 0%, rgba(0, 242, 254, 0.06) 0%, transparent 60%);
   color: var(--text-main);
   padding: 20px;
   min-height: 100vh;
@@ -53,7 +52,6 @@ body {
   font-weight: 600;
   border-radius: 6px;
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
 }
 
 .mod-tab-btn:hover {
@@ -62,10 +60,9 @@ body {
 }
 
 .mod-tab-btn.active {
-  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-  color: #030712;
+  background: var(--primary-color);
+  color: #ffffff;
   border-color: transparent;
-  box-shadow: 0 4px 16px rgba(0, 242, 254, 0.3);
   font-weight: 700;
 }
 
@@ -85,7 +82,6 @@ body {
   border: 1px solid var(--card-border);
   padding: 16px 24px;
   border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 }
 
 .logo-title {
@@ -97,7 +93,6 @@ body {
 .header-seal-svg {
   width: 48px;
   height: 48px;
-  filter: drop-shadow(0 2px 8px rgba(0, 242, 254, 0.3));
 }
 
 .app-header h1 { font-size: 1.15rem; font-weight: 700; color: #f8fafc; letter-spacing: 0.3px; }
@@ -155,12 +150,11 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  transition: border-color 0.2s;
 }
 
 .quick-badge-pill:hover {
   border-color: var(--primary-color);
-  background: rgba(0, 242, 254, 0.12);
+  background: rgba(59, 130, 246, 0.15);
 }
 
 .dot {
@@ -169,11 +163,11 @@ body {
   border-radius: 50%;
 }
 .dot.red { background: #ef4444; }
-.dot.blue { background: #00f2fe; }
+.dot.blue { background: #3b82f6; }
 .dot.grey { background: #9ca3af; }
 
 .modern-summary-card {
-  background: rgba(8, 12, 20, 0.75);
+  background: rgba(15, 23, 42, 0.6);
   border: 1px solid var(--card-border);
   border-radius: 8px;
   padding: 10px 14px;
@@ -206,7 +200,7 @@ body {
 }
 
 .sum-val.green { color: #10b981; }
-.sum-val.blue { color: #00f2fe; }
+.sum-val.blue { color: #3b82f6; }
 
 .sum-divider {
   width: 1px;
@@ -216,9 +210,9 @@ body {
 }
 
 .moto-info-banner {
-  background: rgba(0, 242, 254, 0.08);
-  border: 1px solid rgba(0, 242, 254, 0.25);
-  color: #bae6fd;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  color: #bfdbfe;
   font-size: 0.73rem;
   padding: 8px 12px;
   border-radius: 6px;
@@ -227,18 +221,17 @@ body {
 
 .quick-location-pills { display: flex; gap: 5px; flex-wrap: wrap; }
 .quick-loc-pill {
-  background: rgba(0, 242, 254, 0.1);
-  border: 1px solid rgba(0, 242, 254, 0.25);
-  color: #00f2fe;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  color: #60a5fa;
   font-size: 0.68rem;
   padding: 3px 8px;
   border-radius: 5px;
   cursor: pointer;
-  transition: background 0.15s;
 }
 
 .quick-loc-pill:hover {
-  background: rgba(0, 242, 254, 0.25);
+  background: rgba(59, 130, 246, 0.25);
   border-color: var(--primary-color);
 }
 
@@ -253,7 +246,6 @@ body {
   display: flex; 
   flex-direction: column; 
   gap: 14px; 
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 
 .card-header { border-bottom: 1px solid var(--card-border); padding-bottom: 10px; }
@@ -281,24 +273,22 @@ body {
 
 label { font-size: 0.73rem; color: var(--text-muted); font-weight: 500; }
 input, select, textarea { 
-  background: rgba(8, 12, 20, 0.85); 
+  background: rgba(15, 23, 42, 0.85); 
   border: 1px solid var(--card-border); 
   color: #f8fafc; 
   padding: 10px 12px; 
   border-radius: 8px; 
   outline: none; 
   font-size: 0.8rem; 
-  transition: border-color 0.2s;
 }
 
 input:focus, select:focus, textarea:focus { 
   border-color: var(--primary-color); 
-  box-shadow: 0 0 0 2px rgba(0, 242, 254, 0.2);
 }
 
 .radio-box-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 6px; }
 .radio-card {
-  background: rgba(8, 12, 20, 0.6);
+  background: rgba(15, 23, 42, 0.6);
   border: 1px solid var(--card-border);
   padding: 8px 10px;
   border-radius: 8px;
@@ -307,14 +297,12 @@ input:focus, select:focus, textarea:focus {
   display: flex;
   align-items: center;
   gap: 6px;
-  position: relative;
-  transition: background 0.2s;
   color: var(--text-muted);
 }
 .radio-card:hover {
   border-color: var(--primary-color);
   color: var(--text-main);
-  background: rgba(0, 242, 254, 0.12);
+  background: rgba(59, 130, 246, 0.12);
 }
 .radio-card input[type="radio"] { 
   accent-color: var(--primary-color); 
@@ -326,20 +314,19 @@ input:focus, select:focus, textarea:focus {
   border-color: var(--primary-color) !important;
   color: #ffffff !important;
   font-weight: 600;
-  background: linear-gradient(135deg, rgba(0, 242, 254, 0.45), rgba(79, 172, 254, 0.65)) !important;
-  box-shadow: 0 4px 12px rgba(0, 242, 254, 0.25);
+  background: #2563eb !important;
 }
 
 .sub-section-box { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .sub-section-title { font-size: 0.72rem; font-weight: 700; color: var(--primary-color); letter-spacing: 0.5px; }
 
 .tags-container { display: flex; flex-direction: column; gap: 6px; }
-.tag { background: rgba(0, 242, 254, 0.12); border: 1px solid rgba(0, 242, 254, 0.3); color: var(--primary-color); padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tag { background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: #60a5fa; padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 
-button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 0.78rem; transition: background 0.2s, border-color 0.2s; }
+button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 0.78rem; }
 
-.btn-primary { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: #030712; font-weight: 700; }
-.btn-primary:hover { filter: brightness(1.1); }
+.btn-primary { background: var(--primary-color); color: #ffffff; font-weight: 700; }
+.btn-primary:hover { background: var(--secondary-color); }
 .btn-secondary { background: var(--input-bg); color: var(--text-main); border: 1px solid var(--card-border); }
 .btn-secondary:hover { background: rgba(30, 41, 59, 0.85); border-color: #334155; }
 .btn-success { background: var(--success-color); color: #fff; }
@@ -364,16 +351,15 @@ button { cursor: pointer; border: none; border-radius: 8px; padding: 10px 16px; 
 
 .command-prefix-toggle { display: flex; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 6px; padding: 2px; }
 .prefix-btn { background: transparent; border: none; color: var(--text-muted); padding: 4px 8px; font-size: 0.68rem; border-radius: 4px; }
-.prefix-btn.active { background: var(--primary-color); color: #030712; font-weight: bold; }
+.prefix-btn.active { background: var(--primary-color); color: #ffffff; font-weight: bold; }
 
 .table-wrapper { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.78rem; }
 th, td { padding: 10px 12px; border-bottom: 1px solid var(--card-border); }
 th { color: var(--text-muted); font-weight: 600; background: rgba(15, 23, 42, 0.4); }
 
-.toast { position: fixed; bottom: 24px; right: 24px; background: var(--success-color); color: #fff; font-weight: 600; padding: 12px 22px; border-radius: 10px; display: none; font-size: 0.82rem; z-index: 1000; box-shadow: 0 8px 25px rgba(0,0,0,0.4); }
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--success-color); color: #fff; font-weight: 600; padding: 12px 22px; border-radius: 10px; display: none; font-size: 0.82rem; z-index: 1000; }
 
-/* FOOTER TASARIMI */
 .app-footer {
   text-align: center;
   padding: 14px;

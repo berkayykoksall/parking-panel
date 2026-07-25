@@ -129,6 +129,18 @@ let radioPrefix = '/r1';
 let sessionStats = { count: 0, fine: 0 };
 let vfineQueueIndex = 0;
 
+// Performans İyileştirmesi: Debounce Mantığı (İşlemci Yükünü Azaltır)
+function debounce(func, wait = 100) {
+  let timeout;
+  return function (...args) {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(this, args), wait);
+  };
+}
+
+const debouncedUpdateResponder = debounce(() => updateResponderOutput(), 80);
+const debouncedUpdateAccident = debounce(() => updateAccidentReportOutput(), 80);
+
 function playRadioBeepSound() {
   if (!isSoundEnabled) return;
   try {
@@ -261,8 +273,8 @@ function handleStreetInput(streetInputId, regionInputId) {
         const regionInput = document.getElementById(regionInputId);
         if (regionInput) regionInput.value = STREET_DISTRICT_MAP[val];
       }
-      updateResponderOutput();
-      updateAccidentReportOutput();
+      debouncedUpdateResponder();
+      debouncedUpdateAccident();
     });
   }
 }
@@ -524,7 +536,7 @@ function setupEventListeners() {
       const end = e.target.selectionEnd;
       e.target.value = e.target.value.toUpperCase();
       e.target.setSelectionRange(start, end);
-      updateResponderOutput();
+      debouncedUpdateResponder();
     });
   }
 
@@ -550,13 +562,14 @@ function setupEventListeners() {
     });
   }
 
+  // Dinleyiciler Performans İçin Debounce İle Dinleniyor
   const responderInputs = document.querySelectorAll('#mod-responder input, #mod-responder select, #mod-responder textarea');
   responderInputs.forEach(el => {
     el.addEventListener('input', () => {
       if (el.id === 'respReportOutput') {
         el.dataset.manualEdited = "true";
       } else {
-        updateResponderOutput();
+        debouncedUpdateResponder();
       }
     });
     el.addEventListener('change', () => {
@@ -572,7 +585,7 @@ function setupEventListeners() {
       if (el.id === 'accReportOutput') {
         el.dataset.manualEdited = "true";
       } else {
-        updateAccidentReportOutput();
+        debouncedUpdateAccident();
       }
     });
     el.addEventListener('change', () => {
@@ -651,7 +664,6 @@ function setupEventListeners() {
     });
   }
 
-  // Telsiz Anonsları (/r1 ile başlayan metinler)
   const radioButtons = [
     { id: 'btnRadioDispatch', text: `PWHQ otoparkına yönelip çekici talebine yöneliyor, üniteyi çağrılara kapalı gösterin.` },
     { id: 'btnRadioArrivalAndStart', text: `çekici talebi konumuna ulaşıldı, araç dışı bildiriyor, ilgili aracın yükleme işlemlerine başlıyor.` },
@@ -953,7 +965,6 @@ function getEmoteText(type) {
     case 'envelope_place': return isMoto ? `elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` : `aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfını sileceğin altına sıkıştırıp sabitler.`;
     case 'eldiven': return 'kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
     
-    // Araba Çekici Operasyon Emoteleri
     case 'car_winch_hook': return 'aracın tamponundaki koruma kapağını çıkarır, çekici dolabından aldığı çekme halkasını yuvasına çevirerek kilitler ve vinç kancasını takar.';
     case 'car_dolly_place': return 'çekici bölmesinden kaydırma takozlarını alır, çekim sırasında tekerleklerin zarar görmemesi adına lastiklerin altına yerleştirir.';
     case 'car_winch_pull': return 'uzaktan kumandalı vinç anahtarının düğmesine basarak elektrikli vinç motorunu çalıştırır ve aracı yavaşça platform üzerine çeker.';
@@ -963,7 +974,6 @@ function getEmoteText(type) {
     case 'car_unload_winch': return 'vinç motorunu ters yönde çalıştırıp çelik halatı salarak aracın platform üzerinden zemine yavaşça inmesini sağlar.';
     case 'car_unload_finish': return 'lastik altındaki kaydırma takozlarını ve vinç kancasını çıkarıp yerlerine koyduktan sonra sürücü kabinine geçer.';
     
-    // Motosiklet İşlemleri
     case 'moto_prep': return 'çekicinin arka kısmındaki tekerlek yuvası aparatının takılı ve kilitli olduğunu kontrol eder.';
     case 'moto_push': return 'motosikleti gidonundan tutarak dik konuma getirir ve platformdaki tekerlek yuvasına oturtur.';
     case 'moto_straps': return 'çatal sabitleyici ile gergi kayışlarını motorun her iki yanına bağlayıp spanzetle sıkarak devrilmesini önler.';
