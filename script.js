@@ -12,16 +12,14 @@ const LAPD_PHONETIC = {
 
 // 418 Hatalı Park ($1k, $2.5k, $5k) ve Diğer Yasa Maddeleri
 const SAN_ANDREAS_PENAL_CODES = [
-  { code: 'IC 418-1', name: '418-1. Hatalı Park (1. İhlal)', fine: 1000, impound: 1 }, 
-  { code: 'IC 418-2', name: '418-2. Hatalı Park (2. İhlal)', fine: 2500, impound: 1 }, 
-  { code: 'IC 418-3', name: '418-3. Hatalı Park (3. İhlal)', fine: 5000, impound: 1 }, 
-  { code: 'IC 407', name: '407. Sigortasız Taşıt Sürüşü', fine: 5000, impound: 1 },
-  { code: 'IC 406', name: '406. Kayıtsız Taşıt Sürüşü', fine: 5000, impound: 1 },
-  { code: 'IC 115', name: '115. Kolluk Kuvvetlerinden Kaçmak', fine: 5000, impound: 10 },
-  { code: 'IC 419', name: '419. Dikkatsiz Sürüş', fine: 2000, impound: 3 },
+  { code: 'IC 418-1', name: '418. Hatalı Park', fine: 1000, impound: 1 }, 
+  { code: 'IC 418-2', name: '418. Hatalı Park', fine: 2500, impound: 1 }, 
+  { code: 'IC 418-3', name: '418. Hatalı Park', fine: 5000, impound: 1 }, 
+  { code: 'IC 407', name: '407. Sigortasız Taşıt', fine: 5000, impound: 1 },
+  { code: 'IC 406', name: '406. Kayıtsız Taşıt', fine: 5000, impound: 1 },
 ];
 
-let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['LCC Krust', 'Bati 801', 'Pfister Comet S2', 'Vapid Stanier', 'Bravado Buffalo'];
+let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['LCC Krust', 'Pegassi Bati 801', 'Pfister Comet S2', 'Vapid Stanier', 'Bravado Buffalo'];
 let selectedPenalCodes = []; 
 let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isSoundEnabled = true;
@@ -115,7 +113,7 @@ function resetFormStateCompletely() {
   document.getElementById('region').value = '';
   document.getElementById('respReasons').value = '';
   document.getElementById('respImpoundHQ').value = 'PWHQ';
-  document.getElementById('respImpoundDays').value = '10';
+  document.getElementById('respImpoundDays').value = '1';
   document.getElementById('respDutyType').value = 'Çekici';
   document.getElementById('impoundDaysGroup').style.display = 'none';
 
@@ -609,11 +607,11 @@ function setupEventListeners() {
   }
 
   const radioButtons = [
-    { id: 'btnRadioDispatch', text: `PWHQ otoparkına yönelip çekici talebine yöneliyor, üniteyi çağrılara kapalı gösterin.` },
-    { id: 'btnRadioArrivalAndStart', text: `çekici talebi konumuna ulaşıldı, araç dışı bildiriyor, ilgili aracın yükleme işlemlerine başlıyor.` },
-    { id: 'btnRadioFlatbedFinish', text: `araç çekim işlemleri tamamlandı, PWHQ otoparkına yönelim sağlıyor.` },
-    { id: 'btnRadioPwhqArrived', text: `PWHQ otoparkına varış sağlandı, araç indirme işlemleri için araç dışı.` },
-    { id: 'btnRadioBackToPatrol', text: `araç çekim işlemleri sonrası, tekrardan sahaya katılıyor. çağrılara açık gösterin.` }
+    { id: 'btnRadioDispatch', text: `PWHQ otoparkına yönelip çekici talebine yöneliyor. Üniteyi çağrılara kapalı gösterin.` },
+    { id: 'btnRadioArrivalAndStart', text: `çekici talebi konumuna ulaşıldı araç dışı bildiriyor. İlgili aracın yükleme işlemlerine başlıyor.` },
+    { id: 'btnRadioFlatbedFinish', text: `araç çekim işlemleri tamamlandı. PWHQ otoparkına yönelim sağlıyor.` },
+    { id: 'btnRadioPwhqArrived', text: `PWHQ otoparkına varış sağlandı. Araç indirme işlemleri için araç dışı.` },
+    { id: 'btnRadioBackToPatrol', text: `araç çekim işlemleri sonrası tekrardan sahaya katılıyor. Çağrılara açık gösterin.` }
   ];
 
   radioButtons.forEach(item => {
