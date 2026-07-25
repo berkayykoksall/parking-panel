@@ -124,6 +124,7 @@ let vehicleTypeSelected = null;
 let isOfficialMode = true; 
 let commandPrefix = '/me';
 let htwCommandPrefix = '/me';
+let radioPrefix = '/r1'; // Telsiz komutu ön eki
 
 let sessionStats = { count: 0, fine: 0 };
 let vfineQueueIndex = 0;
@@ -401,7 +402,6 @@ function setupEventListeners() {
     });
   });
 
-  // BAĞIMSIZ SAHA YARDIMCISI PLAKA DİNLEYİCİSİ
   const sahaPlateInput = document.getElementById('sahaPlateInput');
   if (sahaPlateInput) {
     sahaPlateInput.addEventListener('input', (e) => {
@@ -655,11 +655,12 @@ function setupEventListeners() {
     });
   }
 
+  // Telsiz Anonsları (/r1 ile başlayan ve baş harfleri küçük metinler)
   const radioButtons = [
-    { id: 'btnRadioDispatch', text: `PWHQ otoparkına yönelip çekici talebine yöneliyor. Üniteyi çağrılara kapalı gösterin.` },
-    { id: 'btnRadioArrivalAndStart', text: `Çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. İlgili aracın yükleme işlemlerine başlıyor.` },
-    { id: 'btnRadioFlatbedFinish', text: `Araç çekim işlemleri tamamlandı. PWHQ'e yönelim sağlıyor.` },
-    { id: 'btnRadioPwhqArrived', text: `PWHQ otoparkına varış sağlandı. Araç indirme işlemleri için araç dışı.` }
+    { id: 'btnRadioDispatch', text: `pwhq otoparkına yönelip çekici talebine yöneliyor, üniteyi çağrılara kapalı gösterin.` },
+    { id: 'btnRadioArrivalAndStart', text: `çekici talebi konumuna ulaşıldı, araç dışı bildiriyor, ilgili aracın yükleme işlemlerine başlıyor.` },
+    { id: 'btnRadioFlatbedFinish', text: `araç çekim işlemleri tamamlandı, pwhq otoparkına yönelim sağlıyor.` },
+    { id: 'btnRadioPwhqArrived', text: `pwhq otoparkına varış sağlandı, araç indirme işlemleri için araç dışı.` }
   ];
 
   radioButtons.forEach(item => {
@@ -668,7 +669,7 @@ function setupEventListeners() {
       el.addEventListener('click', () => {
         document.querySelectorAll('#radioBtnGroup .btn-action').forEach(b => b.classList.remove('last-sent-radio'));
         el.classList.add('last-sent-radio');
-        copyToClipboard(`${commandPrefix} ${item.text}`);
+        copyToClipboard(`${radioPrefix} ${item.text}`);
       });
     }
   });
@@ -925,7 +926,6 @@ function updateAccidentReportOutput() {
   }
 }
 
-// Fonetik Ekranı Güncelleyici (Önce Saha Plakasını, Yoksa Ana Plakayı Alır)
 function updatePhoneticDisplay(overridePlate) {
   const display = document.getElementById('phoneticPlateDisplay');
   if (!display) return;
@@ -952,7 +952,7 @@ function updateShiftStatsDisplay() {
   if (statFine) statFine.textContent = `$${sessionStats.fine.toLocaleString()}`;
 }
 
-// Emote İçin Plaka Çekici (Önce Bağımsız Saha Plakası)
+// Emoteler (Rampa indirme/kaldırma kaldırıldı; sadece doğrudan çekme, sabitleme ve indirme)
 function getEmoteText(type) {
   const sahaPlate = document.getElementById('sahaPlateInput')?.value.trim().toUpperCase();
   const respPlate = document.getElementById('respPlate')?.value.trim().toUpperCase();
@@ -964,23 +964,24 @@ function getEmoteText(type) {
     case 'htw_ticket': return `HTW cihazı üzerindeki entegre termal yazıcıdan çıkan ceza makbuzunu ve dökümü dikkatlice koparır, sarı ceza zarfının içerisine yerleştirip ağzını kapatır.`;
     case 'envelope_place': return isMoto ? `elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` : `aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfını sileceğin altına sıkıştırıp sabitler.`;
     case 'eldiven': return 'kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
-    case 'car_bed_lower': return 'çekicinin yan tarafındaki hidrolik kumanda paneline yaklaşır. Kolu geriye çekerek kayar kasayı geriye doğru kaydırır ve zemine paralel açıya getirerek indirir.';
-    case 'car_winch_hook': return 'aracın tamponundaki koruma kapağına baş parmağı ile baskı uygulayarak çıkarır, çekici dolabından aldığı çekme halkasını yuvasına çevirerek sıkıca kilitler ve vinç kancasını takar.';
-    case 'car_dolly_place': return 'çekici rampasındaki ekipman bölmesinden kaydırma takozlarını alır, çekim sırasında tekerleklerin ve şasinin zarar görmemesi adına her bir lastiğin altına dikkatlice yerleştirir.';
-    case 'car_winch_pull': return 'uzaktan kumandalı vinç anahtarının düğmesine basarak elektrikli vinç motorunu çalıştırır. Çelik halat gerilerek aracı yavaşça kayar kasa üzerine çeker.';
-    case 'car_straps': return 'çekici dolabından gergi kayışlarını alır. Kayışları aracın her bir tekerleğine dolayarak spanzet mekanizmasıyla sıkıca gerer ve platform üzerinde hareketsiz kılar.';
-    case 'car_safety_chain': return 'çekici kasasının altındaki çelik emniyet zincirlerini alır, aracın aks kısmına bağlayarak taşıma sırasındaki olası kaymaları önlemek adına kilitler.';
-    case 'car_bed_raise': return 'hidrolik kumanda kollarını çalıştırarak kayar kasayı öne doğru çeker ve yatay pozisyona getirerek kilit pimlerinin yerine oturmasını sağlar.';
-    case 'car_unload_straps': return 'aracın lastiklerindeki spanzetlerin mekanizmasını gevşeterek söker, kayışları çekici dolabına yerleştirir ve alt emniyet zincirlerini boşa çıkarır.';
-    case 'car_unload_lower': return 'hidrolik kumanda kollarını kullanarak kayar kasayı geriye doğru açılandırıp zemine sıfır konuma getirir.';
-    case 'car_unload_winch': return 'vinç motorunu ters yönde çalıştırıp çelik halatı salarak aracın kayar kasa üzerinden zemine yavaşça inmesini sağlar.';
-    case 'car_unload_finish': return 'lastik altındaki kaydırma takozlarını ve vinç kancasını çıkarıp yerlerine koyar. Kasayı tekrar sürüş konumuna getirip kilitledikten sonra sürücü kabinine geçer.';
-    case 'moto_prep': return 'çekicinin arka kısmındaki tekerlek yuvası aparatının takılı ve kilitli olduğunu kontrol ederek yükleme açısına getirir.';
-    case 'moto_push': return 'sırtını motorun selesine vererek yanına konumlanır, bir eliyle tutamaktan diğer eliyle gidondan tutup bacak gücüyle motoru dik konuma getirip platformdaki tekerlek yuvasına oturtur.';
-    case 'moto_straps': return 'çekici dolabından çatal sabitleyici ile gergi kayışlarını alır; ön tekerlek ile gidon arasındaki boşluğa çatal sabitleyiciyi yerleştirir, kayışları motorun her iki yanına bağlayıp spanzetle sıkarak devrilmesini önler.';
+    
+    // Rampa hareketleri çıkartılmış güncel operasyon emote'ları:
+    case 'car_winch_hook': return 'aracın tamponundaki koruma kapağını çıkarır, çekici dolabından aldığı çekme halkasını yuvasına çevirerek kilitler ve vinç kancasını takar.';
+    case 'car_dolly_place': return 'çekici bölmesinden kaydırma takozlarını alır, çekim sırasında tekerleklerin zarar görmemesi adına lastiklerin altına yerleştirir.';
+    case 'car_winch_pull': return 'uzaktan kumandalı vinç anahtarının düğmesine basarak elektrikli vinç motorunu çalıştırır ve aracı yavaşça platform üzerine çeker.';
+    case 'car_straps': return 'çekici dolabından gergi kayışlarını alır, aracın tekerleklerine dolayarak spanzet mekanizmasıyla sıkıca gerer ve aracı sabitler.';
+    case 'car_safety_chain': return 'çelik emniyet zincirlerini aracın aks kısmına bağlayarak taşıma sırasındaki olası kaymaları önlemek adına kilitler.';
+    case 'car_unload_straps': return 'aracın lastiklerindeki spanzetlerin mekanizmasını gevşeterek söker ve alt emniyet zincirlerini boşa çıkarır.';
+    case 'car_unload_winch': return 'vinç motorunu ters yönde çalıştırıp çelik halatı salarak aracın platform üzerinden zemine yavaşça inmesini sağlar.';
+    case 'car_unload_finish': return 'lastik altındaki kaydırma takozlarını ve vinç kancasını çıkarıp yerlerine koyduktan sonra sürücü kabinine geçer.';
+    
+    // Motosiklet İşlemleri
+    case 'moto_prep': return 'çekicinin arka kısmındaki tekerlek yuvası aparatının takılı ve kilitli olduğunu kontrol eder.';
+    case 'moto_push': return 'motosikleti gidonundan tutarak dik konuma getirir ve platformdaki tekerlek yuvasına oturtur.';
+    case 'moto_straps': return 'çatal sabitleyici ile gergi kayışlarını motorun her iki yanına bağlayıp spanzetle sıkarak devrilmesini önler.';
     case 'moto_unload_straps': return 'motosikletin her iki yanındaki gergi kayışları ve çatal sabitleyiciyi sökerek çekici dolabına koyar.';
     case 'moto_unload_chock': return 'ön tekerleği sıkıştıran tekerlek yuvası aparatının kilit mekanizmasını boşa çıkarır.';
-    case 'moto_unload_push': return 'motosikleti gidonundan sıkıca tutarak dengeler, dikkatli bir şekilde geri iterek platformdan zemine indirir ve yan ayağını açar.';
+    case 'moto_unload_push': return 'motosikleti gidonundan tutarak dengeler, dikkatli bir şekilde geri iterek zemine indirir ve yan ayağını açar.';
     default: return '';
   }
 }
