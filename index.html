@@ -29,9 +29,12 @@
         </div>
       </div>
       <div class="header-right">
+        <!-- VARDİYA İSTATİSTİKLERİ PANELLİ -->
+        <div class="shift-stats-pill" title="Bu oturumdaki performansın">
+          📊 İşlem: <span id="statCount">0</span> | Ceza: <span id="statFine">$0</span>
+        </div>
         <button id="soundToggleBtn" class="btn-secondary">🔊 Ses: Açık</button>
-        <button id="dimmerToggleBtn" class="btn-secondary">🌌 Ekstra Karanlık</button>
-        <button id="themeToggleBtn" class="btn-secondary">🌙 Tema</button>
+        <button id="dimmerToggleBtn" class="btn-secondary">🌌 Karanlık</button>
         <div class="live-clock-pill">
           🕒 <span id="liveClockText">00.00.2026 — 00:00:00</span>
         </div>
@@ -44,11 +47,10 @@
         <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
           <div class="main-module-tabs">
             <button type="button" class="mod-tab-btn active" data-mod="mod-responder">📻 Responder Çağrısı</button>
-            <button type="button" class="mod-tab-btn" data-mod="mod-parking">🅿️ Park Cezası</button>
             <button type="button" class="mod-tab-btn" data-mod="mod-accident">🚨 Kaza Raporu</button>
           </div>
           <div class="mode-switch">
-            <span style="font-size:0.7rem; color:var(--text-muted);">Dil Şablonu:</span>
+            <span style="font-size:0.7rem; color:var(--text-muted);">Rapor Dil Seçimi:</span>
             <button type="button" id="btnModeOfficial" class="mode-btn active">Resmi</button>
             <button type="button" id="btnModeShort" class="mode-btn">Kısa</button>
           </div>
@@ -104,7 +106,7 @@
           </div>
 
           <div class="section-card purple-strip" style="margin-top:8px;">
-            <div class="section-title">🚗 Çekilen Taşıt Bilgisi</div>
+            <div class="section-title">🚗 Çekilen Taşıt & Görev Bilgisi</div>
             <div class="form-row">
               <div class="form-group">
                 <label>Taşıt Tipi</label>
@@ -113,6 +115,22 @@
                   <button type="button" id="btnTypeMoto" class="toggle-btn">🏍️ Motosiklet</button>
                 </div>
               </div>
+              <div class="form-group">
+                <label>Görev Türü *</label>
+                <select id="respDutyType">
+                  <option value="Çekici" selected>Çekici</option>
+                  <option value="El Koyma (İmpound)">El Koyma (İmpound)</option>
+                  <option value="Bakım">Bakım</option>
+                  <option value="Hizmet Durdurma">Hizmet Durdurma</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+              </div>
+              <div class="form-group" id="impoundDaysGroup" style="display:none;">
+                <label>El Koyma Süresi (Gün) *</label>
+                <input type="number" id="respImpoundDays" value="1" min="1" max="90">
+              </div>
+            </div>
+            <div class="form-row" style="margin-top:4px;">
               <div class="form-group">
                 <label>Plaka * <span style="font-size:0.7rem; color:#3b82f6;"><input type="checkbox" id="noPlateCheck"> Plakasız</span></label>
                 <input type="text" id="respPlate" placeholder="Örn: UCR711">
@@ -170,43 +188,7 @@
           </div>
         </div>
 
-        <!-- MODÜL 2: PARK CEZASI -->
-        <div class="mod-content" id="mod-parking">
-          <div class="section-card purple-strip">
-            <div class="section-title">🚗 Park Cezası Kesilen Araç</div>
-            <div class="form-row">
-              <div class="form-group">
-                <label>Plaka *</label>
-                <input type="text" id="parkPlate" placeholder="Örn: UCR711">
-              </div>
-              <div class="form-group">
-                <label>Marka & Model</label>
-                <input type="text" id="parkModel" placeholder="Örn: Vapid Stanier" list="modelDataList">
-              </div>
-              <div class="form-group">
-                <label>Konum Sokak / Bölge *</label>
-                <input type="text" id="parkLocation" placeholder="Örn: Alta Street, Pillbox Hill">
-              </div>
-            </div>
-          </div>
-
-          <div class="section-card yellow-strip" style="margin-top:8px;">
-            <div class="section-title">⚠️ Park Cezası İhlal Detayları (Tüm İmpound Süreleri Toplanır)</div>
-            <div class="violation-grid-box" id="violationGrid"></div>
-          </div>
-
-          <div class="form-group" style="margin-top:8px;">
-            <label>Oluşturulan Mazeretsiz Park Cezası Rapor Metni</label>
-            <textarea id="parkReportOutput" rows="3" readonly style="color:#34d399;"></textarea>
-          </div>
-
-          <div class="btn-group" style="margin-top:10px;">
-            <button id="copyParkReportBtn" class="btn-primary">📋 Cezayı Kopyala</button>
-            <button id="saveParkRecordBtn" class="btn-success">💾 Kaydet</button>
-          </div>
-        </div>
-
-        <!-- MODÜL 3: KAZA RAPORU -->
+        <!-- MODÜL 2: KAZA RAPORU -->
         <div class="mod-content" id="mod-accident">
           <div class="section-card blue-strip">
             <div class="section-title">💥 Kaza Tarihi & Saati *</div>
@@ -315,7 +297,7 @@
           </div>
 
           <div class="form-group" style="margin-top:8px;">
-            <label>Oluşturulan Detaylı Resmi Kaza Anlatım Metni (3. Şahıs / Nötr Rapor)</label>
+            <label>Oluşturulan Detaylı Resmi Kaza Anlatım Metni</label>
             <textarea id="accReportOutput" rows="6" readonly style="color:#60a5fa; font-size:0.82rem; line-height:1.5;"></textarea>
           </div>
 
@@ -366,7 +348,6 @@
             <button type="button" id="addPenalCodeBtn" class="btn-success">+</button>
           </div>
           
-          <!-- Tek Tuşla İhlal Derecesi Seçilebilen Etiket Alanı -->
           <div id="selectedPenalCodesTags" class="tags-container"></div>
 
           <div class="modern-summary-card">
@@ -382,7 +363,7 @@
           </div>
 
           <div class="btn-group">
-            <button id="btnCopyVfine" class="btn-secondary" style="font-size:0.72rem; flex:1;">💬 /vfine Kopyala</button>
+            <button id="btnCopyVfine" class="btn-secondary" style="font-size:0.72rem; flex:1;" title="Alt+V">💬 /vfine Kuyruk Kopyala</button>
             <button id="btnCopyTicketText" class="btn-secondary" style="font-size:0.72rem; flex:1;">📋 Rapor Özeti Kopyala</button>
           </div>
         </div>

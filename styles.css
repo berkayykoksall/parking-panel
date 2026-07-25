@@ -118,6 +118,17 @@ body {
 
 .header-right { display: flex; align-items: center; gap: 10px; }
 
+.shift-stats-pill {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34d399;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: monospace;
+}
+
 .live-clock-pill {
   background: rgba(245, 158, 11, 0.08);
   border: 1px solid rgba(245, 158, 11, 0.25);
@@ -290,16 +301,11 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 
+/* FIX: Seçim Yapılan Kurum Kutusu Mavi Olma Sorunu Çözüldü */
 .radio-box-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 6px; }
 .radio-card { background: #090d16; border: 1px solid var(--card-border); padding: 7px 10px; border-radius: 6px; font-size: 0.73rem; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.15s; }
 .radio-card input { accent-color: var(--primary-color); }
 .radio-card.active { border-color: var(--primary-color); background: rgba(59, 130, 246, 0.12); color: #60a5fa; font-weight: 600; }
-
-.violation-grid-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 2px; }
-.violation-card { background: #090d16; border: 1px solid var(--card-border); padding: 7px 9px; border-radius: 6px; font-size: 0.72rem; display: flex; align-items: center; gap: 6px; cursor: pointer; color: #cbd5e1; transition: all 0.15s; }
-.violation-card:hover { border-color: #334155; }
-.violation-card.impound-item { color: #fde047; font-weight: 600; }
-.violation-card.active { border-color: var(--primary-color); background: rgba(59, 130, 246, 0.2); color: #fff; }
 
 .sub-section-box { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .sub-section-title { font-size: 0.72rem; font-weight: 700; color: #60a5fa; letter-spacing: 0.5px; }
