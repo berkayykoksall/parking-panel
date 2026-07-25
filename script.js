@@ -657,11 +657,11 @@ function setupEventListeners() {
 
   // Telsiz Anonsları (/r1 ile başlayan ve baş harfleri küçük metinler)
   const radioButtons = [
-    { id: 'btnRadioDispatch', text: `PWHQ otoparkına yönelip çekici talebine yöneliyor, üniteyi çağrılara kapalı gösterin.` },
-    { id: 'btnRadioArrivalAndStart', text: `çekici talebi konumuna ulaşıldı, araç dışı bildiriyor, ilgili aracın yükleme işlemlerine başlıyor.` },
-    { id: 'btnRadioFlatbedFinish', text: `araç çekim işlemleri tamamlandı, PWHQ otoparkına yönelim sağlıyor.` },
-    { id: 'btnRadioPwhqArrived', text: `PWHQ otoparkına varış sağlandı, araç indirme işlemleri için araç dışı.` },
-    { id: 'btnRadioBackToPatrol', text: `araç çekim işlemleri sonrası, tekrardan sahaya katılıyor. çağrılara açık gösterin.` }
+    { id: 'btnRadioDispatch', text: `PWHQ otoparkına yönelip çekici talebine yöneliyor. Üniteyi çağrılara kapalı gösterin.` },
+    { id: 'btnRadioArrivalAndStart', text: `çekici talebi konumuna ulaşıldı, araç dışı bildiriyor. İlgili aracın yükleme işlemlerine başlıyor.` },
+    { id: 'btnRadioFlatbedFinish', text: `araç çekim işlemleri tamamlandı. PWHQ otoparkına yönelim sağlıyor.` },
+    { id: 'btnRadioPwhqArrived', text: `PWHQ otoparkına varış sağlandı. Araç indirme işlemleri için araç dışı.` },
+    { id: 'btnRadioBackToPatrol', text: `araç çekim işlemleri sonrası tekrardan sahaya katılıyor. Çağrılara açık gösterin.` }
   ];
 
   radioButtons.forEach(item => {
