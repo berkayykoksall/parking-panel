@@ -29,6 +29,17 @@
         </div>
       </div>
       <div class="header-right">
+        <!-- 3 KİŞİLİK PROFİL SEÇİCİ -->
+        <div class="profile-select-box">
+          <span style="font-size:0.7rem; color:var(--text-muted); font-weight:600;">👤 Ekip Profili:</span>
+          <div class="profile-btns">
+            <button type="button" id="btnProfile1" class="profile-btn active" onclick="switchProfile(1)">Profil 1</button>
+            <button type="button" id="btnProfile2" class="profile-btn" onclick="switchProfile(2)">Profil 2</button>
+            <button type="button" id="btnProfile3" class="profile-btn" onclick="switchProfile(3)">Profil 3</button>
+          </div>
+          <button type="button" onclick="saveCurrentProfile()" class="btn-success" style="padding:4px 8px; font-size:0.68rem;" title="Mevcut isim ve rozetleri bu profile kaydeder">💾 Kaydet</button>
+        </div>
+
         <div class="shift-stats-pill" title="Bu oturumdaki performansın">
           📊 Toplam İşlem: <span id="statCount">0</span> | Toplam Ceza: <span id="statFine">$0</span>
         </div>
@@ -219,7 +230,7 @@
           <div class="btn-group" style="margin-top:10px;">
             <button id="copyRespReportBtn" class="btn-primary">📋 Raporu Kopyala (Alt+C)</button>
             <button id="saveRespRecordBtn" class="btn-success">💾 Kaydı Kaydet</button>
-            <button id="resetRespFormBtn" class="btn-danger">🧹 Temizle</button>
+            <button id="resetRespFormBtn" class="btn-danger">🧹 Temizle <span id="autoResetTimerDisplay" style="font-size:0.68rem; opacity:0.8;"></span></button>
           </div>
         </div>
 
@@ -326,9 +337,17 @@
             </div>
           </div>
 
+          <!-- KAZA RAPORU AKILLI NOTLAR -->
           <div class="section-card green-strip" style="margin-top:8px;">
             <div class="section-title">📝 Ek İnceleme ve Tutanak Notları</div>
-            <textarea id="accDetails" rows="2" placeholder="Örn: Bölgeye Supverisor çağrılarak tutanak tutulmuştur."></textarea>
+            <div class="quick-location-pills" style="margin-bottom:4px;">
+              <span class="quick-loc-pill" onclick="addAccidentNote('[Tutanak Tutuldu]')">📝 [Tutanak Tutuldu]</span>
+              <span class="quick-loc-pill" onclick="addAccidentNote('[Sürücü Kaçtı]')">🏃 [Sürücü Kaçtı]</span>
+              <span class="quick-loc-pill" onclick="addAccidentNote('[Polis Çağrıldı]')">🚨 [Polis Çağrıldı]</span>
+              <span class="quick-loc-pill" onclick="addAccidentNote('[Trafik Tıkandı]')">🛑 [Trafik Tıkandı]</span>
+              <span class="quick-loc-pill" onclick="addAccidentNote('[Çekici İstendi]')">🚚 [Çekici İstendi]</span>
+            </div>
+            <textarea id="accDetails" rows="2" placeholder="Örn: Bölgeye Supervisor çağrılarak tutanak tutulmuştur."></textarea>
           </div>
 
           <div class="form-group" style="margin-top:8px;">
@@ -337,7 +356,7 @@
           </div>
 
           <div class="btn-group" style="margin-top:10px;">
-            <button id="copyAccReportBtn" class="btn-primary">📋 Rapor Metnini Kopyala</button>
+            <button id="copyAccReportBtn" class="btn-primary">📋 Rapor Metnini Kopyala (Alt+C)</button>
             <button id="saveAccRecordBtn" class="btn-success">💾 Kaza Kaydını Kaydet</button>
             <button id="resetAccFormBtn" class="btn-danger">🧹 Formu Temizle</button>
           </div>
@@ -402,13 +421,10 @@
             </div>
             <div class="sum-divider"></div>
             <div class="sum-item">
-              <span class="sum-label">El Konulacak Süres</span>
+              <span class="sum-label">El Konulacak Süre</span>
               <span class="sum-val blue" id="calcImpoundDisplay">0 Gün</span>
             </div>
           </div>
-
-          
-        </div>
 
         <div class="sub-section-box"> 
           <div style="display:flex; justify-content:space-between; align-items:center;" class="sub-section-title">
@@ -429,11 +445,11 @@
             <!-- TELSİZ SEKMESİ -->
             <div class="tab-content active" id="tab-radio">
               <div class="action-buttons" id="radioBtnGroup">
-                <button id="btnRadioDispatch" class="btn-action">1. PWHQ Yönelim & Çağrılara Kapalı</button>
-                <button id="btnRadioArrivalAndStart" class="btn-action">2. Varış & Araç Dışı Yükleme</button>
-                <button id="btnRadioFlatbedFinish" class="btn-action">3. Yükleme Bitiş & PWHQ Yönelim</button>
-                <button id="btnRadioPwhqArrived" class="btn-action">4. PWHQ Varış & İndirme</button>
-                <button id="btnRadioBackToPatrol" class="btn-action">5. Sahaya Katılım & Çağrılara Açık</button>
+                <button id="btnRadioDispatch" class="btn-action">1. PWHQ Yönelim & Çağrılara Kapalı (Alt+1)</button>
+                <button id="btnRadioArrivalAndStart" class="btn-action">2. Varış & Araç Dışı Yükleme (Alt+2)</button>
+                <button id="btnRadioFlatbedFinish" class="btn-action">3. Yükleme Bitiş & PWHQ Yönelim (Alt+3)</button>
+                <button id="btnRadioPwhqArrived" class="btn-action">4. PWHQ Varış & İndirme (Alt+4)</button>
+                <button id="btnRadioBackToPatrol" class="btn-action">5. Sahaya Katılım & Çağrılara Açık (Alt+5)</button>
               </div>
             </div>
 
@@ -481,55 +497,8 @@
             </div>
           </div>
         </div>
-
-    <!-- DATALIST BÖLÜMÜ -->
-    <datalist id="streetDataList">
-      <option value="Alta Street"><option value="Power Street"><option value="Adam's Apple Boulevard">
-      <option value="San Andreas Avenue"><option value="Integrity Way"><option value="Swiss Street">
-      <option value="Elgin Avenue"><option value="Strawberry Avenue"><option value="Sinner Street">
-      <option value="Little Bighorn Avenue"><option value="Adee Street"><option value="Vespucci Boulevard">
-      <option value="Olympic Freeway"><option value="Del Perro Freeway"><option value="La Puerta Freeway">
-      <option value="West Eclipse Boulevard"><option value="Eclipse Boulevard"><option value="Americano Way">
-      <option value="Sam Austin Drive"><option value="Cougar Avenue"><option value="Morningwood Boulevard">
-      <option value="Perth Street"><option value="Prosperity Street"><option value="Liberty Street">
-      <option value="Boulevard Del Perro"><option value="North Rockford Drive"><option value="Marathon Avenue">
-      <option value="Industry Passage"><option value="Backlot City"><option value="Movie Star Way">
-      <option value="Heritage Way"><option value="Dorset Drive"><option value="Mad Wayne Thunder Drive">
-      <option value="South Boulevard Del Perro"><option value="Rockford Drive"><option value="Portola Drive">
-      <option value="Eastbourne Way"><option value="Abe Milton Parkway"><option value="Carcer Way">
-      <option value="Milton Road"><option value="Hawick Avenue"><option value="San Vitus Boulevard">
-      <option value="Las Lagunas Boulevard"><option value="Laguna Place"><option value="Occupation Avenue">
-      <option value="Clinton Avenue"><option value="Mirror Park Boulevard"><option value="York Street">
-      <option value="Tangerine Street"><option value="Bridge Street"><option value="Glory Way">
-      <option value="Popular Street"><option value="Nikola Avenue"><option value="West Mirror Drive">
-      <option value="East Mirror Drive"><option value="Mirror Place"><option value="Utopia Gardens">
-      <option value="Innocence Boulevard"><option value="Davis Avenue"><option value="Forum Drive">
-      <option value="Grove Street"><option value="Covenant Avenue"><option value="Brougham Avenue">
-      <option value="Macdonal Street"><option value="Roy Lowenstein Boulevard"><option value="Jamestown Street">
-      <option value="Crusade Road"><option value="Capital Boulevard"><option value="Elysian Fields Freeway">
-      <option value="El Rancho Boulevard"><option value="Orchardville Avenue"><option value="Dry Dock Street">
-      <option value="South Shambles Street"><option value="Chum. Street"><option value="Hanger Way">
-      <option value="Buccaneer Way"><option value="Magellan Avenue"><option value="Sandcastle Way">
-      <option value="Bay City Avenue"><option value="Conquistador Street"><option value="Cortes Street">
-      <option value="Vitus Street"><option value="Palomino Avenue"><option value="Imagination Court">
-      <option value="Invention Court"><option value="South Rockford Drive"><option value="Aguja Street">
-      <option value="Goma Street"><option value="Tug Street"><option value="Rub Street">
-      <option value="Shank Street"><option value="Dutch London Street"><option value="Senora Way">
-      <option value="Spanish Avenue">
-    </datalist>
-
-    <datalist id="regionDataList">
-      <option value="Hawick"><option value="Pillbox Hill"><option value="Downtown"><option value="Rockford Hills">
-      <option value="Backlot City"><option value="Vinewood"><option value="Vespucci">
-      <option value="Little Seoul"><option value="South Los Santos"><option value="Port of Los Santos">
-      <option value="East Los Santos"><option value="Mirror Park"><option value="Grand Senora Desert">
-      <option value="Vinewood Hills"><option value="Del Perro"><option value="Davis">
-    </datalist>
-
-    <datalist id="modelDataList">
-      <option value="LCC Krust"><option value="Pegassi Bati 801"><option value="Pfister Comet S2"><option value="Vapid Stanier"><option value="Bravado Buffalo">
-      <option value="Vapid Dominator"><option value="Karin Sultan RS"><option value="Dinka Blista"><option value="Declasse Granger">
-    </datalist>
+      </section>
+    </div>
 
     <!-- GEÇMİŞ KAYITLAR -->
     <section class="card bottom-panel">

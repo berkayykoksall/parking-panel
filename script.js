@@ -25,12 +25,18 @@ let records = JSON.parse(localStorage.getItem('pe_records')) || [];
 let isSoundEnabled = true;
 let vehicleTypeSelected = null;
 let isOfficialMode = true; 
+let pullDirection = 'front'; 
 let commandPrefix = '/me';
 let htwCommandPrefix = '/me';
 let radioPrefix = '/r1';
 
 let sessionStats = { count: 0, fine: 0 };
 let vfineQueueIndex = 0;
+
+// YENİ EKLENEN SİSTEM DEĞİŞKENLERİ
+let currentProfileId = 1;
+let autoResetTimer = null;
+let autoResetSeconds = 60;
 
 function debounce(func, wait = 80) {
   let timeout;
@@ -42,6 +48,21 @@ function debounce(func, wait = 80) {
 
 const debouncedUpdateResponder = debounce(() => updateResponderOutput(), 80);
 const debouncedUpdateAccident = debounce(() => updateAccidentReportOutput(), 80);
+
+window.setPullDirection = function(dir) {
+  pullDirection = dir;
+  const btnFront = document.getElementById('btnPullFront');
+  const btnRear = document.getElementById('btnPullRear');
+  
+  if (dir === 'front') {
+    btnFront?.classList.add('active');
+    btnRear?.classList.remove('active');
+  } else {
+    btnRear?.classList.add('active');
+    btnFront?.classList.remove('active');
+  }
+  playRadioBeepSound();
+};
 
 function playRadioBeepSound() {
   if (!isSoundEnabled) return;
@@ -89,9 +110,14 @@ document.addEventListener('DOMContentLoaded', () => {
   
   renderRecordsTable();
   updateShiftStatsDisplay();
+  switchProfile(1); // Sayfa açılınca varsayılan olarak Profil 1'i yükler
 });
 
 function resetFormStateCompletely() {
+  clearInterval(autoResetTimer);
+  const timerDisplay = document.getElementById('autoResetTimerDisplay');
+  if (timerDisplay) timerDisplay.textContent = '';
+
   const now = new Date();
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
   const dtInput = document.getElementById('respDateTime');
@@ -100,10 +126,6 @@ function resetFormStateCompletely() {
   const accDtInput = document.getElementById('accidentDateTime');
   if (accDtInput) accDtInput.value = now.toISOString().slice(0, 16);
 
-  document.getElementById('respAgencyPersonName').value = '';
-  document.getElementById('respAgencyPersonBadge').value = '';
-  document.getElementById('partnerName').value = '';
-  document.getElementById('partnerBadge').value = '';
   document.getElementById('respPlate').value = '';
   document.getElementById('respVin').value = '';
   document.getElementById('sahaPlateInput').value = '';
@@ -165,6 +187,74 @@ function resetFormStateCompletely() {
   }
   updatePhoneticDisplay('');
 }
+
+// 1 DAKİKALIK OTOMATİK TEMİZLEME ZAMANLAYICISI
+function startAutoResetTimer() {
+  clearInterval(autoResetTimer);
+  autoResetSeconds = 60;
+  const timerDisplay = document.getElementById('autoResetTimerDisplay');
+
+  autoResetTimer = setInterval(() => {
+    autoResetSeconds--;
+    if (timerDisplay) {
+      timerDisplay.textContent = `(${autoResetSeconds}s)`;
+    }
+
+    if (autoResetSeconds <= 0) {
+      clearInterval(autoResetTimer);
+      if (timerDisplay) timerDisplay.textContent = '';
+      resetFormStateCompletely();
+    }
+  }, 1000);
+}
+
+// KAZA RAPORU AKILLI NOTLARI EKLEYİCİ
+window.addAccidentNote = function(noteText) {
+  const accDetails = document.getElementById('accDetails');
+  if (accDetails) {
+    if (accDetails.value.trim() !== '') {
+      accDetails.value += ' ' + noteText;
+    } else {
+      accDetails.value = noteText;
+    }
+    updateAccidentReportOutput();
+    playRadioBeepSound();
+  }
+};
+
+// 3 KİŞİLİK PROFİL SAKLAMA SİSTEMİ
+window.switchProfile = function(profileId) {
+  currentProfileId = profileId;
+  for (let i = 1; i <= 3; i++) {
+    const btn = document.getElementById(`btnProfile${i}`);
+    if (btn) btn.classList.toggle('active', i === profileId);
+  }
+  
+  const savedData = JSON.parse(localStorage.getItem(`pe_profile_${profileId}`));
+  if (savedData) {
+    document.getElementById('respAgencyPersonName').value = savedData.personName || '';
+    document.getElementById('respAgencyPersonBadge').value = savedData.personBadge || '';
+    document.getElementById('partnerName').value = savedData.partnerName || '';
+    document.getElementById('partnerBadge').value = savedData.partnerBadge || '';
+    if (savedData.partnerTitle) document.getElementById('partnerTitle').value = savedData.partnerTitle;
+  }
+  updateResponderOutput();
+  playRadioBeepSound();
+};
+
+window.saveCurrentProfile = function() {
+  const profileData = {
+    personName: document.getElementById('respAgencyPersonName')?.value.trim(),
+    personBadge: document.getElementById('respAgencyPersonBadge')?.value.trim(),
+    partnerName: document.getElementById('partnerName')?.value.trim(),
+    partnerBadge: document.getElementById('partnerBadge')?.value.trim(),
+    partnerTitle: document.getElementById('partnerTitle')?.value
+  };
+  
+  localStorage.setItem(`pe_profile_${currentProfileId}`, JSON.stringify(profileData));
+  playRadioBeepSound();
+  alert(`Profil ${currentProfileId} bilgileri başarıyla kaydedildi!`);
+};
 
 function handleStreetInput(streetInputId) {
   const streetInput = document.getElementById(streetInputId);
@@ -305,7 +395,6 @@ function formatPenalReasonInput(val) {
   return val;
 }
 
-// Rapor Çıktısı İçin Temiz Yasa İsmi (418-1, 418-2 vb. yerine sadece 418. Hatalı Park yazar)
 function cleanPenalNameForReport(name) {
   if (!name) return '';
   return name.replace(/418-\d/g, '418').replace(/\s*\(\d+\.\s*İhlal\)/gi, '').trim();
@@ -686,6 +775,7 @@ function setupEventListeners() {
   }
 }
 
+// BİRDEN FAZLA SUÇ EKLENDİĞİNDE İMPOUND SÜRELERİNİ OTOMATİK TOPLAYAN MOTOR
 function calculateFinesAndImpound() {
   let totalFine = selectedPenalCodes.reduce((acc, curr) => acc + curr.fine, 0);
   let totalImpoundDays = selectedPenalCodes.reduce((acc, curr) => acc + (curr.impound || 0), 0);
@@ -696,6 +786,11 @@ function calculateFinesAndImpound() {
   const calcImpoundDisplay = document.getElementById('calcImpoundDisplay');
   if (calcImpoundDisplay) calcImpoundDisplay.textContent = `${totalImpoundDays} Gün`;
 
+  const respImpoundDaysInput = document.getElementById('respImpoundDays');
+  if (respImpoundDaysInput && totalImpoundDays > 0) {
+    respImpoundDaysInput.value = totalImpoundDays;
+  }
+
   const reasonsInput = document.getElementById('respReasons');
   if (reasonsInput && selectedPenalCodes.length > 0) {
     reasonsInput.value = selectedPenalCodes.map(p => cleanPenalNameForReport(p.name)).join(' ve ');
@@ -703,7 +798,6 @@ function calculateFinesAndImpound() {
   }
 }
 
-// Birebir Esleme Sorunu Çözülmüş Hızlı Ceza Ekleme Motoru
 window.addQuickPenal = function(queryKey) {
   if (!queryKey) return;
   let cleanKey = queryKey.trim().toLowerCase();
@@ -756,7 +850,6 @@ function getPhoneticPlate(plateStr) {
   return plateStr.toUpperCase().split('').map(char => LAPD_PHONETIC[char] || char).join('-');
 }
 
-// Renkli ve Model İçeren Kusursuz Responder Rapor Motoru
 function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || '---');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || '---');
@@ -788,12 +881,13 @@ function updateResponderOutput() {
   else if (vehicleTypeSelected === 'moto') vehicleType = 'motosiklet';
 
   const dutyType = document.getElementById('respDutyType')?.value || 'Çekici';
-  const impoundDays = document.getElementById('respImpoundDays')?.value || '10';
+  
+  let calculatedDays = selectedPenalCodes.reduce((acc, curr) => acc + (curr.impound || 0), 0);
+  const impoundDays = calculatedDays > 0 ? calculatedDays : (document.getElementById('respImpoundDays')?.value || '1');
   
   let rawReason = document.getElementById('respReasons')?.value.trim();
   let formattedReason = formatPenalReasonInput(rawReason);
   
-  // Yasa isimlerini rapora yazarken (1. İhlal) gibi ibareleri temizler
   let reasons = selectedPenalCodes.length > 0 
     ? selectedPenalCodes.map(p => cleanPenalNameForReport(p.name)).join(' ve ') 
     : cleanPenalNameForReport(formattedReason || '418. Hatalı Park');
@@ -807,7 +901,6 @@ function updateResponderOutput() {
     partnerSentence = ` Ekip partnerim ${partnerBadge} seri numaralı ${partnerTitle} ${partnerName} ile birlikte bölgeye ulaşılarak talep doğrulanmıştır.`;
   }
 
-  // Renkli & Modelli Araç/Motor Tanımlaması
   let colorPrefix = color ? `${color} renkli ` : '';
   let modelStr = model !== '---' ? `${model} model ` : '';
   
@@ -916,24 +1009,7 @@ function updateShiftStatsDisplay() {
   if (statFine) statFine.textContent = `$${sessionStats.fine.toLocaleString()}`;
 }
 
-let pullDirection = 'front'; 
-
-window.setPullDirection = function(dir) {
-  pullDirection = dir;
-  const btnFront = document.getElementById('btnPullFront');
-  const btnRear = document.getElementById('btnPullRear');
-  
-  if (dir === 'front') {
-    btnFront?.classList.add('active');
-    btnRear?.classList.remove('active');
-  } else {
-    btnRear?.classList.add('active');
-    btnFront?.classList.remove('active');
-  }
-  playRadioBeepSound();
-};
-
-// Adım Adım Yapılandırılmış Çekici & Motosiklet Operasyon Emoteleri
+// ADIM ADIM YAPILANDIRILMIŞ ÇEKİCİ & MOTOSİKLET OPERASYON EMOTELERİ
 function getEmoteText(type) {
   const sahaPlate = document.getElementById('sahaPlateInput')?.value.trim().toUpperCase();
   const respPlate = document.getElementById('respPlate')?.value.trim().toUpperCase();
@@ -943,7 +1019,6 @@ function getEmoteText(type) {
   const bumperText = pullDirection === 'front' ? 'ön tamponuna' : 'arka tamponuna';
 
   switch(type) {
-    // HTW VE GENEL EMOTELER
     case 'htw_check': 
       return `/me belindeki kılıftan HTW el terminalini çıkarır, ekranını aktif ederek ${plate} plakalı taşıta ait geçmiş ceza kayıtlarını veritabanından sorgular.`;
     case 'htw_ticket': 
@@ -952,55 +1027,59 @@ function getEmoteText(type) {
       return isMoto 
         ? `/me elindeki sarı ceza zarfını motosikletin gidon kısmına dikkatlice sıkıştırarak sabitler.` 
         : `/me aracın ön tarafına adımlayarak cam sileceğini hafifçe kaldırır ve sarı ceza zarfını sileceğin altına sıkıştırıp sabitler.`;
-case 'eldiven':
-  return '/me kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
+    case 'eldiven':
+      return '/me kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
 
-// ================= ARABA YÜKLEME ADIMLARI =================
-case 'car_step_1':
-  return `/me aracın ${bumperText} doğru eğilir, çekme halkası kapağını çıkarır ve çekme halkasını yuvasına saat yönünde çevirerek sabitler.`;
+    // ================= ARABA YÜKLEME ADIMLARI =================
+    case 'car_step_1':
+      return '/me kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
+    case 'car_step_2':
+      return `/me aracın ${bumperText} doğru eğilir.
+/me baş parmağıyla çekme halkası kapağına bastırarak kapağı çıkarır.
+/me çekme halkasını yuvasına yerleştirip saat yönünde çevirerek sabitler.`;
+    case 'car_step_3':
+      return `/me çekicinin arka kısmına yürüyerek çekme motorunun yanına gelir.
+/me çelik çekme kancasını eline alır, kancayı araca takılı olan çekme halkasından geçirir.
+/me kaydırma takozlarını alır, aracın ön tekerleklerinin altına kaydırma takozlarını yerleştirip sağlamlığını kontrol eder.`;
+    case 'car_step_4':
+      return '/me çekme motorunu çalıştırır, aracı yavaşça çekici platformuna doğru çeker.';
+    case 'car_step_5':
+      return `/me aracın her bir tekerleğine gergi kayışlarını yerleştirir.
+/me kayışları sıkarak aracın sabitlendiğinden emin olur.
+/do Araç çekiciye güvenli şekilde sabitlenmiştir.`;
 
-case 'car_step_2':
-  return '/me çelik çekme kancasını çekme halkasına bağlar, kaydırma takozlarını ön tekerleklerin altına yerleştirip sağlamlığını kontrol eder.';
+    // ================= MOTOSİKLET YÜKLEME ADIMLARI =================
+    case 'moto_step_1':
+      return '/me kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
+    case 'moto_step_2':
+      return `/me motorun ön kısmına doğru eğilerek ön tekerin hizasını ve çekme noktalarını inceler.
+/me gidonun düz konumda olduğundan emin olur ve motoru dik tutmak için yan sehpayı kapatır.`;
+    case 'moto_step_3':
+      return `/me çekicinin arka kısmına yürüyerek çekme motorunun yanına gelir.
+/me çelik çekme kancasını eline alır, kancayı motorun ön sabitleme noktasından geçirir.
+/me kaydırma rampasını çekici platformuna yerleştirir.`;
+    case 'moto_step_4':
+      return `/me çekme motorunu çalıştırır, motoru yavaş ve kontrollü şekilde platforma doğru çeker.
+/me motor platforma çıktığında ön tekeri sabitleme yuvasına oturtur.`;
+    case 'moto_step_5':
+      return `/me ön teker için gergi kayışlarını çapraz şekilde bağlar, arka şase kısmına gergi kayışlarını yerleştirir.
+/me kayışları sıkarak motorun dik ve sabit durduğunu, gidon ile süspansiyon boşluğunu kontrol eder.
+/do Motor çekiciye güvenli ve dengeli şekilde sabitlenmiştir.`;
 
-case 'car_step_3':
-  return '/me çekme motorunu çalıştırarak aracı kontrollü şekilde çekici platformuna alır ve uygun konuma getirir.';
+    // ================= İNDİRME / İMPOUND ADIMLARI =================
+    case 'unload_step_1':
+      return '/me kıyafetinin cebinden dayanıklı koruyucu çalışma eldivenlerini çıkarır ve ellerine geçirerek sıkıca oturtur.';
+    case 'unload_step_2':
+      return `/me aracın tekerleklerindeki gergi kayışlarını gevşetir.
+/me kayışları dikkatlice söker.`;
+    case 'unload_step_3':
+      return `/me çekme motorunun kumandasını eline alır.
+/me aracı yavaşça çekici platformundan aşağı indirir.`;
 
-case 'car_step_4':
-  return '/me tüm tekerleklere gergi kayışlarını bağlayıp sıkar, aracın güvenli şekilde sabitlendiğini son kez kontrol eder.';
-
-case 'car_step_5':
-  return '/do Araç çekiciye güvenli şekilde sabitlenmiştir.';
-
-// ================= MOTOSİKLET YÜKLEME ADIMLARI =================
-case 'moto_step_1':
-  return '/me motorun ön kısmına eğilerek ön teker hizasını ve çekme noktalarını kontrol eder, gidonu düz konuma getirip yan sehpayı kapatır.';
-
-case 'moto_step_2':
-  return '/me çelik çekme kancasını motorun ön sabitleme noktasına bağlar, kaydırma rampasını çekici platformuna yerleştirir.';
-
-case 'moto_step_3':
-  return '/me çekme motorunu çalıştırarak motosikleti kontrollü şekilde platforma çeker ve ön tekeri sabitleme yuvasına oturtur.';
-
-case 'moto_step_4':
-  return '/me ön ve arka gergi kayışlarını bağlayıp sıkar, motosikletin dik ve güvenli şekilde sabitlendiğini kontrol eder.';
-
-case 'moto_step_5':
-  return '/do Motosiklet çekiciye güvenli ve dengeli şekilde sabitlenmiştir.';
-
-// ================= İNDİRME / İMPOUND ADIMLARI =================
-case 'unload_step_1':
-  return '/me aracın tekerleklerindeki gergi kayışlarını dikkatlice gevşetip söker, çekme motorunu indirme için hazırlar.';
-
-case 'unload_step_2':
-  return '/me çekme motorunu kontrollü şekilde çalıştırarak aracı yavaşça platformdan aşağı indirir.';
-
-case 'unload_step_3':
-  return '/do Araç güvenli şekilde platformdan indirilmiştir.';
-
-default:
-  return '';
+    default:
+      return '';
   }
-};
+}
 
 function saveResponderRecord() {
   const isPlakasis = document.getElementById('noPlateCheck')?.checked;
@@ -1088,5 +1167,31 @@ function copyToClipboard(text) {
       toast.style.display = 'block';
       setTimeout(() => { toast.style.display = 'none'; }, 2000);
     }
+    startAutoResetTimer(); // Metin kopyalandığında 1 dakikalık otomatik sıfırlama zamanlayıcısı başlar
   });
 }
+
+// KLAVYE KISAYOLLARI DİNLEYİCİSİ (HOTKEYS)
+document.addEventListener('keydown', (e) => {
+  if (e.altKey) {
+    // Alt + C: Aktif Rapor Metnini Kopyalar
+    if (e.key.toLowerCase() === 'c') {
+      e.preventDefault();
+      const activeMod = document.querySelector('.mod-content.active')?.id;
+      if (activeMod === 'mod-responder') {
+        const text = document.getElementById('respReportOutput')?.value;
+        if (text) copyToClipboard(text);
+      } else if (activeMod === 'mod-accident') {
+        const text = document.getElementById('accReportOutput')?.value;
+        if (text) copyToClipboard(text);
+      }
+    }
+    // Alt + 1-5: Telsiz Anonsları Kopyalar
+    else if (['1', '2', '3', '4', '5'].includes(e.key)) {
+      e.preventDefault();
+      const radioBtns = ['btnRadioDispatch', 'btnRadioArrivalAndStart', 'btnRadioFlatbedFinish', 'btnRadioPwhqArrived', 'btnRadioBackToPatrol'];
+      const targetBtn = document.getElementById(radioBtns[parseInt(e.key) - 1]);
+      if (targetBtn) targetBtn.click();
+    }
+  }
+});

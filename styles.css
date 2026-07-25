@@ -100,6 +100,36 @@ body {
 
 .header-right { display: flex; align-items: center; gap: 10px; }
 
+/* 3 KİŞİLİK PROFİL BUTON BÖLÜMÜ */
+.profile-select-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--input-bg);
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+}
+.profile-btns {
+  display: flex;
+  gap: 3px;
+}
+.profile-btn {
+  background: transparent;
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.profile-btn.active {
+  background: var(--primary-color);
+  color: #ffffff;
+  border-color: transparent;
+  font-weight: bold;
+}
+
 .shift-stats-pill {
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid rgba(16, 185, 129, 0.3);
