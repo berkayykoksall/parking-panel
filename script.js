@@ -217,7 +217,7 @@ window.addAccidentNote = function(noteText) {
     } else {
       accDetails.value = noteText;
     }
-    updateAccidentReportOutput();
+    updateAccidentReportOutput(); // Tıklandığı an kaza rapor metnini yeniler
     playRadioBeepSound();
   }
 };
@@ -960,21 +960,33 @@ function updateAccidentReportOutput() {
 
   const victimDamage = document.getElementById('accVictimDamage')?.value.trim() || 'hasar';
   const faultyDamage = document.getElementById('accFaultyDamage')?.value.trim() || 'hasar';
+  
+  // Ek İnceleme ve Tutanak Notları (Akıllı Notlar Dahil)
+  const accDetails = document.getElementById('accDetails')?.value.trim() || '';
 
   const locationStr = intersection ? `${street} / ${intersection} (${region})` : `${street}, ${region}`;
 
   const vehicle1Str = `${v1Dir} yönünde seyir halinde olan ${v1Plate !== '---' ? `${v1Plate} plakalı ` : ''}${v1Model}`;
   const vehicle2Str = (v2Plate || v2Model)
-    ? `${v2Dir} yönünde nizami şeridinde seyreden ${v2Plate ? `${v2Plate} plakalı ` : ''}${v2Model}`
-    : `${v2Dir} yönünde nizami şeridinde seyreden taşıt`;
+    ? `${v2Dir} yönünde kurallara uygun şeridinde seyreden ${v2Plate ? `${v2Plate} plakalı ` : ''}${v2Model}`
+    : `${v2Dir} yönünde kurallara uygun şeridinde seyreden taşıt`;
 
   let text = "";
   if (isOfficialMode) {
-    text = `${locationStr} konumunda meydana gelen kazada; ${vehicle1Str} ${v1Behavior} sebebiyle şerit ihlali yapmıştır. İhlal neticesinde, ${vehicle2Str} ile kaçınılamaz temas gerçekleşmiş ve maddi hasarlı trafik kazası meydana gelmiştir.\n\n`;
-    text += `Olay mahallinde yapılan incelemelerde; ${vehicle2Str} üzerinde ${victimDamage}, ${vehicle1Str} üzerinde ise ${faultyDamage} tespit edilmiştir.\n\n`;
-    text += `Olay mahallinde gerekli emniyet tedbirleri alınmış, tarafların beyanları doğrultusunda trafik kaza tespit tutanağı düzenlenerek işlemler tamamlanmıştır.`;
+    text = `${locationStr} konumunda meydana gelen kazada ${vehicle1Str} ${v1Behavior} sebebiyle şerit ihlali yapmıştır. İhlal neticesinde, ${vehicle2Str} ile kaçınılamaz temas gerçekleşmiş ve maddi hasarlı trafik kazası meydana gelmiştir.\n\n`;
+    text += `Kaza bölgesinde  yapılan incelemelerde; ${vehicle2Str} üzerinde ${victimDamage}, ${vehicle1Str} üzerinde ise ${faultyDamage} tespit edilmiştir.\n\n`;
+    
+    // Tutanak Notları Girildiyse Rapora Ekler
+    if (accDetails) {
+      text += `Ek Notlar: ${accDetails}\n\n`;
+    }
+
+    text += `Kaza bölgesinde gerekli güvenlik tedbirleri alınmış, tarafların ifadesi doğrultusunda trafik kaza tutanağı düzenlenerek işlemler tamamlanmıştır.`;
   } else {
     text = `${locationStr} konumunda ${v1Plate} (${v1Model}), ${v1Behavior} yaparak ${v2Plate || 'diğer'} araca çarpmıştır. Araçlarda ${victimDamage} ve ${faultyDamage} hasar oluşmuş, kaza tutanağı tutulmuştur.`;
+    if (accDetails) {
+      text += ` Not: ${accDetails}`;
+    }
   }
 
   const accOut = document.getElementById('accReportOutput');
