@@ -222,10 +222,10 @@ window.addAccidentNote = function(noteText) {
   }
 };
 
-// 3 KİŞİLİK PROFİL SAKLAMA SİSTEMİ
+// 2 KİŞİLİK PROFİL SAKLAMA SİSTEMİ
 window.switchProfile = function(profileId) {
   currentProfileId = profileId;
-  for (let i = 1; i <= 3; i++) {
+  for (let i = 1; i <= 2; i++) {
     const btn = document.getElementById(`btnProfile${i}`);
     if (btn) btn.classList.toggle('active', i === profileId);
   }
