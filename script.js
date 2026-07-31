@@ -2,14 +2,14 @@ document.addEventListener('contextmenu', event => event.preventDefault());
 
 // NATO FONETİK ALFABESİ + TÜRKÇE RAKAMLAR
 const NATO_PHONETIC = {
-  'A': 'Alpha', 'B': 'Bravo', 'C': 'Charlie', 'D': 'Delta', 'E': 'Echo',
-  'F': 'Foxtrot', 'G': 'Golf', 'H': 'Hotel', 'I': 'India', 'J': 'Juliett',
-  'K': 'Kilo', 'L': 'Lima', 'M': 'Mike', 'N': 'November', 'O': 'Oscar',
-  'P': 'Papa', 'Q': 'Quebec', 'R': 'Romeo', 'S': 'Sierra', 'T': 'Tango',
-  'U': 'Uniform', 'V': 'Victor', 'W': 'Whiskey', 'X': 'X-ray', 'Y': 'Yankee',
-  'Z': 'Zulu',
-  '0': 'Sıfır', '1': 'Bir', '2': 'İki', '3': 'Üç', '4': 'Dört',
-  '5': 'Beş', '6': 'Altı', '7': 'Yedi', '8': 'Sekiz', '9': 'Dokuz'
+  'A': 'ALPHA', 'B': 'BRAVO', 'C': 'CHARLIE', 'D': 'DELTA', 'E': 'ECHO',
+  'F': 'FOXTROT', 'G': 'GOLF', 'H': 'HOTEL', 'I': 'INDIA', 'J': 'JULIETT',
+  'K': 'KILO', 'L': 'LIMA', 'M': 'MIKE', 'N': 'NOVEMBER', 'O': 'OSCAR',
+  'P': 'PAPA', 'Q': 'QUEBEC', 'R': 'ROMEO', 'S': 'SIERRA', 'T': 'TANGO',
+  'U': 'UNIFORM', 'V': 'VICTOR', 'W': 'WHISKEY', 'X': 'XRAY', 'Y': 'YANKEE',
+  'Z': 'ZULU',
+  '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+  '5': '5', '6': '6', '7': '7', '8': '8', '9': '9'
 };
 
 // 418 Hatalı Park ($1k, $2.5k, $5k) ve Diğer Yasa Maddeleri
@@ -872,7 +872,12 @@ window.removePenalCodeTag = function(code) {
 // NATO FONETİK ALFABESİ + TÜRKÇE RAKAM DÖNÜŞTÜRÜCÜ
 function getPhoneticPlate(plateStr) {
   if (!plateStr || plateStr.toUpperCase() === 'PLAKASIZ') return 'Plakasız';
-  return plateStr.toUpperCase().split('').map(char => NATO_PHONETIC[char] || char).join(' ');
+  return plateStr
+    .toUpperCase()
+    .trim()
+    .split('')
+    .map(char => NATO_PHONETIC[char] || char)
+    .join(', '); // Kelimeler arasına virgül ve boşluk ekler (Örn: SIERRA, XRAY, 1, 2, 3)
 }
 
 // BİLDİRİMLİ FONETİK KOPYALAYICI
