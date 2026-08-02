@@ -513,36 +513,52 @@ function setupEventListeners() {
     });
   });
 
+ // TAŞIT TİPİ BUTONLARI (ÇİFT YÖNLÜ SENKRONİZE DİNLENİR)
   const btnTypeCar = document.getElementById('btnTypeCar');
   const btnTypeMoto = document.getElementById('btnTypeMoto');
+  const btnTypeCarQuick = document.getElementById('btnTypeCarQuick');
+  const btnTypeMotoQuick = document.getElementById('btnTypeMotoQuick');
   const warnBadge = document.getElementById('vehicleTypeWarning');
   const noticeBox = document.getElementById('noVehicleTypeSelectNotice');
 
-  if (btnTypeCar && btnTypeMoto) {
-    btnTypeCar.addEventListener('click', () => {
-      vehicleTypeSelected = 'car';
-      btnTypeCar.classList.add('active');
-      btnTypeMoto.classList.remove('active');
-      if (warnBadge) warnBadge.style.display = 'none';
-      if (noticeBox) noticeBox.style.display = 'none';
-      document.querySelectorAll('.car-only').forEach(el => el.style.display = 'block');
-      document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'none');
-      updateResponderOutput();
-      playRadioBeepSound();
-    });
+  function selectCarType() {
+    vehicleTypeSelected = 'car';
+    btnTypeCar?.classList.add('active');
+    btnTypeCarQuick?.classList.add('active');
+    btnTypeMoto?.classList.remove('active');
+    btnTypeMotoQuick?.classList.remove('active');
 
-    btnTypeMoto.addEventListener('click', () => {
-      vehicleTypeSelected = 'moto';
-      btnTypeMoto.classList.add('active');
-      btnTypeCar.classList.remove('active');
-      if (warnBadge) warnBadge.style.display = 'none';
-      if (noticeBox) noticeBox.style.display = 'none';
-      document.querySelectorAll('.car-only').forEach(el => el.style.display = 'none');
-      document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'block');
-      updateResponderOutput();
-      playRadioBeepSound();
-    });
+    if (warnBadge) warnBadge.style.display = 'none';
+    if (noticeBox) noticeBox.style.display = 'none';
+    
+    document.querySelectorAll('.car-only').forEach(el => el.style.display = 'block');
+    document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'none');
+    
+    updateResponderOutput();
+    playRadioBeepSound();
   }
+
+  function selectMotoType() {
+    vehicleTypeSelected = 'moto';
+    btnTypeMoto?.classList.add('active');
+    btnTypeMotoQuick?.classList.add('active');
+    btnTypeCar?.classList.remove('active');
+    btnTypeCarQuick?.classList.remove('active');
+
+    if (warnBadge) warnBadge.style.display = 'none';
+    if (noticeBox) noticeBox.style.display = 'none';
+
+    document.querySelectorAll('.car-only').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.moto-only').forEach(el => el.style.display = 'block');
+    
+    updateResponderOutput();
+    playRadioBeepSound();
+  }
+
+  btnTypeCar?.addEventListener('click', selectCarType);
+  btnTypeCarQuick?.addEventListener('click', selectCarType);
+  btnTypeMoto?.addEventListener('click', selectMotoType);
+  btnTypeMotoQuick?.addEventListener('click', selectMotoType);
 
   const respReasonsInput = document.getElementById('respReasons');
   if (respReasonsInput) {
