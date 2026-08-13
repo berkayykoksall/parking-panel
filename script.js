@@ -14,11 +14,11 @@ const LAPD_PHONETIC_MAP = {
 
 // 418 Hatalı Park ($1k, $2.5k, $5k) ve Diğer Yasa Maddeleri
 const SAN_ANDREAS_PENAL_CODES = [
-  { code: 'IC 418-1', name: 'Hatalı Park', fine: 1000, impound: 1 }, 
-  { code: 'IC 418-2', name: 'Hatalı Park 2', fine: 2500, impound: 1 }, 
-  { code: 'IC 418-3', name: 'Hatalı Park 3', fine: 5000, impound: 1 }, 
-  { code: 'IC 407', name: '407. Sigortasız Taşıt', fine: 5000, impound: 1 },
-  { code: 'IC 406', name: '406. Kayıtsız Taşıt', fine: 5000, impound: 1 },
+  { code: 'IC 418. Hatalı Park', name: '418. Hatalı Park (1. İhlal)', fine: 1000, impound: 1 },
+  { code: 'IC 418. Hatalı Park', name: '418. Hatalı Park (2. İhlal)', fine: 2500, impound: 1 }, 
+  { code: 'IC 418. Hatalı Park', name: '418. Hatalı Park (3. İhlal)', fine: 5000, impound: 1 }, 
+  { code: 'IC 407. Sigortasız Taşıt', name: '407. Sigortasız Taşıt', fine: 5000, impound: 1 },
+  { code: 'IC 406. Kayıtsız Taşıt', name: '406. Kayıtsız Taşıt', fine: 5000, impound: 1 },
 ];
 
 let vehicleModels = JSON.parse(localStorage.getItem('pe_models_custom')) || ['LCC Krust', 'Pegassi Bati 801', 'Pfister Comet S2', 'Vapid Stanier', 'Bravado Buffalo'];
@@ -755,7 +755,7 @@ function setupEventListeners() {
     }
   });
 
-  const btnCopyVfine = document.getElementById('btnCopyVfine');
+const btnCopyVfine = document.getElementById('btnCopyVfine');
   if (btnCopyVfine) {
     btnCopyVfine.addEventListener('click', () => {
       if (selectedPenalCodes.length === 0) {
@@ -765,6 +765,7 @@ function setupEventListeners() {
       }
 
       const currentPenal = selectedPenalCodes[vfineQueueIndex];
+      // Ceza miktarını ve tam ceza adını /vfine formatına uygun hazırlar
       const commandText = `/vfine ${currentPenal.fine} ${currentPenal.code}`;
       copyToClipboard(commandText);
       updateSessionStats(currentPenal.fine);
