@@ -839,6 +839,7 @@ function calculateFinesAndImpound() {
   }
 }
 
+// SAHA YARDIMCISI İÇİN TEK MADDELİ SEÇİM (+ RESPONDER İÇİN ÇOKLU MADDELİ) MOTORU
 window.addQuickPenal = function(queryKey) {
   if (!queryKey) return;
   let cleanKey = queryKey.trim().toLowerCase();
@@ -850,12 +851,31 @@ window.addQuickPenal = function(queryKey) {
   );
   
   if (!foundBase) return;
-  if (selectedPenalCodes.some(p => p.code === foundBase.code)) return;
 
-  selectedPenalCodes.push({ ...foundBase });
+  // /vfine Kopyalama listesi için: Yeni ceza eklendiğinde eski seçimi siler, sadece yenisini tutar
+  selectedPenalCodes = [{ ...foundBase }];
   vfineQueueIndex = 0;
+
+  // Saha paneli etiketini ve özet tutarlarını günceller
   renderPenalCodeTags();
   calculateFinesAndImpound();
+
+  // RESPONDER RAPORU İÇİN: Eski maddeleri silmez, yeni maddeleri yanına "ve" ile eklemeye devam eder
+  const reasonsInput = document.getElementById('respReasons');
+  if (reasonsInput) {
+    let currentVal = reasonsInput.value.trim();
+    let cleanNewName = cleanPenalNameForReport(foundBase.name);
+
+    if (currentVal && currentVal !== '---') {
+      // Eğer aynı madde zaten raporda ekli değilse yanına ekler
+      if (!currentVal.includes(cleanNewName)) {
+        reasonsInput.value = `${currentVal} ve ${cleanNewName}`;
+      }
+    } else {
+      reasonsInput.value = cleanNewName;
+    }
+  }
+
   updateResponderOutput();
   playRadioBeepSound();
 };
@@ -883,7 +903,7 @@ window.removePenalCodeTag = function(code) {
   vfineQueueIndex = 0;
   renderPenalCodeTags();
   calculateFinesAndImpound();
-  updateResponderOutput();
+  playRadioBeepSound();
 };
 
 // HARFLER FONETİK, RAKAMLAR BİTİŞİK BLOK FORMATINDA DÖNÜŞTÜRÜCÜ
