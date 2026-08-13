@@ -911,7 +911,7 @@ function updateResponderOutput() {
   const street = toTitleCase(document.getElementById('street')?.value.trim() || '---');
   const region = toTitleCase(document.getElementById('region')?.value.trim() || '---');
   const agency = document.querySelector('input[name="agency"]:checked')?.value || 'LSPD';
-  const responderCode = document.getElementById('responderCode')?.value || 'E56';
+  const responderCode = document.getElementById('responderCode')?.value || 'E41';
 
   const personName = document.getElementById('respAgencyPersonName')?.value.trim() || '---';
   const personBadge = document.getElementById('respAgencyPersonBadge')?.value.trim() || '---';
