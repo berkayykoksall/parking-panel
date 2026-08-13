@@ -1,22 +1,22 @@
 document.addEventListener('contextmenu', event => event.preventDefault());
 
-// NATO FONETİK ALFABESİ + TÜRKÇE RAKAMLAR
-const NATO_PHONETIC = {
-  'A': 'ALPHA', 'B': 'BRAVO', 'C': 'CHARLIE', 'D': 'DELTA', 'E': 'ECHO',
-  'F': 'FOXTROT', 'G': 'GOLF', 'H': 'HOTEL', 'I': 'INDIA', 'J': 'JULIETT',
-  'K': 'KILO', 'L': 'LIMA', 'M': 'MIKE', 'N': 'NOVEMBER', 'O': 'OSCAR',
-  'P': 'PAPA', 'Q': 'QUEBEC', 'R': 'ROMEO', 'S': 'SIERRA', 'T': 'TANGO',
-  'U': 'UNIFORM', 'V': 'VICTOR', 'W': 'WHISKEY', 'X': 'XRAY', 'Y': 'YANKEE',
-  'Z': 'ZULU',
+// LAPD KLASİK FONETİK ALFABESİ (HARFLER)
+const LAPD_PHONETIC_MAP = {
+  'A': 'Adam', 'B': 'Boy', 'C': 'Charlie', 'D': 'David', 'E': 'Edward',
+  'F': 'Frank', 'G': 'George', 'H': 'Henry', 'I': 'Ida', 'J': 'John',
+  'K': 'King', 'L': 'Lincoln', 'M': 'Mary', 'N': 'Nora', 'O': 'Ocean',
+  'P': 'Paul', 'Q': 'Queen', 'R': 'Romeo', 'S': 'Sam', 'T': 'Tom',
+  'U': 'Union', 'V': 'Victor', 'W': 'William', 'X': 'X-ray', 'Y': 'Young',
+  'Z': 'Zebra',
   '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
   '5': '5', '6': '6', '7': '7', '8': '8', '9': '9'
 };
 
 // 418 Hatalı Park ($1k, $2.5k, $5k) ve Diğer Yasa Maddeleri
 const SAN_ANDREAS_PENAL_CODES = [
-  { code: 'IC 418-1', name: '418. Hatalı Park', fine: 1000, impound: 1 }, 
-  { code: 'IC 418-2', name: '418. Hatalı Park', fine: 2500, impound: 1 }, 
-  { code: 'IC 418-3', name: '418. Hatalı Park', fine: 5000, impound: 1 }, 
+  { code: 'IC 418-1', name: 'Hatalı Park', fine: 1000, impound: 1 }, 
+  { code: 'IC 418-2', name: 'Hatalı Park 2', fine: 2500, impound: 1 }, 
+  { code: 'IC 418-3', name: 'Hatalı Park 3', fine: 5000, impound: 1 }, 
   { code: 'IC 407', name: '407. Sigortasız Taşıt', fine: 5000, impound: 1 },
   { code: 'IC 406', name: '406. Kayıtsız Taşıt', fine: 5000, impound: 1 },
 ];
@@ -885,15 +885,42 @@ window.removePenalCodeTag = function(code) {
   updateResponderOutput();
 };
 
-// NATO FONETİK ALFABESİ + TÜRKÇE RAKAM DÖNÜŞTÜRÜCÜ
+// HARFLER FONETİK, RAKAMLAR BİTİŞİK BLOK FORMATINDA DÖNÜŞTÜRÜCÜ
 function getPhoneticPlate(plateStr) {
   if (!plateStr || plateStr.toUpperCase() === 'PLAKASIZ') return 'Plakasız';
-  return plateStr
-    .toUpperCase()
-    .trim()
-    .split('')
-    .map(char => NATO_PHONETIC[char] || char)
-    .join(', '); // Kelimeler arasına virgül ve boşluk ekler (Örn: SIERRA, XRAY, 1, 2, 3)
+  
+  const cleanStr = plateStr.toUpperCase().trim();
+  const tokens = [];
+  let numBuffer = '';
+
+  for (let i = 0; i < cleanStr.length; i++) {
+    const char = cleanStr[i];
+    
+    // Rakam ise tampona yan yana ekle
+    if (/\d/.test(char)) {
+      numBuffer += char;
+    } else {
+      // Önceki birikmiş rakamlar varsa tek bir parça olarak diziye at
+      if (numBuffer.length > 0) {
+        tokens.push(numBuffer);
+        numBuffer = '';
+      }
+      // Harf ise fonetik ismini ekle
+      if (LAPD_PHONETIC_MAP[char]) {
+        tokens.push(LAPD_PHONETIC_MAP[char]);
+      } else if (char.trim() !== '') {
+        tokens.push(char);
+      }
+    }
+  }
+
+  // Sonda kalan birikmiş rakam bloğu varsa ekle
+  if (numBuffer.length > 0) {
+    tokens.push(numBuffer);
+  }
+
+  // Elemanların arasına virgül ve boşluk koyarak birleştir
+  return tokens.join(', ');
 }
 
 // BİLDİRİMLİ FONETİK KOPYALAYICI
@@ -1111,9 +1138,9 @@ function getEmoteText(type) {
     case 'car_step_5':
       return `${commandPrefix} çekme motorunu çalıştırır, aracı kontrollü şekilde çekici platformuna alır. Aracın platform üzerindeki konumunu kontrol edip hizasını düzeltir.`;
     case 'car_step_6':
-      return `${commandPrefix} gergi kayışlarını kapaklı dolabın içinden alır, ön tekerleklere yerleştirip kayışları sıkar.`;
+      return `${commandPrefix} gergi kayışlarını kapaklı dolabın içinden alır, ön jantların arasından geçirip kayışları sıkar.`;
     case 'car_step_7':
-      return `${commandPrefix} arka tekerleklere de gergi kayışlarını yerleştirip sıkar, kayışların gerginliğini eliyle son kez kontrol eder.`;
+      return `${commandPrefix} arka jantların arasından geçirip, kayışların gerginliğini eliyle son kez kontrol eder.`;
     case 'car_step_8':
       return `/do Araç çekici platformuna güvenli şekilde sabitlenmiştir.`;
 
@@ -1135,7 +1162,7 @@ function getEmoteText(type) {
         ? `${commandPrefix} çekme motorunu çalıştırır, motosikleti kontrollü şekilde platforma çeker. Motosiklet platforma çıktığında ön tekeri teker yuvasına oturtarak hizasını kontrol eder.`
         : `${commandPrefix} çekme motorunu çalıştırır, motosikleti kontrollü şekilde platforma çeker. Motosiklet platforma çıktığında arka tekerin konumunu kontrol ederek hizasını düzeltir.`;
     case 'moto_step_6':
-      return `${commandPrefix} gergi kayışlarını kapaklı dolabın içinden alır, ön maşaya çapraz şekilde bağlayıp kayışları sıkar.`;
+      return `${commandPrefix} gergi kayışlarını kapaklı dolabın içinden alır, ön amarotisöre çapraz şekilde bağlayıp kayışları sıkar.`;
     case 'moto_step_7':
       return `${commandPrefix} arka şaseye gergi kayışlarını bağlayıp sıkar, motorun dik ve dengeli durduğunu kontrol eder.`;
     case 'moto_step_8':
