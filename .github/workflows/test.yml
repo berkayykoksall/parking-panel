@@ -1,0 +1,12 @@
+name: Quality checks
+on: [push, pull_request]
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check core.js && node --check script.js && node --check enhancements.js && node --check professional.js
+      - run: node --test tests/core.test.cjs

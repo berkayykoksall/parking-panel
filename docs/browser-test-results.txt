@@ -1,0 +1,74 @@
+PASS Normal workspace data management shortcut
+PASS Data shortcut opens data page
+PASS 120 demo raporu / 12 personel
+PASS Demo yeniden yükleme tekrar oluşturmuyor
+PASS Step indicators present
+PASS Step CSS is grid
+PASS Future steps disabled
+PASS Completed step marked
+PASS Dark teal colour token
+PASS English step and accessibility label
+PASS English dynamic notice
+PASS English notice heading
+PASS Boş zorunlu alanlar engelleniyor
+PASS Görev kaydedildi
+PASS Taslak belleğe kaydedildi
+PASS Kaza raporu kaydedildi
+PASS Arşiv filtreleme ve sayfalama
+PASS Yapılandırılmış A4 belge ön izlemesi
+PASS Rapor düzenleme yeni kayıt üretmiyor
+PASS Çöp kutusuna taşıma
+PASS Çöp kutusundan geri alma
+PASS A4 PDF çıktı oluşturuldu
+PASS Personel ekleme
+PASS Çift personel numarası engelleniyor
+PASS Şablon ekleme
+PASS Hizmet toplamı
+PASS JSON yedeği indiriliyor
+PASS JSON içe aktarma tekrarı engelliyor
+PASS Koyu tema
+PASS Mobil yatay taşma yok
+PASS Tarayıcı JS hatası yok
+PASS Doğrudan PDF indirme
+PASS Eski kayıt kurum ve tarih bilgisi
+PASS Uzun PDF sayfalanıyor
+PASS Yeni PDF ve arayüz JS hatası yok
+PASS Aşamalı form yalnızca bir bölüm gösteriyor
+PASS Sonraki aşama
+PASS Demo kaynak filtresi
+PASS PDF eki kaydedildi
+PASS Belge eki indirilebiliyor
+PASS Revizyon geçmişi korunuyor
+PASS Tam yedek tüm kategorileri içeriyor
+PASS Tam yedek ön doğrulaması
+PASS Geçersiz tam yedek reddedildi
+PASS İngilizce navigasyon ve başlık
+PASS Türkçe navigasyona dönüş
+PASS 390px overview yatay taşma yok
+PASS 390px task yatay taşma yok
+PASS 390px accident yatay taşma yok
+PASS 390px archive yatay taşma yok
+PASS 390px profiles yatay taşma yok
+PASS 390px templates yatay taşma yok
+PASS 390px data yatay taşma yok
+PASS 390px settings yatay taşma yok
+PASS 768px overview yatay taşma yok
+PASS 768px task yatay taşma yok
+PASS 768px accident yatay taşma yok
+PASS 768px archive yatay taşma yok
+PASS 768px profiles yatay taşma yok
+PASS 768px templates yatay taşma yok
+PASS 768px data yatay taşma yok
+PASS 768px settings yatay taşma yok
+PASS Eski kayıt kimliği ve metni korunuyor
+PASS Demo temizliği gerçek kaydı koruyor
+PASS Kurum logosu PDF içine ekleniyor
+PASS v3 tarayıcı JS hatası yok
+PASS Demo separate namespace and auto seed
+PASS Demo writes do not alter normal workspace
+PASS Four steps in both report types
+PASS Advanced filters collapsed initially
+PASS All four upload controls decorated
+PASS Full reset button visible
+PASS Cancelled reset preserves both workspaces
+PASS Confirmed reset core removes both namespaces

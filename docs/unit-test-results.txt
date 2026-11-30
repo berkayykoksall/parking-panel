@@ -1,0 +1,239 @@
+TAP version 13
+# Subtest: Görev raporu tarih, VIN ve muhafaza süresini içerir
+ok 1 - Görev raporu tarih, VIN ve muhafaza süresini içerir
+  ---
+  duration_ms: 13.241453
+  type: 'test'
+  ...
+# Subtest: Kaza raporu kesin kusur iddia etmez
+ok 2 - Kaza raporu kesin kusur iddia etmez
+  ---
+  duration_ms: 1.051233
+  type: 'test'
+  ...
+# Subtest: Kısa format farklıdır
+ok 3 - Kısa format farklıdır
+  ---
+  duration_ms: 0.15798
+  type: 'test'
+  ...
+# Subtest: Fonetik dönüşüm
+ok 4 - Fonetik dönüşüm
+  ---
+  duration_ms: 0.246854
+  type: 'test'
+  ...
+# Subtest: Tarife hesabı
+ok 5 - Tarife hesabı
+  ---
+  duration_ms: 0.909358
+  type: 'test'
+  ...
+# Subtest: Yedek doğrulama ve güvenli alan seçimi
+ok 6 - Yedek doğrulama ve güvenli alan seçimi
+  ---
+  duration_ms: 0.339694
+  type: 'test'
+  ...
+# Subtest: Geçersiz yedek reddedilir
+ok 7 - Geçersiz yedek reddedilir
+  ---
+  duration_ms: 0.293114
+  type: 'test'
+  ...
+# Subtest: Eksik kayıt reddedilir
+ok 8 - Eksik kayıt reddedilir
+  ---
+  duration_ms: 0.121584
+  type: 'test'
+  ...
+# Subtest: Aynı kayıt iki kez eklenmez
+ok 9 - Aynı kayıt iki kez eklenmez
+  ---
+  duration_ms: 0.342989
+  type: 'test'
+  ...
+# Subtest: Sayıdan ibaret personel ve plaka reddedilir
+ok 10 - Sayıdan ibaret personel ve plaka reddedilir
+  ---
+  duration_ms: 1.224565
+  type: 'test'
+  ...
+# Subtest: Geçerli görev alanları kabul edilir
+ok 11 - Geçerli görev alanları kabul edilir
+  ---
+  duration_ms: 0.3363
+  type: 'test'
+  ...
+# Subtest: VIN kontrolü
+ok 12 - VIN kontrolü
+  ---
+  duration_ms: 0.148776
+  type: 'test'
+  ...
+# Subtest: Hizmet bedeli kuruş hassasiyeti
+ok 13 - Hizmet bedeli kuruş hassasiyeti
+  ---
+  duration_ms: 0.302799
+  type: 'test'
+  ...
+# Subtest: Negatif ve sonsuz bedeller reddedilir
+ok 14 - Negatif ve sonsuz bedeller reddedilir
+  ---
+  duration_ms: 0.133903
+  type: 'test'
+  ...
+# Subtest: CSV formül enjeksiyonuna karşı metin kaçışlama
+ok 15 - CSV formül enjeksiyonuna karşı metin kaçışlama
+  ---
+  duration_ms: 0.137378
+  type: 'test'
+  ...
+# Subtest: v2 yapılandırılmış kayıt ve çöp kutusu korunur
+ok 16 - v2 yapılandırılmış kayıt ve çöp kutusu korunur
+  ---
+  duration_ms: 0.272693
+  type: 'test'
+  ...
+# Subtest: v1 kayıtlar yeni sürümde okunur
+ok 17 - v1 kayıtlar yeni sürümde okunur
+  ---
+  duration_ms: 0.234886
+  type: 'test'
+  ...
+# Subtest: Tehlikeli yapılandırılmış alanlar kopyalanmaz
+ok 18 - Tehlikeli yapılandırılmış alanlar kopyalanmaz
+  ---
+  duration_ms: 0.132621
+  type: 'test'
+  ...
+# Subtest: Benzersiz kimlik üretimi
+ok 19 - Benzersiz kimlik üretimi
+  ---
+  duration_ms: 2.747423
+  type: 'test'
+  ...
+# Subtest: reset deletes old and current workspace keys, not unrelated data
+ok 20 - reset deletes old and current workspace keys, not unrelated data
+  ---
+  duration_ms: 1.185156
+  type: 'test'
+  ...
+# Subtest: reset can be repeated on empty storage
+ok 21 - reset can be repeated on empty storage
+  ---
+  duration_ms: 0.176468
+  type: 'test'
+  ...
+# 10k merge elapsed ms: 6.4
+# Subtest: legacy record unchanged
+ok 22 - legacy record unchanged
+  ---
+  duration_ms: 2.29008
+  type: 'test'
+  ...
+# Subtest: PNG attachment validated and sized
+ok 23 - PNG attachment validated and sized
+  ---
+  duration_ms: 0.443802
+  type: 'test'
+  ...
+# Subtest: MIME spoof rejected
+ok 24 - MIME spoof rejected
+  ---
+  duration_ms: 0.405745
+  type: 'test'
+  ...
+# Subtest: HTML and malformed base64 rejected
+ok 25 - HTML and malformed base64 rejected
+  ---
+  duration_ms: 0.218791
+  type: 'test'
+  ...
+# Subtest: duplicate attachment ID rejected
+ok 26 - duplicate attachment ID rejected
+  ---
+  duration_ms: 0.308437
+  type: 'test'
+  ...
+# Subtest: revision snapshot preserved and nonrecursive
+ok 27 - revision snapshot preserved and nonrecursive
+  ---
+  duration_ms: 0.397922
+  type: 'test'
+  ...
+# Subtest: revision identity and limit enforced
+ok 28 - revision identity and limit enforced
+  ---
+  duration_ms: 0.246433
+  type: 'test'
+  ...
+# Subtest: full backup retains all workspace categories
+ok 29 - full backup retains all workspace categories
+  ---
+  duration_ms: 0.892602
+  type: 'test'
+  ...
+# Subtest: full backup rejects duplicate record IDs
+ok 30 - full backup rejects duplicate record IDs
+  ---
+  duration_ms: 0.46254
+  type: 'test'
+  ...
+# Subtest: full backup rejects duplicate personnel IDs and badge
+ok 31 - full backup rejects duplicate personnel IDs and badge
+  ---
+  duration_ms: 0.485335
+  type: 'test'
+  ...
+# Subtest: full backup rejects invalid service price
+ok 32 - full backup rejects invalid service price
+  ---
+  duration_ms: 0.266984
+  type: 'test'
+  ...
+# Subtest: legacy report-only backup retains v3 extensions
+ok 33 - legacy report-only backup retains v3 extensions
+  ---
+  duration_ms: 0.272583
+  type: 'test'
+  ...
+# Subtest: archive merge 10k records without duplicate IDs
+ok 34 - archive merge 10k records without duplicate IDs
+  ---
+  duration_ms: 10.989369
+  type: 'test'
+  ...
+# Subtest: workspace restore writes each validated category
+ok 35 - workspace restore writes each validated category
+  ---
+  duration_ms: 0.348198
+  type: 'test'
+  ...
+# Subtest: workspace restore rolls back on a simulated quota failure
+ok 36 - workspace restore rolls back on a simulated quota failure
+  ---
+  duration_ms: 0.403702
+  type: 'test'
+  ...
+# Subtest: demo restore cannot modify normal namespace
+ok 37 - demo restore cannot modify normal namespace
+  ---
+  duration_ms: 0.233344
+  type: 'test'
+  ...
+# Subtest: summary reports use readable paragraphs, no pipe delimiters
+ok 38 - summary reports use readable paragraphs, no pipe delimiters
+  ---
+  duration_ms: 13.165137
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103.557712

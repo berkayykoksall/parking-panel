@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+node_modules/
+.env
+.env.*
+*.log
+RaporFlow-tam-yedek*.json
+rapor-yedek-*.json
+raporflow-ham-arsiv*.json
+__pycache__/

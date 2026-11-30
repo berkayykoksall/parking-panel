@@ -1,0 +1,13 @@
+PASS Ürün tanıtım sayfası ve demo bağlantıları
+PASS Actual screenshot loads
+PASS LinkedIn contact links safe and correct
+PASS English contact section
+PASS İngilizce tanıtım
+PASS Landing dark theme
+PASS Dark screenshot visible
+PASS 390px tanıtım yatay taşma yok
+PASS 768px tanıtım yatay taşma yok
+PASS 1440px tanıtım yatay taşma yok
+PASS Landing light theme restored
+PASS Two downloadable example PDFs
+PASS Tanıtım sayfası JS hatası yok

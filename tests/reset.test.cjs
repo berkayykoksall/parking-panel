@@ -1,0 +1,4 @@
+const test=require('node:test');const assert=require('node:assert/strict');const {resetWorkspace,isWorkspaceKey}=require('../reset-workspace.js');
+function storage(initial){const m=new Map(Object.entries(initial));return {get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,removeItem:k=>m.delete(k)};}
+test('reset deletes old and current workspace keys, not unrelated data',()=>{const s=storage({'report-v2:records':'old','report-v2:draft-task':'draft','raporflow-demo-v32:seeded':'true','raporflow-demo-v32:records':'demo','pe_records':'legacy','pe_profile_1':'legacy','other-app':'keep','raporflow:landing-theme':'dark'});assert.equal(resetWorkspace(s),6);assert.equal(s.length,2);assert.equal(s.getItem('other-app'),'keep');assert.equal(s.getItem('raporflow:landing-theme'),'dark');});
+test('reset can be repeated on empty storage',()=>{assert.equal(resetWorkspace(storage({})),0);assert.equal(isWorkspaceKey('pe_unrelated'),false);});
